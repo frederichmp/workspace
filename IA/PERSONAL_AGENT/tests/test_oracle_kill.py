@@ -885,7 +885,7 @@ CAMPOS_TEXTO_IDENTIDADE = ["username", "program", "machine"]
 @pytest.mark.parametrize(
     "valor, status_esperado",
     [
-        ("é" * 128, "PARAM_INVALIDO"),  # 128 caracteres = 256 bytes: o limite local (caracteres) aceita; o PKG não
+        ("é" * 128, "PARAM_INVALIDO"),  # hipótese AL32UTF8: 128 caracteres = 256 bytes; o MODELO é WE8MSWIN1252 (T6d)
         ("é" * 64, "ENCERRADA"),  # 128 bytes: passa nos dois
         ("a" * 128, "ENCERRADA"),  # exatamente no limite: passa (>= 128 seria erro de fronteira)
     ],
@@ -893,8 +893,9 @@ CAMPOS_TEXTO_IDENTIDADE = ["username", "program", "machine"]
 )
 def test_k3_a44_limite_local_em_caracteres_e_limite_do_pkg_em_bytes(monkeypatch, ambiente_fake, campo, valor, status_esperado):
     """K3 (A4.4; mata M_LIMITE_GE_128 e m27): o valor passa pela validação local (1 execute na conta KILL, bind
-    idêntico ao valor) e o status vem do fake, que simula o LENGTHB > 128 do PKG com a premissa de charset
-    AL32UTF8 (NÃO VERIFICADA, L7). O caso "é"*128 é recusa do PKG: desconhecido False e nada executado."""
+    idêntico ao valor) e o status vem do fake, que simula o LENGTHB > 128 do PKG com a HIPÓTESE de banco
+    multibyte AL32UTF8. O caso "é"*128 é recusa do PKG nessa hipótese: desconhecido False e nada executado. O MODELO
+    é WE8MSWIN1252 (leitura P4), onde o caso é provado no banco pelo T6d (1.11-sandbox-transicao, C1b §3)."""
     oracle_fake = _instalar_oracle(monkeypatch, _OracleFake([], status_pkg="ENCERRADA"))
     ident = _ident(**{campo: valor})
 
@@ -1864,6 +1865,488 @@ def test_k6_n4_gate_pkg_v2_segue_com_versao_2(monkeypatch):
     assert _exigir_pkg_kill_v2() is None
 
 
+# ---- 1.11-sandbox-transicao (decisao_c1.md §2 a §5; decisao_c1b.md §2): prova da versão e alvo à prova de versão ----
+
+# Alvo que nenhuma versão do PKG encerra (C1 §2): não existe sessão com esse sid.
+SID_INEXISTENTE = 999999
+INST_ID_TESTE = 1
+SERIAL_TESTE = 1
+
+# Formais de KILL_SESSION em ALL_ARGUMENTS: (position, argument_name, in_out).
+# v1: bloco do Python v1 (C1 F6, commit ede7525); v2: docs/entregas/1.11/item6/ops_kill_v2_migracao_parte2.sql.
+FORMAIS_PKG_KILL_V1 = (
+    (1, "P_INST_ID", "IN"), (2, "P_SID", "IN"), (3, "P_SERIAL", "IN"), (4, "P_STATUS", "OUT"),
+)
+FORMAIS_PKG_KILL_V2 = (
+    (1, "P_INST_ID", "IN"), (2, "P_SID", "IN"), (3, "P_SERIAL", "IN"),
+    (4, "P_USERNAME_ESPERADO", "IN"), (5, "P_PROGRAM_ESPERADO", "IN"), (6, "P_MACHINE_ESPERADO", "IN"),
+    (7, "P_LOGON_TIME_ESPERADO", "IN"), (8, "P_REF_APROVACAO", "IN"), (9, "P_STATUS", "OUT"),
+)
+SQL_ARGUMENTOS_PKG_KILL = (
+    "SELECT position, argument_name, in_out, overload, defaulted FROM all_arguments "
+    "WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' "
+    "AND object_name = 'KILL_SESSION' AND data_level = 0 "
+    "ORDER BY overload NULLS FIRST, position"
+)
+
+# T2 (C1 §3, F6): o bloco do Python v1, literal, com as 4 associações nomeadas.
+BLOCO_V1_LITERAL = (
+    "BEGIN OPS_OWNER.PKG_OPS_KILL.KILL_SESSION("
+    "p_inst_id => :p_inst_id, p_sid => :p_sid, p_serial => :p_serial, p_status => :p_status); END;"
+)
+# T6a, T6b e T6c (C1b §2): chamada direta com os 9 formais da chamada de produção.
+BLOCO_V2_DIRETO = (
+    "BEGIN OPS_OWNER.PKG_OPS_KILL.KILL_SESSION("
+    "p_inst_id => :p_inst_id, p_sid => :p_sid, p_serial => :p_serial, "
+    "p_username_esperado => :p_username_esperado, p_program_esperado => :p_program_esperado, "
+    "p_machine_esperado => :p_machine_esperado, p_logon_time_esperado => :p_logon_time_esperado, "
+    "p_ref_aprovacao => :p_ref_aprovacao, p_status => :p_status); END;"
+)
+# Identidade sintética dos T6 (L57: nenhum valor do ambiente real).
+IDENTIDADE_T6 = {
+    "username": "T6_USUARIO",
+    "program": "t6_programa",
+    "machine": "t6-maquina",
+    "logon_time": datetime(2026, 11, 27, 10, 0, 0),
+}
+
+
+def _versao_pkg_kill_instalada(conn) -> int:
+    """C1 §4 G2: 1 ou 2 só com a lista exata de formais em ALL_ARGUMENTS, sem sobrecarga e sem DEFAULT, lida pela
+    conexão recebida. Qualquer outro resultado é falha, nunca skip."""
+    cur = conn.cursor()
+    try:
+        cur.execute(SQL_ARGUMENTOS_PKG_KILL)
+        linhas = [tuple(linha) for linha in cur.fetchall()]
+    finally:
+        cur.close()
+    if linhas and all(linha[3] is None and linha[4] == "N" for linha in linhas):
+        formais = tuple((int(linha[0]), linha[1], linha[2]) for linha in linhas)
+        if formais == FORMAIS_PKG_KILL_V1:
+            return 1
+        if formais == FORMAIS_PKG_KILL_V2:
+            return 2
+    pytest.fail("PKG_OPS_KILL não reconhecido em ALL_ARGUMENTS")
+
+
+def _exigir_versao_pkg_kill(conn, versao: int) -> None:
+    """C1 §4 G2 (decisão 5 da implantacao.md): a outra versão conhecida pula; a desconhecida falha."""
+    instalada = _versao_pkg_kill_instalada(conn)
+    if instalada != versao:
+        pytest.skip(f"PKG_OPS_KILL instalado é v{instalada}; este teste exige v{versao}")
+
+
+def _exigir_lengthb(conn, valor, esperado: int) -> None:
+    """C1b §2: mede no banco, pela mesma conexão e pelo mesmo bind, os bytes que o PKG recebe. Diferente: falha."""
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT LENGTHB(:v) FROM DUAL", v=valor)
+        medido = cur.fetchone()[0]
+    finally:
+        cur.close()
+    if medido != esperado:
+        pytest.fail(f"PREMISSA_CHARSET_MODELO: LENGTHB medido={medido}, esperado={esperado}")
+
+
+def _com_logon_divergente(identidade):
+    """Identidade com o logon_time 1 segundo antes do observado (T1 e T3)."""
+    return {**identidade, "logon_time": identidade["logon_time"] - timedelta(seconds=1)}
+
+
+def _sessao_viva(conn, inst_id, sid, serial) -> bool:
+    """A sessão da conexão recebida responde e continua na GV$SESSION com o mesmo trio."""
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT 1 FROM DUAL")
+        responde = cur.fetchone()[0] == 1
+        cur.execute(
+            "SELECT COUNT(*) FROM GV$SESSION WHERE inst_id = :inst AND sid = :sid AND serial# = :serial",
+            inst=inst_id, sid=sid, serial=serial,
+        )
+        return responde and int(cur.fetchone()[0]) == 1
+    except oracledb.Error:
+        return False
+    finally:
+        cur.close()
+
+
+def _auditoria_por_ref(ref):
+    """C1 §5 (P1 aceito): conta MUT só com SELECT em OPS_KILL_AUDIT, filtrando pela ref.
+    Linhas: (status_codigo, campos_divergentes, alvo_username, alvo_program, alvo_machine, alvo_logon_time)."""
+    conn_mut = oracledb.connect(
+        user=os.getenv("ORACLE_USER_MUT"), password=os.getenv("ORACLE_PASSWORD_MUT"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        cur = conn_mut.cursor()
+        try:
+            cur.execute(
+                "SELECT status_codigo, campos_divergentes, alvo_username, alvo_program, alvo_machine, alvo_logon_time "
+                "FROM OPS_OWNER.OPS_KILL_AUDIT WHERE ref_aprovacao = :ref",
+                ref=ref,
+            )
+            return [tuple(linha) for linha in cur.fetchall()]
+        finally:
+            cur.close()
+    finally:
+        conn_mut.close()
+
+
+def _contar_auditoria_alvo(inst_id, sid, serial) -> int:
+    """C1 §5 (P1 aceito): conta MUT só com SELECT em OPS_KILL_AUDIT, filtrando pelo trio do alvo."""
+    conn_mut = oracledb.connect(
+        user=os.getenv("ORACLE_USER_MUT"), password=os.getenv("ORACLE_PASSWORD_MUT"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        cur = conn_mut.cursor()
+        try:
+            cur.execute(
+                "SELECT COUNT(*) FROM OPS_OWNER.OPS_KILL_AUDIT "
+                "WHERE inst_id = :inst AND sid = :sid AND serial_no = :serial",
+                inst=inst_id, sid=sid, serial=serial,
+            )
+            return int(cur.fetchone()[0])
+        finally:
+            cur.close()
+    finally:
+        conn_mut.close()
+
+
+# ---- 1.11-sandbox-transicao (decisao_c1.md §8; decisao_c1b.md §5): estrutura dos sandbox, sem conexão ----
+
+# S0: versão do PKG que cada sandbox de kill exige. O T1 é o único que exige a v1.
+NOMES_SANDBOX_KILL = {
+    "test_sandbox_kill_sessao_valida_encerrada": 2,
+    "test_sandbox_kill_alvo_nao_encontrado": 2,
+    "test_sandbox_kill_param_invalido": 2,
+    "test_sandbox_kill_propria_sessao_ou_usuario_protegido": 2,
+    "test_sandbox_kill_t1_python_v2_contra_pkg_v1": 1,
+    "test_sandbox_kill_t2_bloco_v1_contra_pkg_v2": 2,
+    "test_sandbox_kill_t3_divergencia_de_identidade": 2,
+    "test_sandbox_kill_t5a_esperado_nulo_contra_observado": 2,
+    "test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg": 2,
+    "test_sandbox_kill_t6b_128_bytes_no_pkg": 2,
+    "test_sandbox_kill_t6c_ref_maiuscula_no_pkg": 2,
+    "test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao": 2,
+}
+BLOCOS_DIRETOS = ("BLOCO_V1_LITERAL", "BLOCO_V2_DIRETO")
+SANDBOX_ALVO_ABERTO = (
+    "test_sandbox_kill_sessao_valida_encerrada",
+    "test_sandbox_kill_propria_sessao_ou_usuario_protegido",
+    "test_sandbox_kill_t1_python_v2_contra_pkg_v1",
+    "test_sandbox_kill_t3_divergencia_de_identidade",
+    "test_sandbox_kill_t5a_esperado_nulo_contra_observado",
+)
+SANDBOX_BLOCO_DIRETO = (
+    "test_sandbox_kill_t2_bloco_v1_contra_pkg_v2",
+    "test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg",
+    "test_sandbox_kill_t6b_128_bytes_no_pkg",
+    "test_sandbox_kill_t6c_ref_maiuscula_no_pkg",
+)
+SANDBOX_LENGTHB = (
+    "test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg",
+    "test_sandbox_kill_t6b_128_bytes_no_pkg",
+    "test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao",
+)
+SANDBOX_PRIVILEGIO_NEGATIVO = (
+    "test_sandbox_privilegio_negativo_startup_diag",
+    "test_sandbox_privilegio_negativo_startup_kill",
+)
+
+
+def _funcoes_do_arquivo():
+    """Funções de nível de módulo deste arquivo, por nome (lidas do código-fonte, sem executar nada)."""
+    arvore = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    return {n.name: n for n in arvore.body if isinstance(n, ast.FunctionDef)}
+
+
+def _eh_sandbox_only(funcao) -> bool:
+    return any(isinstance(d, ast.Attribute) and d.attr == "sandbox_only" for d in funcao.decorator_list)
+
+
+def _chamadas_de(funcao, nome):
+    return [n for n in ast.walk(funcao) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == nome]
+
+
+def _executes_de_bloco_direto(funcao):
+    return [
+        n for n in ast.walk(funcao)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "execute"
+        and n.args and isinstance(n.args[0], ast.Name) and n.args[0].id in BLOCOS_DIRETOS
+    ]
+
+
+def _chamadas_ao_pkg(funcao):
+    return _chamadas_de(funcao, "matar_sessao_oracle") + _executes_de_bloco_direto(funcao)
+
+
+def test_s0_sandbox_de_kill_estao_todos_na_lista_com_a_versao():
+    """S0 (mata M_SB16): toda função sandbox_only que chama o PKG (matar_sessao_oracle, bloco direto ou constante
+    com PKG_OPS_KILL) está em NOMES_SANDBOX_KILL; o T1 exige a v1 e os demais, a v2."""
+    funcoes = _funcoes_do_arquivo()
+    chamam = {
+        nome for nome, f in funcoes.items()
+        if _eh_sandbox_only(f) and (
+            _chamadas_ao_pkg(f)
+            or any(isinstance(n, ast.Constant) and isinstance(n.value, str) and "PKG_OPS_KILL" in n.value
+                   for n in ast.walk(f))
+        )
+    }
+    assert chamam == set(NOMES_SANDBOX_KILL)
+    assert {n for n, v in NOMES_SANDBOX_KILL.items() if v == 1} == {"test_sandbox_kill_t1_python_v2_contra_pkg_v1"}
+    assert set(NOMES_SANDBOX_KILL.values()) == {1, 2}
+
+
+@pytest.mark.parametrize("nome", sorted(NOMES_SANDBOX_KILL))
+def test_s1_sandbox_de_kill_gate_e_o_primeiro_comando(nome):
+    """S1 (K5 estendido; mata M_SB15): o 1º comando depois da docstring é _exigir_pkg_kill_v2(), antes de todo
+    oracledb.connect."""
+    funcao = _funcoes_do_arquivo()[nome]
+    primeiro = _corpo_sem_docstring(funcao)[0]
+    assert (
+        isinstance(primeiro, ast.Expr) and isinstance(primeiro.value, ast.Call)
+        and isinstance(primeiro.value.func, ast.Name) and primeiro.value.func.id == "_exigir_pkg_kill_v2"
+        and not primeiro.value.args and not primeiro.value.keywords
+    ), f"{nome}: o 1º comando não é _exigir_pkg_kill_v2()"
+    assert all(primeiro.lineno < n.lineno for n in ast.walk(funcao) if _eh_chamada_connect(n)), \
+        f"{nome}: connect antes do gate"
+
+
+@pytest.mark.parametrize("nome", sorted(NOMES_SANDBOX_KILL))
+def test_s2_prova_da_versao_antes_de_toda_chamada_ao_pkg(nome):
+    """S2 (mata M_SB1 a M_SB4): exatamente uma _exigir_versao_pkg_kill(<conexão>, <versão literal>), com a versão
+    de NOMES_SANDBOX_KILL, numa linha anterior a toda chamada ao PKG."""
+    funcao = _funcoes_do_arquivo()[nome]
+    provas = _chamadas_de(funcao, "_exigir_versao_pkg_kill")
+    assert len(provas) == 1, f"{nome}: {len(provas)} provas da versão"
+    prova = provas[0]
+    assert (
+        len(prova.args) == 2 and not prova.keywords and isinstance(prova.args[0], ast.Name)
+        and isinstance(prova.args[1], ast.Constant) and prova.args[1].value == NOMES_SANDBOX_KILL[nome]
+    ), f"{nome}: a prova não é (conexão, {NOMES_SANDBOX_KILL[nome]})"
+    chamadas = _chamadas_ao_pkg(funcao)
+    assert chamadas and all(prova.lineno < c.lineno for c in chamadas), f"{nome}: chamada ao PKG antes da prova"
+
+
+class _CursorArgumentosFake:
+    """Cursor mínimo para os helpers de prova (S3 e S3b): devolve as linhas dadas e guarda SQL e binds."""
+
+    def __init__(self, linhas):
+        self.linhas = list(linhas)
+        self.sql = []
+        self.binds = []
+        self.fechado = False
+
+    def execute(self, sql, **binds):
+        self.sql.append(sql)
+        self.binds.append(binds)
+
+    def fetchall(self):
+        return list(self.linhas)
+
+    def fetchone(self):
+        return self.linhas[0]
+
+    def close(self):
+        self.fechado = True
+
+
+class _ConexaoArgumentosFake:
+    def __init__(self, linhas):
+        self.cur = _CursorArgumentosFake(linhas)
+
+    def cursor(self):
+        return self.cur
+
+
+def _linhas_all_arguments(formais, overload=None, defaulted="N"):
+    return [(posicao, nome, sentido, overload, defaulted) for posicao, nome, sentido in formais]
+
+
+def _linhas_v2_com_nome_trocado():
+    linhas = _linhas_all_arguments(FORMAIS_PKG_KILL_V2)
+    linhas[4] = (5, "P_PROGRAMA_ESPERADO", "IN", None, "N")
+    return linhas
+
+
+@pytest.mark.parametrize("formais, versao", [(FORMAIS_PKG_KILL_V1, 1), (FORMAIS_PKG_KILL_V2, 2)], ids=["v1", "v2"])
+def test_s3_versao_pkg_kill_reconhece_as_duas_listas_exatas(formais, versao):
+    """S3 (mata M_SB8): a lista exata v1 dá 1 e a v2 dá 2; o SQL filtra dono, pacote, procedure e data_level = 0, e o
+    cursor é fechado."""
+    conn = _ConexaoArgumentosFake(_linhas_all_arguments(formais))
+    assert _versao_pkg_kill_instalada(conn) == versao
+    for trecho in ("owner = 'OPS_OWNER'", "package_name = 'PKG_OPS_KILL'", "object_name = 'KILL_SESSION'",
+                   "data_level = 0", "FROM all_arguments"):
+        assert trecho in conn.cur.sql[0], trecho
+    assert conn.cur.fechado
+
+
+@pytest.mark.parametrize("linhas", [
+    [],
+    _linhas_v2_com_nome_trocado(),
+    _linhas_all_arguments(FORMAIS_PKG_KILL_V2, overload="1"),
+    _linhas_all_arguments(FORMAIS_PKG_KILL_V1, overload="1") + _linhas_all_arguments(FORMAIS_PKG_KILL_V2, overload="2"),
+    _linhas_all_arguments(FORMAIS_PKG_KILL_V2, defaulted="Y"),
+    _linhas_all_arguments(FORMAIS_PKG_KILL_V1[:3] + ((4, "P_STATUS", "IN"),)),
+], ids=["vazio", "nome_trocado", "sobrecarga", "v1_e_v2_juntos", "com_default", "p_status_in"])
+def test_s3_versao_pkg_kill_desconhecida_falha_e_nao_pula(linhas):
+    """S3 (mata M_SB5, M_SB6, M_SB6B, M_SB7): qualquer lista que não seja exatamente a v1 ou a v2 é falha, nunca skip."""
+    with pytest.raises(BaseException) as erro:
+        _versao_pkg_kill_instalada(_ConexaoArgumentosFake(linhas))
+    assert erro.type is pytest.fail.Exception and "não reconhecido" in str(erro.value)
+
+
+def test_s3_exigir_versao_outra_conhecida_pula_e_desconhecida_falha():
+    """S3: _exigir_versao_pkg_kill pula com a outra versão conhecida, falha com a desconhecida e segue com a certa."""
+    with pytest.raises(BaseException) as pulo:
+        _exigir_versao_pkg_kill(_ConexaoArgumentosFake(_linhas_all_arguments(FORMAIS_PKG_KILL_V1)), 2)
+    assert pulo.type is pytest.skip.Exception and "v1" in str(pulo.value) and "v2" in str(pulo.value)
+    with pytest.raises(BaseException) as falha:
+        _exigir_versao_pkg_kill(_ConexaoArgumentosFake([]), 2)
+    assert falha.type is pytest.fail.Exception
+    assert _exigir_versao_pkg_kill(_ConexaoArgumentosFake(_linhas_all_arguments(FORMAIS_PKG_KILL_V2)), 2) is None
+
+
+def test_s3b_exigir_lengthb_igual_segue_e_diferente_falha():
+    """S3b (mata M_SB18): valor medido igual segue; diferente é falha, nunca skip; o SQL é SELECT LENGTHB(:v) FROM DUAL
+    com o bind v, e o cursor é fechado."""
+    conn = _ConexaoArgumentosFake([(128,)])
+    assert _exigir_lengthb(conn, "a" * 128, 128) is None
+    assert conn.cur.sql == ["SELECT LENGTHB(:v) FROM DUAL"] and conn.cur.binds == [{"v": "a" * 128}]
+    assert conn.cur.fechado
+    with pytest.raises(BaseException) as falha:
+        _exigir_lengthb(_ConexaoArgumentosFake([(256,)]), "é" * 128, 128)
+    assert falha.type is pytest.fail.Exception and "medido=256" in str(falha.value)
+
+
+def test_s4_alvo_a_prova_de_versao():
+    """S4 (mata M_SB9, M_SB10, M_SB19): todo execute de bloco direto usa p_sid=SID_INEXISTENTE; T6a, T6b e T6c não
+    chamam matar_sessao_oracle; o T6d tem uma só, com sid=SID_INEXISTENTE; no T1 a identidade é
+    _com_logon_divergente(...)."""
+    funcoes = _funcoes_do_arquivo()
+    for nome in SANDBOX_BLOCO_DIRETO:
+        executes = _executes_de_bloco_direto(funcoes[nome])
+        assert executes, f"{nome}: sem execute de bloco direto"
+        for chamada in executes:
+            sid = {k.arg: k.value for k in chamada.keywords}.get("p_sid")
+            assert isinstance(sid, ast.Name) and sid.id == "SID_INEXISTENTE", f"{nome}:{chamada.lineno}: p_sid"
+    for nome in SANDBOX_BLOCO_DIRETO[1:]:
+        assert not _chamadas_de(funcoes[nome], "matar_sessao_oracle"), f"{nome}: chama matar_sessao_oracle"
+    t6d = _chamadas_de(funcoes["test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao"], "matar_sessao_oracle")
+    assert len(t6d) == 1
+    sid = {k.arg: k.value for k in t6d[0].keywords}.get("sid")
+    assert isinstance(sid, ast.Name) and sid.id == "SID_INEXISTENTE"
+    t1 = _chamadas_de(funcoes["test_sandbox_kill_t1_python_v2_contra_pkg_v1"], "matar_sessao_oracle")
+    assert len(t1) == 1
+    identidade = {k.arg: k.value for k in t1[0].keywords}.get("identidade_esperada")
+    assert (isinstance(identidade, ast.Call) and isinstance(identidade.func, ast.Name)
+            and identidade.func.id == "_com_logon_divergente")
+    assert SID_INEXISTENTE == 999999
+
+
+@pytest.mark.parametrize("nome", SANDBOX_ALVO_ABERTO)
+def test_s5_chamada_com_a_conexao_alvo_aberta(nome):
+    """S5 (mata M_SB11; C1 F8, achado 6.5): toda matar_sessao_oracle fica no corpo do try que segue
+    conn_alvo = oracledb.connect(...)."""
+    funcao = _funcoes_do_arquivo()[nome]
+    chamadas = _chamadas_de(funcao, "matar_sessao_oracle")
+    assert chamadas, f"{nome}: nenhuma chamada a matar_sessao_oracle"
+    dentro = set()
+    for pai in ast.walk(funcao):
+        comandos = getattr(pai, "body", None)
+        if not isinstance(comandos, list):
+            continue
+        for i, comando in enumerate(comandos[:-1]):
+            if (isinstance(comando, ast.Assign) and _eh_chamada_connect(comando.value)
+                    and isinstance(comando.targets[0], ast.Name) and comando.targets[0].id == "conn_alvo"
+                    and isinstance(comandos[i + 1], ast.Try)):
+                for stmt in comandos[i + 1].body:
+                    dentro |= {id(n) for n in ast.walk(stmt)}
+    assert all(id(c) in dentro for c in chamadas), f"{nome}: matar_sessao_oracle fora do try da conexão alvo"
+
+
+def test_s6_sandbox_sem_sql_de_sessao_nem_ambiente():
+    """S6 (mata M_SB12): nas funções sandbox_only, fora as 2 de privilégio negativo, nenhuma constante com ALTER,
+    NLS_, DBMS_SESSION ou SET_NLS (nem ALTER seguido de SESSION ou SYSTEM, em qualquer caixa); nenhum parâmetro
+    monkeypatch; nenhum
+    setenv nem escrita em os.environ."""
+    proibidos = ("ALTER", "NLS_", "DBMS_SESSION", "SET_NLS")
+    funcoes = [f for f in _funcoes_do_arquivo().values()
+               if _eh_sandbox_only(f) and f.name not in SANDBOX_PRIVILEGIO_NEGATIVO]
+    assert len(funcoes) >= len(NOMES_SANDBOX_KILL) + 1
+    for f in funcoes:
+        assert "monkeypatch" not in [a.arg for a in f.args.args], f"{f.name}: monkeypatch"
+        for n in ast.walk(f):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                assert not any(p in n.value for p in proibidos), f"{f.name}:{n.lineno}: constante proibida"
+                assert not re.search(r"(?i)\balter\s+(session|system)\b", n.value), f"{f.name}:{n.lineno}: alter"
+            assert not (isinstance(n, ast.Attribute) and n.attr == "setenv"), f"{f.name}: setenv"
+            assert not (isinstance(n, ast.Subscript) and isinstance(n.ctx, ast.Store)
+                        and "environ" in ast.unparse(n.value)), f"{f.name}: escreve os.environ"
+
+
+def test_s7_conta_mut_so_le_a_auditoria():
+    """S7 (mata M_SB13; P1): entre as funções sandbox_only e os helpers, só o teste do usuário protegido e os 2
+    helpers de auditoria citam ORACLE_USER_MUT; nos helpers, todo SQL é SELECT sobre OPS_OWNER.OPS_KILL_AUDIT, sem
+    FOR UPDATE, e não há commit."""
+    funcoes = _funcoes_do_arquivo()
+    citam = {
+        nome for nome, f in funcoes.items()
+        if (_eh_sandbox_only(f) or nome.startswith("_"))
+        and any(isinstance(n, ast.Constant) and n.value == "ORACLE_USER_MUT" for n in ast.walk(f))
+    }
+    assert citam == {"test_sandbox_kill_propria_sessao_ou_usuario_protegido", "_auditoria_por_ref",
+                     "_contar_auditoria_alvo"}
+    for nome in ("_auditoria_por_ref", "_contar_auditoria_alvo"):
+        f = funcoes[nome]
+        executes = [n for n in ast.walk(f)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "execute"]
+        assert executes, nome
+        for chamada in executes:
+            assert isinstance(chamada.args[0], ast.Constant), f"{nome}: SQL não literal"
+            sql = chamada.args[0].value
+            assert sql.lstrip().upper().startswith("SELECT") and "OPS_OWNER.OPS_KILL_AUDIT" in sql, nome
+            assert "FOR UPDATE" not in sql.upper(), nome
+        assert not any(isinstance(n, ast.Attribute) and n.attr in ("commit", "callproc", "callfunc", "executemany")
+                       for n in ast.walk(f)), f"{nome}: escrita"
+
+
+def test_s8_associacoes_dos_blocos_diretos():
+    """S8 (mata M_SB14): o BLOCO_V1_LITERAL tem as 4 associações do Python v1 (C1 F6), e o BLOCO_V2_DIRETO, as 9 da
+    chamada de produção, na mesma ordem."""
+    def associacoes(texto):
+        return re.findall(r"(\w+)\s*=>", texto)
+
+    assert associacoes(BLOCO_V1_LITERAL) == ["p_inst_id", "p_sid", "p_serial", "p_status"]
+    producao = associacoes(inspect.getsource(oracle_dba.matar_sessao_oracle))
+    assert len(producao) == 9 and associacoes(BLOCO_V2_DIRETO) == producao
+    for bloco in (BLOCO_V1_LITERAL, BLOCO_V2_DIRETO):
+        assert bloco.count("OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(") == 1
+
+
+@pytest.mark.parametrize("nome", SANDBOX_LENGTHB)
+def test_s9_lengthb_antes_da_chamada_e_na_conexao_da_prova(nome):
+    """S9 (mata M_SB17, M_SB20): no T6a, T6b e T6d, _exigir_lengthb(<conexão da prova>, ...) vem antes da chamada ao
+    PKG."""
+    funcao = _funcoes_do_arquivo()[nome]
+    medidas = _chamadas_de(funcao, "_exigir_lengthb")
+    provas = _chamadas_de(funcao, "_exigir_versao_pkg_kill")
+    chamadas = _chamadas_ao_pkg(funcao)
+    assert len(medidas) == 1 and len(provas) == 1 and chamadas, f"{nome}: estrutura"
+    assert isinstance(medidas[0].args[0], ast.Name) and medidas[0].args[0].id == provas[0].args[0].id, \
+        f"{nome}: LENGTHB fora da conexão da prova"
+    assert all(medidas[0].lineno < c.lineno for c in chamadas), f"{nome}: LENGTHB depois da chamada"
+
+
+def test_s10_sandbox_sem_conexao_em_assert():
+    """S10 (mata M_SB21; C7 N2, L57): nas funções sandbox_only e nos helpers, nenhum assert cita nome que começa
+    com conn. Na falha, o pytest imprimiria o repr da conexão, com usuário e DSN."""
+    funcoes = [f for nome, f in _funcoes_do_arquivo().items() if _eh_sandbox_only(f) or nome.startswith("_")]
+    assert len(funcoes) >= len(NOMES_SANDBOX_KILL) + 1
+    achados = [f"{f.name}:{a.lineno}" for f in funcoes for a in ast.walk(f) if isinstance(a, ast.Assert)
+               and any(isinstance(n, ast.Name) and n.id.startswith("conn") for n in ast.walk(a))]
+    assert achados == [], f"assert com conexão: {achados}"
+
+
 # =============================================================================
 # B. TESTES EM AMBIENTE DE SANDBOX (REQUER ORACLE_SANDBOX=1)
 # =============================================================================
@@ -1918,6 +2401,14 @@ def test_sandbox_kill_sessao_valida_encerrada():
     try:
         inst_alvo, sid_alvo, serial_alvo = _ler_propria_sessao(conn_alvo)
         identidade = _ler_identidade_gv_session(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        # 1b. Prova da versão instalada pela conta KILL (1.11-sandbox-transicao, C1 §4 G2)
+        conn_kill = oracledb.connect(
+            user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+        )
+        try:
+            _exigir_versao_pkg_kill(conn_kill, 2)
+        finally:
+            conn_kill.close()
 
         # 2. Executa encerramento via matar_sessao_oracle (conta KILL acionando PKG_OPS_KILL v2)
         res_json = matar_sessao_oracle(
@@ -1952,6 +2443,14 @@ def test_sandbox_kill_alvo_nao_encontrado():
             conn.close()
         except Exception:
             pass
+    # Prova da versão instalada pela conta KILL (1.11-sandbox-transicao, C1 §4 G2)
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+    finally:
+        conn_kill.close()
 
     res_json = matar_sessao_oracle(
         sid=999999, serial=1, inst_id=1,
@@ -1963,7 +2462,8 @@ def test_sandbox_kill_alvo_nao_encontrado():
 
 @pytest.mark.sandbox_only
 def test_sandbox_kill_param_invalido():
-    """Reproduz caso validado no MODELO: SID -1 retorna PARAM_INVALIDO."""
+    """Validação local: SID -1 dá PARAM_INVALIDO antes de qualquer conexão da conta KILL; não chega ao PKG
+    (1.11-sandbox-transicao, C1 F9). A recusa do PKG é provada pelos T6a e T6c."""
     _exigir_pkg_kill_v2()
     user_diag = os.getenv("ORACLE_USER_DIAG")
     pass_diag = os.getenv("ORACLE_PASSWORD_DIAG")
@@ -1979,6 +2479,14 @@ def test_sandbox_kill_param_invalido():
             conn.close()
         except Exception:
             pass
+    # Prova da versão instalada pela conta KILL (1.11-sandbox-transicao, C1 §4 G2)
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+    finally:
+        conn_kill.close()
 
     res_json = matar_sessao_oracle(
         sid=-1, serial=1, inst_id=1,
@@ -1990,30 +2498,39 @@ def test_sandbox_kill_param_invalido():
 
 @pytest.mark.sandbox_only
 def test_sandbox_kill_propria_sessao_ou_usuario_protegido():
-    """Reproduz caso validado no MODELO: tentar matar sessão STARTUPADMIN retorna USUARIO_PROTEGIDO."""
+    """Sessão STARTUPADMIN (usuário protegido) como alvo, com a conexão alvo ABERTA durante a chamada
+    (implantacao.md §5, achado 6.5; 1.11-sandbox-transicao, C1 F8): USUARIO_PROTEGIDO."""
     _exigir_pkg_kill_v2()
     user_mut = os.getenv("ORACLE_USER_MUT")
     pass_mut = os.getenv("ORACLE_PASSWORD_MUT")
     dsn = os.getenv("ORACLE_DSN")
 
-    # Conecta com a conta administrativa de mutação (STARTUPADMIN) e obtém seu SID dinamicamente
-    conn = oracledb.connect(user=user_mut, password=pass_mut, dsn=dsn)
+    # Conecta com a conta administrativa de mutação (STARTUPADMIN), que fica aberta até depois da chamada
+    conn_alvo = oracledb.connect(user=user_mut, password=pass_mut, dsn=dsn)
     try:
-        inst_admin, sid_admin, serial_admin = _ler_propria_sessao(conn)
-        identidade = _ler_identidade_gv_session(conn, inst_admin, sid_admin, serial_admin)
+        inst_admin, sid_admin, serial_admin = _ler_propria_sessao(conn_alvo)
+        identidade = _ler_identidade_gv_session(conn_alvo, inst_admin, sid_admin, serial_admin)
+        # Prova da versão instalada pela conta KILL (1.11-sandbox-transicao, C1 §4 G2)
+        conn_kill = oracledb.connect(
+            user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+        )
+        try:
+            _exigir_versao_pkg_kill(conn_kill, 2)
+        finally:
+            conn_kill.close()
+        # Tentativa de encerramento contra conta protegida, com a sessão alvo viva
+        ref = uuid.uuid4().hex
+        res = json.loads(matar_sessao_oracle(
+            sid=sid_admin, serial=serial_admin, inst_id=inst_admin,
+            identidade_esperada=identidade, ref_aprovacao=ref,
+        ))
+        # Reforço declarado (C1 §3): com chamador KILL e alvo MUT, PROPRIA_SESSAO é impossível.
+        assert res.get("status_banco") == "USUARIO_PROTEGIDO", f"status obtido: {res.get('status_banco')}"
     finally:
         try:
-            conn.close()
+            conn_alvo.close()
         except Exception:
             pass
-
-    # Tentativa de encerramento contra conta protegida
-    res_json = matar_sessao_oracle(
-        sid=sid_admin, serial=serial_admin, inst_id=inst_admin,
-        identidade_esperada=identidade, ref_aprovacao=uuid.uuid4().hex,
-    )
-    res = json.loads(res_json)
-    assert res.get("status_banco") in ("USUARIO_PROTEGIDO", "PROPRIA_SESSAO"), f"Esperado USUARIO_PROTEGIDO, obtido: {res}"
 
 
 @pytest.mark.sandbox_only
@@ -2052,6 +2569,313 @@ def test_sandbox_privilegio_negativo_startup_kill():
     assert "ORA-01031" in str(exc_info.value), f"Esperado ORA-01031, obtido: {exc_info.value}"
     cur.close()
     conn.close()
+
+
+# ---- 1.11-sandbox-transicao (decisao_c1.md §3; decisao_c1b.md §2): T1, T2, T3, T5a, T5-expr e T6a a T6d ----
+# Só rodam com ORACLE_SANDBOX=1 do operador e OPS_KILL_PKG_VERSAO=2 (gate), depois da prova da versão instalada.
+# Mensagens de asserção só com código ou nome de campo (L57).
+
+@pytest.mark.sandbox_only
+def test_sandbox_kill_t1_python_v2_contra_pkg_v1(caplog):
+    """T1 (C1 §3): Python v2 contra o PKG v1 dá ERRO_ORACLE com ORA-06550 (PLS-00306 no log local), resultado
+    desconhecido, alvo vivo e auditoria inalterada. O logon_time divergente faz um PKG trocado para v2 recusar."""
+    _exigir_pkg_kill_v2()
+    dsn = os.getenv("ORACLE_DSN")
+    conn_alvo = oracledb.connect(user=os.getenv("ORACLE_USER_DIAG"), password=os.getenv("ORACLE_PASSWORD_DIAG"), dsn=dsn)
+    try:
+        inst_alvo, sid_alvo, serial_alvo = _ler_propria_sessao(conn_alvo)
+        identidade = _ler_identidade_gv_session(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        conn_kill = oracledb.connect(
+            user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+        )
+        try:
+            _exigir_versao_pkg_kill(conn_kill, 1)
+        finally:
+            conn_kill.close()
+        antes = _contar_auditoria_alvo(inst_alvo, sid_alvo, serial_alvo)
+        with caplog.at_level(logging.WARNING, logger=oracle_dba.logger.name):
+            res = json.loads(matar_sessao_oracle(
+                sid=sid_alvo, serial=serial_alvo, inst_id=inst_alvo,
+                identidade_esperada=_com_logon_divergente(identidade), ref_aprovacao=uuid.uuid4().hex,
+            ))
+        assert res.get("status_banco") == "ERRO_ORACLE", f"status obtido: {res.get('status_banco')}"
+        assert res.get("codigo_erro") == "ORA-06550", f"código obtido: {res.get('codigo_erro')}"
+        assert res.get("resultado_desconhecido") is True
+        assert any("PLS-00306" in r.getMessage() for r in caplog.records), "PLS-00306 ausente do log local"
+        viva = _sessao_viva(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        assert viva, "alvo não está vivo"
+        assert _contar_auditoria_alvo(inst_alvo, sid_alvo, serial_alvo) == antes, "auditoria do alvo mudou"
+    finally:
+        try:
+            conn_alvo.close()
+        except Exception:
+            pass
+
+
+@pytest.mark.sandbox_only
+def test_sandbox_kill_t2_bloco_v1_contra_pkg_v2():
+    """T2 (C1 §3): o bloco literal do Python v1 (4 argumentos) contra o PKG v2 dá ORA-06550 com PLS-00306 e não
+    grava auditoria. O alvo é inexistente: se o PKG voltar a v1 no meio, nada é encerrado."""
+    _exigir_pkg_kill_v2()
+    antes = _contar_auditoria_alvo(INST_ID_TESTE, SID_INEXISTENTE, SERIAL_TESTE)
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+        cur = conn_kill.cursor()
+        try:
+            status_var = cur.var(oracledb.DB_TYPE_VARCHAR, size=128)
+            with pytest.raises(oracledb.DatabaseError) as erro:
+                cur.execute(
+                    BLOCO_V1_LITERAL,
+                    p_inst_id=INST_ID_TESTE, p_sid=SID_INEXISTENTE, p_serial=SERIAL_TESTE, p_status=status_var,
+                )
+        finally:
+            cur.close()
+    finally:
+        conn_kill.close()
+    texto = str(erro.value)
+    assert "ORA-06550" in texto and "PLS-00306" in texto, "esperado ORA-06550 com PLS-00306"
+    assert _contar_auditoria_alvo(INST_ID_TESTE, SID_INEXISTENTE, SERIAL_TESTE) == antes, "auditoria mudou"
+
+
+@pytest.mark.sandbox_only
+@pytest.mark.parametrize("campo", ["program", "logon_time"])
+def test_sandbox_kill_t3_divergencia_de_identidade(campo):
+    """T3 (C1 §3): program ou logon_time errado dá ALVO_DIVERGENTE, alvo vivo e 1 linha de auditoria com o campo
+    divergente e os valores observados."""
+    _exigir_pkg_kill_v2()
+    dsn = os.getenv("ORACLE_DSN")
+    conn_alvo = oracledb.connect(user=os.getenv("ORACLE_USER_DIAG"), password=os.getenv("ORACLE_PASSWORD_DIAG"), dsn=dsn)
+    try:
+        inst_alvo, sid_alvo, serial_alvo = _ler_propria_sessao(conn_alvo)
+        identidade = _ler_identidade_gv_session(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        if campo == "program":
+            esperada = {**identidade, "program": "T3_PROGRAMA_DIVERGENTE"}
+        else:
+            esperada = _com_logon_divergente(identidade)
+        conn_kill = oracledb.connect(
+            user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+        )
+        try:
+            _exigir_versao_pkg_kill(conn_kill, 2)
+        finally:
+            conn_kill.close()
+        ref = uuid.uuid4().hex
+        res = json.loads(matar_sessao_oracle(
+            sid=sid_alvo, serial=serial_alvo, inst_id=inst_alvo,
+            identidade_esperada=esperada, ref_aprovacao=ref,
+        ))
+        assert res.get("status_banco") == "ALVO_DIVERGENTE", f"status obtido: {res.get('status_banco')}"
+        assert res.get("resultado_desconhecido") is False
+        assert res.get("mensagem") == oracle_dba.MENSAGEM_ALVO_DIVERGENTE
+        viva = _sessao_viva(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        assert viva, "alvo não está vivo"
+        linhas = _auditoria_por_ref(ref)
+        observados = (identidade["username"], identidade["program"], identidade["machine"], identidade["logon_time"])
+        confere = (len(linhas) == 1 and linhas[0][0] == "ALVO_DIVERGENTE" and linhas[0][1] == campo.upper()
+                   and linhas[0][2:] == observados)
+        assert confere, f"auditoria da ref fora do esperado (campo {campo})"
+    finally:
+        try:
+            conn_alvo.close()
+        except Exception:
+            pass
+
+
+@pytest.mark.sandbox_only
+@pytest.mark.parametrize("campo", ["program", "machine"])
+def test_sandbox_kill_t5a_esperado_nulo_contra_observado(campo):
+    """T5a (C1 §3, null-safe): esperado nulo contra observado não nulo dá ALVO_DIVERGENTE, alvo vivo e 1 linha de
+    auditoria com o campo. O observado nulo não é provável com o driver thin (P2)."""
+    _exigir_pkg_kill_v2()
+    dsn = os.getenv("ORACLE_DSN")
+    conn_alvo = oracledb.connect(user=os.getenv("ORACLE_USER_DIAG"), password=os.getenv("ORACLE_PASSWORD_DIAG"), dsn=dsn)
+    try:
+        inst_alvo, sid_alvo, serial_alvo = _ler_propria_sessao(conn_alvo)
+        identidade = _ler_identidade_gv_session(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        if identidade[campo] is None:
+            pytest.fail(f"observado de {campo} é nulo: o T5a não se aplica")
+        conn_kill = oracledb.connect(
+            user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=dsn
+        )
+        try:
+            _exigir_versao_pkg_kill(conn_kill, 2)
+        finally:
+            conn_kill.close()
+        ref = uuid.uuid4().hex
+        res = json.loads(matar_sessao_oracle(
+            sid=sid_alvo, serial=serial_alvo, inst_id=inst_alvo,
+            identidade_esperada={**identidade, campo: None}, ref_aprovacao=ref,
+        ))
+        assert res.get("status_banco") == "ALVO_DIVERGENTE", f"status obtido: {res.get('status_banco')}"
+        assert res.get("resultado_desconhecido") is False
+        viva = _sessao_viva(conn_alvo, inst_alvo, sid_alvo, serial_alvo)
+        assert viva, "alvo não está vivo"
+        linhas = _auditoria_por_ref(ref)
+        confere = len(linhas) == 1 and linhas[0][0] == "ALVO_DIVERGENTE" and linhas[0][1] == campo.upper()
+        assert confere, f"auditoria da ref fora do esperado (campo {campo})"
+    finally:
+        try:
+            conn_alvo.close()
+        except Exception:
+            pass
+
+
+@pytest.mark.sandbox_only
+def test_sandbox_t5_expressao_null_safe_no_banco():
+    """T5-expr (C1 §3, P2): a expressão de comparação de texto do PKG v2, DECODE sobre UTL_RAW.CAST_TO_RAW, é
+    null-safe no banco real. Só SELECT FROM DUAL pela conta DIAG; não chama o PKG."""
+    conn = oracledb.connect(
+        user=os.getenv("ORACLE_USER_DIAG"), password=os.getenv("ORACLE_PASSWORD_DIAG"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        cur = conn.cursor()
+        try:
+            obtidos = []
+            for a, b in ((None, None), ("x", None), (None, "x"), ("x", "x")):
+                cur.execute("SELECT DECODE(UTL_RAW.CAST_TO_RAW(:a), UTL_RAW.CAST_TO_RAW(:b), 0, 1) FROM DUAL", a=a, b=b)
+                obtidos.append(int(cur.fetchone()[0]))
+        finally:
+            cur.close()
+    finally:
+        conn.close()
+    assert obtidos == [0, 1, 1, 0]
+
+
+@pytest.mark.sandbox_only
+@pytest.mark.parametrize("campo", ["username", "program", "machine"])
+def test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg(campo):
+    """T6a (C1b §2): pela chamada direta, 129 bytes num texto de identidade dão PARAM_INVALIDO do PKG e 1 linha de
+    auditoria sem campos_divergentes nem alvo_*. Pelo caminho de produção é inalcançável no MODELO (P7)."""
+    _exigir_pkg_kill_v2()
+    valor = "a" * 129
+    ref = uuid.uuid4().hex
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+        _exigir_lengthb(conn_kill, valor, 129)
+        textos = {**IDENTIDADE_T6, campo: valor}
+        cur = conn_kill.cursor()
+        try:
+            status_var = cur.var(oracledb.DB_TYPE_VARCHAR, size=128)
+            logon_var = cur.var(oracledb.DB_TYPE_DATE)
+            logon_var.setvalue(0, IDENTIDADE_T6["logon_time"])
+            cur.execute(
+                BLOCO_V2_DIRETO,
+                p_inst_id=INST_ID_TESTE, p_sid=SID_INEXISTENTE, p_serial=SERIAL_TESTE,
+                p_username_esperado=textos["username"], p_program_esperado=textos["program"],
+                p_machine_esperado=textos["machine"], p_logon_time_esperado=logon_var,
+                p_ref_aprovacao=ref, p_status=status_var,
+            )
+            status = status_var.getvalue()
+        finally:
+            cur.close()
+    finally:
+        conn_kill.close()
+    assert status == "PARAM_INVALIDO", f"status obtido: {status}"
+    linhas = _auditoria_por_ref(ref)
+    confere = len(linhas) == 1 and linhas[0][0] == "PARAM_INVALIDO" and all(v is None for v in linhas[0][1:])
+    assert confere, f"auditoria da ref fora do esperado (campo {campo})"
+
+
+@pytest.mark.sandbox_only
+@pytest.mark.parametrize("campo", ["username", "program", "machine"])
+def test_sandbox_kill_t6b_128_bytes_no_pkg(campo):
+    """T6b (C1b §2): pela chamada direta, 128 bytes passam no limite do PKG (é > e não >=), e o alvo inexistente
+    dá ALVO_NAO_ENCONTRADO, com 1 linha de auditoria."""
+    _exigir_pkg_kill_v2()
+    valor = "a" * 128
+    ref = uuid.uuid4().hex
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+        _exigir_lengthb(conn_kill, valor, 128)
+        textos = {**IDENTIDADE_T6, campo: valor}
+        cur = conn_kill.cursor()
+        try:
+            status_var = cur.var(oracledb.DB_TYPE_VARCHAR, size=128)
+            logon_var = cur.var(oracledb.DB_TYPE_DATE)
+            logon_var.setvalue(0, IDENTIDADE_T6["logon_time"])
+            cur.execute(
+                BLOCO_V2_DIRETO,
+                p_inst_id=INST_ID_TESTE, p_sid=SID_INEXISTENTE, p_serial=SERIAL_TESTE,
+                p_username_esperado=textos["username"], p_program_esperado=textos["program"],
+                p_machine_esperado=textos["machine"], p_logon_time_esperado=logon_var,
+                p_ref_aprovacao=ref, p_status=status_var,
+            )
+            status = status_var.getvalue()
+        finally:
+            cur.close()
+    finally:
+        conn_kill.close()
+    assert status == "ALVO_NAO_ENCONTRADO", f"status obtido: {status}"
+    linhas = _auditoria_por_ref(ref)
+    assert len(linhas) == 1 and linhas[0][0] == "ALVO_NAO_ENCONTRADO", f"auditoria da ref fora do esperado ({campo})"
+
+
+@pytest.mark.sandbox_only
+def test_sandbox_kill_t6c_ref_maiuscula_no_pkg():
+    """T6c (C1 §3): pela chamada direta, a ref em hexadecimal maiúsculo dá PARAM_INVALIDO do PKG e 1 linha de
+    auditoria com essa ref."""
+    _exigir_pkg_kill_v2()
+    ref = ("f" + uuid.uuid4().hex[1:]).upper()
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+        cur = conn_kill.cursor()
+        try:
+            status_var = cur.var(oracledb.DB_TYPE_VARCHAR, size=128)
+            logon_var = cur.var(oracledb.DB_TYPE_DATE)
+            logon_var.setvalue(0, IDENTIDADE_T6["logon_time"])
+            cur.execute(
+                BLOCO_V2_DIRETO,
+                p_inst_id=INST_ID_TESTE, p_sid=SID_INEXISTENTE, p_serial=SERIAL_TESTE,
+                p_username_esperado=IDENTIDADE_T6["username"], p_program_esperado=IDENTIDADE_T6["program"],
+                p_machine_esperado=IDENTIDADE_T6["machine"], p_logon_time_esperado=logon_var,
+                p_ref_aprovacao=ref, p_status=status_var,
+            )
+            status = status_var.getvalue()
+        finally:
+            cur.close()
+    finally:
+        conn_kill.close()
+    assert status == "PARAM_INVALIDO", f"status obtido: {status}"
+    linhas = _auditoria_por_ref(ref)
+    assert len(linhas) == 1 and linhas[0][0] == "PARAM_INVALIDO", "auditoria da ref fora do esperado"
+
+
+@pytest.mark.sandbox_only
+@pytest.mark.parametrize("caractere", ["é", "ś"], ids=["dentro_do_cp1252", "fora_do_cp1252"])
+def test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao(caractere):
+    """T6d (C1b §2): no MODELO (WE8MSWIN1252, leitura P4), 128 caracteres medem 128 bytes no banco, dentro e fora
+    do cp1252; pelo caminho de produção o PKG não recusa por tamanho e dá ALVO_NAO_ENCONTRADO (alvo inexistente)."""
+    _exigir_pkg_kill_v2()
+    valor = caractere * 128
+    ref = uuid.uuid4().hex
+    conn_kill = oracledb.connect(
+        user=os.getenv("ORACLE_USER_KILL"), password=os.getenv("ORACLE_PASSWORD_KILL"), dsn=os.getenv("ORACLE_DSN")
+    )
+    try:
+        _exigir_versao_pkg_kill(conn_kill, 2)
+        _exigir_lengthb(conn_kill, valor, 128)
+    finally:
+        conn_kill.close()
+    res = json.loads(matar_sessao_oracle(
+        sid=SID_INEXISTENTE, serial=SERIAL_TESTE, inst_id=INST_ID_TESTE,
+        identidade_esperada={**IDENTIDADE_T6, "program": valor}, ref_aprovacao=ref,
+    ))
+    assert res.get("status_banco") == "ALVO_NAO_ENCONTRADO", f"status obtido: {res.get('status_banco')}"
+    assert res.get("resultado_desconhecido") is False
+    linhas = _auditoria_por_ref(ref)
+    assert len(linhas) == 1 and linhas[0][0] == "ALVO_NAO_ENCONTRADO", "auditoria da ref fora do esperado"
 
 
 # =============================================================================

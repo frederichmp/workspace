@@ -185,7 +185,7 @@ Executado só em **sandbox autorizado**: banco de teste, com `ORACLE_SANDBOX=1` 
 1. **Estado inicial:** v1 instalada, Python v1. Rodar os `test_sandbox_kill_*` atuais e registrar que passam (linha de base).
 2. **Parte 1** no sandbox (pré-condições, backup, `ALTER TABLE`).
 3. **Parte 2** no sandbox. Conferências da v2: `DBA_ERRORS` **vazio**; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant presente; `DBA_SOURCE` com 1 linha de `ERRO_PRE_KILL`, 1 de `ALVO_AUSENTE_NO_KILL` e 4 com `v_pode_encerrar`.
-4. **Testes sandbox de transição:** bloco v1 contra o PKG v2 dá PLS-00306, com o alvo vivo e sem auditoria. Com o Python v2 (branch do item 6): testes sandbox v2 da seção 5.
+4. **Testes sandbox de transição:** antes da parte 2, com o PKG v1, o Python v2 dá PLS-00306 (T1); depois dela, o bloco v1 contra o PKG v2 dá PLS-00306, com o alvo vivo e sem auditoria (T2), e os demais testes sandbox v2 da seção 5 passam. A ordem e as contagens estão em `docs/entregas/1.11/sqlv2/roteiro_ensaio_4_1.md` (passos 2b, 4 e 5b).
 5. **Rollback:** `rollback_ops_kill_v1.sql` no sandbox. Conferências que **provam que a v1 restaurada compila**:
    - `DBA_ERRORS` **vazio** para `OPS_OWNER.PKG_OPS_KILL`;
    - spec e body **VALID** em `DBA_OBJECTS`;
@@ -211,15 +211,15 @@ O clone de arquivo **não substitui** nenhum desses passos. A checagem de `DBA_E
   - que o banco v1 **de fato** devolve PLS-00306 para a chamada v2 só fica provado pelo teste sandbox "Python v2 × PKG v1" (abaixo e seção 4.1).
 - `test_identidade_obrigatoria_param_invalido`: identidade vazia ou incompleta, ou `ref` inválida, dá PARAM_INVALIDO antes de qualquer `getenv` ou `connect`.
 
-**Sandbox** (`ORACLE_SANDBOX=1`, só em sessão autorizada; provam o lado banco):
-- **Python v2 × PKG v1:** ERRO_ORACLE com `ORA-06550`/`PLS-00306`; sessão alvo viva; contagem de `OPS_KILL_AUDIT` inalterada.
-- **Bloco v1 literal (4 argumentos) × PKG v2:** PLS-00306; alvo vivo; sem linha de auditoria.
-- **v2 com identidade correta:** ENCERRADA.
-- **v2 com `program` ou `logon_time` errado:** ALVO_DIVERGENTE, com linha em `OPS_KILL_AUDIT` (`campos_divergentes` preenchido) e sessão viva.
-- **v2 com `program` diferente só em maiúsculas e a sessão chamadora em `NLS_COMP=LINGUISTIC`/`NLS_SORT=BINARY_CI`:** ALVO_DIVERGENTE. Prova que a comparação é binária.
-- **Comparação null-safe:** esperado NULL contra observado NULL → ENCERRADA; esperado não nulo contra observado NULL → ALVO_DIVERGENTE.
-- **Esperado com mais de 128 bytes, ou `ref` em hexadecimal maiúsculo:** PARAM_INVALIDO, com linha de auditoria.
-- **Usuário protegido com a conexão alvo aberta:** USUARIO_PROTEGIDO (corrige o achado 6.5).
+**Sandbox** (`ORACLE_SANDBOX=1`, só em sessão autorizada; provam o lado banco). Testes em `tests/test_oracle_kill.py`, plano `1.11-sandbox-transicao`. Cada teste que chama o PKG prova antes a versão instalada por `ALL_ARGUMENTS`: se for a outra versão, pula; se for desconhecida, falha. O alvo é escolhido para que nenhuma versão o encerre, salvo no teste em que encerrar é o esperado:
+- **Python v2 × PKG v1** (`test_sandbox_kill_t1_python_v2_contra_pkg_v1`): ERRO_ORACLE com `ORA-06550` (PLS-00306 no log local); resultado desconhecido; sessão alvo viva; auditoria do alvo inalterada.
+- **Bloco v1 literal (4 argumentos) × PKG v2** (`test_sandbox_kill_t2_bloco_v1_contra_pkg_v2`): PLS-00306, contra alvo inexistente; sem linha de auditoria.
+- **v2 com identidade correta** (`test_sandbox_kill_sessao_valida_encerrada`): ENCERRADA.
+- **v2 com `program` ou `logon_time` errado** (`test_sandbox_kill_t3_divergencia_de_identidade`): ALVO_DIVERGENTE, com 1 linha em `OPS_KILL_AUDIT` (`campos_divergentes` exatamente o campo) e sessão viva.
+- **v2 com `program` diferente só em maiúsculas e a sessão chamadora em comparação linguística:** ALVO_DIVERGENTE. Prova que a comparação é binária. **Roteiro do operador** `docs/entregas/1.11/sqlv2/roteiro_t4_nls.sql` (fora do pytest: o Python não emite SQL de sessão).
+- **Comparação null-safe:** esperado NULL contra observado não nulo → ALVO_DIVERGENTE (`test_sandbox_kill_t5a_esperado_nulo_contra_observado`); a expressão do PKG no banco real (`test_sandbox_t5_expressao_null_safe_no_banco`). **Observado NULL não é provável** com o driver thin (decisão P2 do responsável); residual: o caminho NULL × NULL → ENCERRADA do body instalado não é exercitado.
+- **Esperado com mais de 128 bytes ou `ref` em hexadecimal maiúsculo:** PARAM_INVALIDO do PKG, com linha de auditoria, pela chamada direta (`test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg`, `test_sandbox_kill_t6c_ref_maiuscula_no_pkg`); a fronteira de 128 bytes passa (`test_sandbox_kill_t6b_128_bytes_no_pkg`). No MODELO (WE8MSWIN1252) a recusa por tamanho é inalcançável pelo caminho de produção (decisão P7); `test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao` prova que 128 caracteres medem 128 bytes.
+- **Usuário protegido com a conexão alvo aberta** (`test_sandbox_kill_propria_sessao_ou_usuario_protegido`): USUARIO_PROTEGIDO (corrige o achado 6.5).
 - **ERRO_PRE_KILL e ALVO_AUSENTE_NO_KILL não têm teste sandbox** (não são provocáveis de forma determinística). Prova: testes estáticos do C1 do SQL v2 (`test_c1_pkg_estrutura_do_kill_session`, `test_c1_parte2_e_copia_literal`) e a conferência `DBA_SOURCE` da parte 2.
 
 ## 6. Decisões do responsável neste item

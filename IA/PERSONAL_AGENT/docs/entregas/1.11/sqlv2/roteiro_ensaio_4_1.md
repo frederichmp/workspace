@@ -9,16 +9,27 @@
 - **Antes de trazer as saídas:** tirar credenciais, nome de usuário do Windows, organização e e-mail (L57). Senha nunca vai para arquivo.
 - **Regra de parada:** qualquer resultado fora do esperado → **parar**, não seguir para o passo seguinte, trazer a saída.
 
-## Pendência antes do ensaio (decisão do responsável)
+## Testes sandbox do ensaio (plano `1.11-sandbox-transicao`)
 
-A §4.1 passo 4 e a §5 citam testes sandbox que **não existem como código**. Hoje há só 4 testes v2 de kill em `tests/test_oracle_kill.py`: `test_sandbox_kill_sessao_valida_encerrada`, `_alvo_nao_encontrado`, `_param_invalido` e `_propria_sessao_ou_usuario_protegido`.
+A pendência registrada antes (testes da §5 sem código) foi resolvida pela tarefa própria, decidida pelo responsável em 2026-11-26. Os testes estão em `tests/test_oracle_kill.py`. Cada teste que chama o PKG prova antes a versão instalada, lendo `ALL_ARGUMENTS` pela conta KILL. Se a versão instalada for a outra versão conhecida, o teste **pula**. Se não for reconhecida, o teste **falha**, sem chamar o PKG.
 
-Faltam:
-- Python v2 × PKG v1 (PLS-00306, alvo vivo, auditoria inalterada);
-- bloco v1 literal (4 argumentos) × PKG v2;
-- divergência de `program`/`logon_time`, NLS linguístico, null-safe, esperado acima de 128 bytes e `ref` maiúscula.
+| Teste | Exige | Prova |
+|---|---|---|
+| `test_sandbox_kill_t1_python_v2_contra_pkg_v1` | v1 | Python v2 × PKG v1: ERRO_ORACLE com ORA-06550 (PLS-00306 no log), resultado desconhecido, alvo vivo, auditoria inalterada |
+| `test_sandbox_kill_t2_bloco_v1_contra_pkg_v2` | v2 | bloco v1 literal (4 argumentos): ORA-06550 com PLS-00306, sem auditoria |
+| `test_sandbox_kill_t3_divergencia_de_identidade` (×2) | v2 | `program` ou `logon_time` errado: ALVO_DIVERGENTE, alvo vivo, `campos_divergentes` exato |
+| `test_sandbox_kill_t5a_esperado_nulo_contra_observado` (×2) | v2 | null-safe: esperado nulo × observado não nulo dá ALVO_DIVERGENTE |
+| `test_sandbox_t5_expressao_null_safe_no_banco` | — | a expressão `DECODE(UTL_RAW.CAST_TO_RAW(..))` do PKG é null-safe (só `SELECT FROM DUAL`) |
+| `test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg` (×3) | v2 | chamada direta, 129 bytes: PARAM_INVALIDO do PKG |
+| `test_sandbox_kill_t6b_128_bytes_no_pkg` (×3) | v2 | chamada direta, 128 bytes: ALVO_NAO_ENCONTRADO (a regra é `>` e não `>=`) |
+| `test_sandbox_kill_t6c_ref_maiuscula_no_pkg` | v2 | `ref` maiúscula: PARAM_INVALIDO do PKG |
+| `test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao` (×2) | v2 | WE8MSWIN1252: 128 caracteres = 128 bytes, dentro e fora do cp1252 |
+| os 4 atuais (`_sessao_valida_encerrada`, `_alvo_nao_encontrado`, `_param_invalido`, `_propria_sessao_ou_usuario_protegido`) | v2 | ENCERRADA; ALVO_NAO_ENCONTRADO; PARAM_INVALIDO local; USUARIO_PROTEGIDO com a sessão alvo aberta |
+| os 2 de privilégio negativo | — | ORA-01031 para comando direto nas contas DIAG e KILL |
 
-**Decisão do responsável (2026-11-26, "pode seguir a recomendação"):** tarefa própria, antes do ensaio, para escrever esses testes sandbox. Plano: `docs/plans/1.11-sandbox-transicao.md`. É código do PROCESSO §2, então só Opus. O passo 4 abaixo só roda depois dela.
+- **Fora do pytest:** o T4 (NLS linguístico) é o roteiro do operador `roteiro_t4_nls.sql` (P3). O caso de observado nulo do T5 não é provável com o driver thin (P2).
+- **Auditoria:** a conta MUT só lê `OPS_KILL_AUDIT`, por `ref` ou pelo trio do alvo (P1).
+- **Shell do ensaio:** não rodar a aplicação nele. Com `OPS_KILL_PKG_VERSAO=2` e o PKG v1 (passos 2b e 5b), todo kill da aplicação terminaria em ERRO_ORACLE com resultado desconhecido. Isso falha fechado, mas suja o registro.
 
 ## Passos
 
@@ -26,10 +37,12 @@ Faltam:
 |---|---|---|---|
 | 1 | **Linha de base v1.** PKG v1 instalado. Rodar os testes sandbox numa cópia de trabalho do commit `ede7525`, a última com o Python v1 (`git worktree add <pasta> ede7525`, fora do diretório de trabalho atual), com as credenciais da sessão autorizada de costume: `ORACLE_SANDBOX=1 python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py` | testes de kill sandbox **passed**, nenhum skipped por falta de sandbox | `p1_linha_base_v1.txt` |
 | 2 | **Parte 1, só passos 0 e 1.** O passo 2 (`ALTER TABLE ... ADD`) já foi aplicado no MODELO em 2026-11-17 (`implantacao.md` §7.6); rodá-lo de novo dá ORA-01430. Com `SPOOL <saída>`, executar as consultas dos passos 0 e 1 do `ops_kill_v2_migracao_parte1.sql` (até a linha `SET PAGESIZE 100 LINESIZE 200`) e a conferência das colunas abaixo | pré-condições como o script pede; backup igual a `rollback_ops_kill_v1.sql` (se divergir, **parar**); as 3 colunas presentes, anuláveis; spec e body **VALID** | `p2_parte1.txt` e `p2_backup_dbms_metadata.sql` |
-| — | **Parada humana:** avaliar o passo 2 antes da parte 2 | | |
+| 2b | **Transição com o PKG v1:** na cópia de trabalho da `main` (Python v2), `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py` | **4 passed** (T1, T5-expr e os 2 de privilégio); **18 skipped**, todos com o motivo "PKG_OPS_KILL instalado é v1; este teste exige v2"; nenhum failed | `p2b_transicao_pkg_v1.txt` |
+| — | **Parada humana:** avaliar os passos 2 e 2b antes da parte 2 | | |
 | 3 | **Parte 2:** `SPOOL <saída>` e depois `@ops_kill_v2_migracao_parte2.sql` | `inicio_janela` impresso; `DBA_ERRORS` **vazio**; spec e body **VALID**; `DBA_ARGUMENTS` com **9** linhas, sem sobrecarga e sem DEFAULT; grant EXECUTE para STARTUP_KILL; `DBA_SOURCE` com **2** linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e **4** linhas com `v_pode_encerrar` | `p3_parte2.txt` |
-| 4 | **Testes v2:** na cópia de trabalho da `main` (Python v2), `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Testes de transição: conforme a pendência acima | os 4 `test_sandbox_kill_*` **passed** (ENCERRADA, ALVO_NAO_ENCONTRADO, PARAM_INVALIDO, PROPRIA_SESSAO/USUARIO_PROTEGIDO); os 2 de privilégio negativo **passed** | `p4_testes_v2.txt` |
+| 4 | **Testes v2:** na cópia de trabalho da `main` (Python v2), `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Depois, o T4 à mão: `roteiro_t4_nls.sql` | **21 passed** (os 4 atuais, com USUARIO_PROTEGIDO, e T2, T3, T5a, T5-expr, T6a a T6d e os 2 de privilégio); **1 skipped**: o T1, com o motivo "PKG_OPS_KILL instalado é v2; este teste exige v1"; nenhum failed. T4: `CI_ATIVO`, 9 linhas em `ALL_ARGUMENTS`, ALVO_DIVERGENTE, sessão viva e `campos_divergentes = PROGRAM` | `p4_testes_v2.txt` e `p4_t4_nls.txt` |
 | 5 | **Rollback:** `SPOOL <saída>` e depois `@rollback_ops_kill_v1.sql`. Conferir à mão em seguida (consultas abaixo) | `DBA_ERRORS` **vazio**; spec e body **VALID**; `DBA_ARGUMENTS` com **4** linhas (`P_INST_ID`, `P_SID`, `P_SERIAL`, `P_STATUS`), sem sobrecarga; grant EXECUTE para STARTUP_KILL | `p5_rollback.txt` |
+| 5b | **Transição depois do rollback:** repetir o passo 2b (Python v2, PKG v1 restaurado) | o mesmo do 2b: **4 passed** e **18 skipped** por versão. O T1 prova que o Python v2 contra o PKG restaurado falha fechado | `p5b_transicao_pkg_v1.txt` |
 | 6 | **Depois do rollback:** repetir o passo 1 na cópia `ede7525` | o mesmo resultado do passo 1; as colunas v2 continuam na tabela e não atrapalham | `p6_v1_restaurada.txt` |
 | 7 | **Registro:** veredito do operador (limpo ou não, e o que divergiu) | só com os passos 3 e 5 limpos a janela pode ser marcada | `p7_veredito.md` |
 

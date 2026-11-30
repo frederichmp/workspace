@@ -21,9 +21,14 @@ COLUNAS_ALVO = [
 
 LOGON_TIME_PADRAO = datetime(2026, 11, 23, 10, 0, 0)
 
-# NÃO VERIFICADA (L7): charset do banco do MODELO assumido como AL32UTF8 (1 a 4 bytes por caractere). O PKG mede
-# a identidade com LENGTHB (ops_kill.sql:123-125); o fake simula esse limite de 128 bytes com UTF-8.
-PREMISSA_CHARSET_MODELO = "AL32UTF8"
+# O PKG mede a identidade com LENGTHB > 128 (docs/entregas/1.11/item6/ops_kill.sql:131-133 e
+# ops_kill_v2_migracao_parte2.sql:104-106). O fake simula esse limite como HIPÓTESE de banco multibyte
+# (AL32UTF8), não como o MODELO: a leitura P4 (2026-11-27, docs/entregas/1.11/sandbox_transicao/
+# leitura_p4_charset.txt) deu WE8MSWIN1252 no MODELO, e lá o comportamento é provado no banco pelo T6d
+# (1.11-sandbox-transicao, decisao_c1b.md §3). O codec vem do mapa: trocar o rótulo sem o codec dá KeyError.
+CHARSET_SIMULADO_LENGTHB = "AL32UTF8"
+CHARSET_MODELO_VERIFICADO = "WE8MSWIN1252"  # leitura P4, informada pelo responsável em 2026-11-27
+CODEC_DO_CHARSET_SIMULADO = {"AL32UTF8": "utf-8"}
 LIMITE_LENGTHB_IDENTIDADE = 128
 BINDS_IDENTIDADE_TEXTO = ("p_username_esperado", "p_program_esperado", "p_machine_esperado")
 TAMANHO_PADRAO_VAR_VARCHAR = 4000  # tamanho padrão de uma var VARCHAR do oracledb quando o size não é informado
@@ -142,8 +147,9 @@ class _CursorFake:
         status = self.oracle.status_pkg
         for nome in BINDS_IDENTIDADE_TEXTO:
             valor = binds.get(nome)
-            if valor is not None and len(str(valor).encode("utf-8")) > LIMITE_LENGTHB_IDENTIDADE:
-                status = "PARAM_INVALIDO"  # LENGTHB do PKG (ops_kill.sql:123-125), premissa de charset do modelo
+            codec = CODEC_DO_CHARSET_SIMULADO[CHARSET_SIMULADO_LENGTHB]
+            if valor is not None and len(str(valor).encode(codec)) > LIMITE_LENGTHB_IDENTIDADE:
+                status = "PARAM_INVALIDO"  # LENGTHB do PKG (ops_kill.sql:131-133), hipótese multibyte (C1b §3)
         saida = binds.get("p_status")
         if status is not None and isinstance(saida, _VarFake):
             saida._gravar_saida(status)

@@ -1,0 +1,12 @@
+Leitura P4 do C1 (plano 1.11-sandbox-transicao), informada pelo responsável em 2026-11-27.
+Banco: MODELO (base de teste do ambiente controlado, via VPN). Conta: STARTUPADMIN. Só leitura.
+Consulta exata (colada pelo responsável):
+
+SQL> SELECT value FROM nls_database_parameters WHERE parameter = 'NLS_CHARACTERSET';
+
+VALUE
+----------------------------------------------------------------
+WE8MSWIN1252
+
+Conclusão: charset de 1 byte por caractere. A premissa I3 do C1 e PREMISSA_CHARSET_MODELO = "AL32UTF8"
+(tests/fakes_oracle.py:24-26, K3 em tests/test_oracle_kill.py:888-897) são FALSAS para o MODELO.
