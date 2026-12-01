@@ -113,18 +113,26 @@ SHOW ERRORS PACKAGE BODY pkg_ops_kill
 
 ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
 
--- S1 (plano 1.11-sqlv2-revisao-parte-c): falha fechada se spec e body nao ficarem ambos VALID.
+-- S1 (plano 1.11-sqlv2-revisao-parte-c; R1 e R2 do C7): falha fechada se spec e body nao ficarem
+-- ambos VALID ou se KILL_SESSION nao tiver a assinatura desta versao (4 argumentos, sem
+-- sobrecarga e sem DEFAULT). Dicionario qualificado com SYS para nao ser encoberto por homonimo.
 -- Corpo com erro de compilacao so gera aviso no SQL*Plus, que nao aciona o WHENEVER SQLERROR do
 -- inicio; este bloco (so leitura) gera ORA-20001 e o script termina com EXIT FAILURE.
 -- Se parar aqui: o v1 nao ficou VALID e o kill esta indisponivel. PARAR e acionar o responsavel.
 DECLARE
   v_validos PLS_INTEGER;
+  v_args    PLS_INTEGER;
+  v_args_ok PLS_INTEGER;
 BEGIN
-  SELECT COUNT(*) INTO v_validos FROM dba_objects
+  SELECT COUNT(*) INTO v_validos FROM sys.dba_objects
    WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL'
      AND object_type IN ('PACKAGE', 'PACKAGE BODY') AND status = 'VALID';
-  IF v_validos <> 2 THEN
-    RAISE_APPLICATION_ERROR(-20001, 'PKG_OPS_KILL: spec e body nao estao ambos VALID. PARAR.');
+  SELECT COUNT(*), COUNT(CASE WHEN overload IS NULL AND defaulted = 'N' THEN 1 END)
+    INTO v_args, v_args_ok FROM sys.dba_arguments
+   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'
+     AND data_level = 0;
+  IF v_validos <> 2 OR v_args <> 4 OR v_args_ok <> 4 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'PKG_OPS_KILL: esperado spec e body VALID e KILL_SESSION com 4 argumentos. PARAR.');
   END IF;
 END;
 /

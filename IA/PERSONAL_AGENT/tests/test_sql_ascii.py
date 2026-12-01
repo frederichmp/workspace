@@ -62,34 +62,59 @@ def test_k2_sql_do_kill_so_em_ascii(rel):
 
 # ---- K3 (S1): falha fechada se o pacote não ficar VALID ---------------------------------------------------------
 
-SQL_COM_S1 = ["ops_kill_v2_migracao_parte2.sql", "rollback_ops_kill_v1.sql"]
+# Arquivo -> número de argumentos de KILL_SESSION na versão que ele instala (v2: 9; v1: 4).
+ARGS_POR_SQL = {"ops_kill_v2_migracao_parte2.sql": 9, "rollback_ops_kill_v1.sql": 4}
+SQL_COM_S1 = list(ARGS_POR_SQL)
 
-# O bloco inteiro, com a contagem dos 2 objetos VALID (P3) e o RAISE que aciona o WHENEVER SQLERROR.
-BLOCO_S1 = re.compile(
-    r"^DECLARE\n"
-    r"  v_validos PLS_INTEGER;\n"
-    r"BEGIN\n"
-    r"  SELECT COUNT\(\*\) INTO v_validos FROM dba_objects\n"
-    r"   WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL'\n"
-    r"     AND object_type IN \('PACKAGE', 'PACKAGE BODY'\) AND status = 'VALID';\n"
-    r"  IF v_validos <> 2 THEN\n"
-    r"    RAISE_APPLICATION_ERROR\(-20001, '[^'\n]+'\);\n"
-    r"  END IF;\n"
-    r"END;\n"
-    r"/\n",
-    re.M,
-)
+
+def _bloco_s1(n):
+    """O bloco inteiro: SYS.DBA_OBJECTS com 2 objetos VALID (P3, R2) e SYS.DBA_ARGUMENTS com a assinatura da versão
+    (R1: n argumentos de nível 0, sem sobrecarga e sem DEFAULT), e o RAISE que aciona o WHENEVER SQLERROR."""
+    return re.compile(
+        r"^DECLARE\n"
+        r"  v_validos PLS_INTEGER;\n"
+        r"  v_args    PLS_INTEGER;\n"
+        r"  v_args_ok PLS_INTEGER;\n"
+        r"BEGIN\n"
+        r"  SELECT COUNT\(\*\) INTO v_validos FROM sys\.dba_objects\n"
+        r"   WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL'\n"
+        r"     AND object_type IN \('PACKAGE', 'PACKAGE BODY'\) AND status = 'VALID';\n"
+        r"  SELECT COUNT\(\*\), COUNT\(CASE WHEN overload IS NULL AND defaulted = 'N' THEN 1 END\)\n"
+        r"    INTO v_args, v_args_ok FROM sys\.dba_arguments\n"
+        r"   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'\n"
+        r"     AND data_level = 0;\n"
+        rf"  IF v_validos <> 2 OR v_args <> {n} OR v_args_ok <> {n} THEN\n"
+        r"    RAISE_APPLICATION_ERROR\(-20001, '[^'\n]+'\);\n"
+        r"  END IF;\n"
+        r"END;\n"
+        r"/\n",
+        re.M,
+    )
+
+
+def _bloco_do(nome):
+    return _bloco_s1(ARGS_POR_SQL[nome])
 
 
 def _texto(nome):
     return (_ITEM6 / nome).read_bytes().decode("ascii").replace("\r\n", "\n")
 
 
+def test_k3b_numero_de_argumentos_bate_com_o_pacote_do_arquivo():
+    """K3b (R1): o n do S1 é o número de formais do KILL_SESSION que o próprio arquivo cria."""
+    for nome, n in ARGS_POR_SQL.items():
+        sql = _texto(nome)
+        spec = re.search(r"CREATE OR REPLACE PACKAGE pkg_ops_kill AS.*?END pkg_ops_kill;", sql, re.S).group(0)
+        assinatura = re.search(r"PROCEDURE kill_session\s*\((.*?)\);", spec, re.S).group(1)
+        formais = re.findall(r"^\s*(p_\w+)\s+(?:IN|OUT)\b", assinatura, re.M)
+        assert len(formais) == n, f"{nome}: {formais}"
+
+
 @pytest.mark.parametrize("nome", SQL_COM_S1)
 def test_k3_bloco_s1_presente_e_no_lugar(nome):
     """K3 (S1): um só bloco, depois do SHOW ERRORS do body e antes da primeira conferência pós-compilação."""
     sql = _texto(nome)
-    blocos = list(BLOCO_S1.finditer(sql))
+    blocos = list(_bloco_do(nome).finditer(sql))
     assert len(blocos) == 1, f"{nome}: {len(blocos)} blocos S1"
     pos = blocos[0].start()
     show = sql.index("SHOW ERRORS PACKAGE BODY pkg_ops_kill")
@@ -105,7 +130,7 @@ def test_k3_whenever_sqlerror_exit_ativo_no_bloco(nome):
     C7: vale a ÚLTIMA diretiva antes do bloco, com recuo ou sem, e ela tem de ser EXIT FAILURE (EXIT SUCCESS,
     EXIT 0 e CONTINUE deixam o script seguir com código 0 ou sem parar)."""
     sql = _texto(nome)
-    pos = BLOCO_S1.search(sql).start()
+    pos = _bloco_do(nome).search(sql).start()
     diretivas = re.findall(r"^[ \t]*WHENEVER[ \t]+SQLERROR[ \t]+(.+)$", sql[:pos], re.M | re.I)
     assert diretivas, f"{nome}: sem WHENEVER SQLERROR antes do bloco"
     assert re.match(r"EXIT[ \t]+FAILURE\b", diretivas[-1], re.I), f"{nome}: última diretiva: {diretivas[-1]}"
@@ -116,7 +141,7 @@ def test_k3_bloco_s1_ativo_fora_de_comentario(nome):
     """C7: o bloco tem de ser código, não texto dentro de /* */. Os lexemas dele (comentários fora) aparecem uma
     vez, contíguos, nos lexemas do arquivo."""
     sql = _texto(nome)
-    lex_bloco = cst.tokens_sql(BLOCO_S1.search(sql).group(0))
+    lex_bloco = cst.tokens_sql(_bloco_do(nome).search(sql).group(0))
     lex_sql = cst.tokens_sql(sql)
     n = len(lex_bloco)
     ocorrencias = [i for i in range(len(lex_sql) - n + 1) if lex_sql[i:i + n] == lex_bloco]
@@ -126,7 +151,7 @@ def test_k3_bloco_s1_ativo_fora_de_comentario(nome):
 @pytest.mark.parametrize("nome", SQL_COM_S1)
 def test_k3_bloco_s1_so_leitura(nome):
     """K3 (S1): o bloco não grava nem muda nada no banco (sem DML, DDL, grant nem SQL dinâmico)."""
-    bloco = BLOCO_S1.search(_texto(nome)).group(0).upper()
+    bloco = _bloco_do(nome).search(_texto(nome)).group(0).upper()
     proibidos = ["INSERT", "UPDATE", "DELETE", "MERGE", "CREATE", "DROP", "GRANT", "REVOKE", "EXECUTE", "COMMIT",
                  "TRUNCATE", "ALTER"]
     achados = [p for p in proibidos if re.search(rf"\b{p}\b", bloco)]
