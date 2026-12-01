@@ -9,7 +9,7 @@ END pkg_ops_kill;
 
 
   CREATE OR REPLACE EDITIONABLE PACKAGE BODY "OPS_OWNER"."PKG_OPS_KILL" AS
-  -- Usuários que esta rotina nunca derruba
+  -- Usuarios que esta rotina nunca derruba
   c_protegidos CONSTANT VARCHAR2(200) :=
     ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
 

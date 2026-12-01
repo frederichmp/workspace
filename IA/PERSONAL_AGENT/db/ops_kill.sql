@@ -1,8 +1,8 @@
 -- db/ops_kill.sql
 -- Executar como STARTUPADMIN (DBA) no MODELO. Objetos criados no schema OPS_OWNER.
 
--- 1. Privilégio de objeto. Roles não valem dentro de PL/SQL definer-rights,
---    então o OPS_OWNER precisa de grant direto para compilar e executar a consulta.
+-- 1. Privilegio de objeto. Roles nao valem dentro de PL/SQL definer-rights,
+--    entao o OPS_OWNER precisa de grant direto para compilar e executar a consulta.
 GRANT SELECT ON sys.gv_$session TO ops_owner;
 
 -- 2. Objetos no schema OPS_OWNER
@@ -33,7 +33,7 @@ END pkg_ops_kill;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
-  -- Usuários que esta rotina nunca derruba
+  -- Usuarios que esta rotina nunca derruba
   c_protegidos CONSTANT VARCHAR2(200) :=
     ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
 
@@ -124,6 +124,6 @@ END pkg_ops_kill;
 
 SHOW ERRORS PACKAGE BODY pkg_ops_kill
 
--- 3. Permissão de execução para o agente (somente a procedure de kill)
+-- 3. Permissao de execucao para o agente (somente a procedure de kill)
 ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
 GRANT EXECUTE ON ops_owner.pkg_ops_kill TO startup_kill;

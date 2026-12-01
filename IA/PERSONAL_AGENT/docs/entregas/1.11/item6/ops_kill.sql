@@ -1,22 +1,22 @@
--- PROPOSTA (tarefa 1.11, item 6) — PENDENTE APROVAÇÃO. NÃO EXECUTAR.
--- Substituiria db/ops_kill.sql como script de INSTALAÇÃO COMPLETA (ambiente novo).
--- Para ambiente já instalado, usar ops_kill_v2_migracao_parte1.sql e depois
+-- PROPOSTA (tarefa 1.11, item 6) - PENDENTE APROVACAO. NAO EXECUTAR.
+-- Substituiria db/ops_kill.sql como script de INSTALACAO COMPLETA (ambiente novo).
+-- Para ambiente ja instalado, usar ops_kill_v2_migracao_parte1.sql e depois
 -- ops_kill_v2_migracao_parte2.sql (mesma pasta), conforme implantacao.md.
 --
 -- db/ops_kill.sql (v2)
 -- Executar como STARTUPADMIN (DBA) no MODELO. Objetos criados no schema OPS_OWNER
--- (OPS_OWNER é conta bloqueada; ninguém faz login nela).
+-- (OPS_OWNER e conta bloqueada; ninguem faz login nela).
 --
--- Mudança v1 -> v2: KILL_SESSION passa a receber a identidade esperada do alvo
--- (username, program, machine, logon_time) e a referência da aprovação; compara
+-- Mudanca v1 -> v2: KILL_SESSION passa a receber a identidade esperada do alvo
+-- (username, program, machine, logon_time) e a referencia da aprovacao; compara
 -- com a linha lida da GV$SESSION no MESMO SELECT, antes do EXECUTE IMMEDIATE.
--- Divergência -> ALVO_DIVERGENTE, sem kill.
+-- Divergencia -> ALVO_DIVERGENTE, sem kill.
 -- Erro antes do ALTER SYSTEM -> ERRO_PRE_KILL (sem kill, com auditoria); ORA-00030 no ALTER SYSTEM -> ALVO_AUSENTE_NO_KILL.
--- Sem sobrecarga e sem DEFAULT nos parâmetros novos: chamada com a assinatura v1
--- (4 argumentos) não compila (PLS-00306) e não executa nada.
+-- Sem sobrecarga e sem DEFAULT nos parametros novos: chamada com a assinatura v1
+-- (4 argumentos) nao compila (PLS-00306) e nao executa nada.
 
--- 1. Privilégio de objeto. Roles não valem dentro de PL/SQL definer-rights,
---    então o OPS_OWNER precisa de grant direto para compilar e executar a consulta.
+-- 1. Privilegio de objeto. Roles nao valem dentro de PL/SQL definer-rights,
+--    entao o OPS_OWNER precisa de grant direto para compilar e executar a consulta.
 GRANT SELECT ON sys.gv_$session TO ops_owner;
 
 -- 2. Objetos no schema OPS_OWNER
@@ -34,26 +34,26 @@ CREATE TABLE ops_kill_audit (
   alvo_machine        VARCHAR2(128),
   status_codigo       VARCHAR2(40) NOT NULL,
   mensagem            VARCHAR2(400),
-  -- v2: valores OBSERVADOS na GV$SESSION e vínculo com a trilha JSONL da aplicação
+  -- v2: valores OBSERVADOS na GV$SESSION e vinculo com a trilha JSONL da aplicacao
   alvo_logon_time     DATE,
   ref_aprovacao       VARCHAR2(64),
   campos_divergentes  VARCHAR2(64)
 );
 
 CREATE OR REPLACE PACKAGE pkg_ops_kill AS
-  -- Única procedure pública. Todos os parâmetros IN são obrigatórios (sem DEFAULT).
+  -- Unica procedure publica. Todos os parametros IN sao obrigatorios (sem DEFAULT).
   --
-  -- p_ref_aprovacao: identificador da intervenção, SÓ PARA REGISTRO.
-  --   Quem gera: a aplicação (registrar_decisao_kill, uuid4().hex, 32 caracteres hex
-  --   minúsculos), no momento em que grava a linha INTENCAO em kill_approval.log; o
+  -- p_ref_aprovacao: identificador da intervencao, SO PARA REGISTRO.
+  --   Quem gera: a aplicacao (registrar_decisao_kill, uuid4().hex, 32 caracteres hex
+  --   minusculos), no momento em que grava a linha INTENCAO em kill_approval.log; o
   --   mesmo valor vai na linha RESULTADO.
-  --   Quem valida: a aplicação (formato, antes de conectar) e este pacote (NOT NULL e
+  --   Quem valida: a aplicacao (formato, antes de conectar) e este pacote (NOT NULL e
   --   formato ^[0-9a-f]{32}$; fora disso -> PARAM_INVALIDO, sem kill).
   --   O que o banco faz: apenas grava em OPS_KILL_AUDIT.ref_aprovacao, para ligar a
-  --   linha de auditoria do banco às linhas do log da aplicação.
-  --   O que o banco NÃO faz: não verifica que a aprovação existe, quem aprovou nem se
-  --   ela ainda é válida (o banco não lê o log da aplicação). A autorização continua
-  --   sendo o fluxo HITL da aplicação mais o grant EXECUTE restrito a STARTUP_KILL.
+  --   linha de auditoria do banco as linhas do log da aplicacao.
+  --   O que o banco NAO faz: nao verifica que a aprovacao existe, quem aprovou nem se
+  --   ela ainda e valida (o banco nao le o log da aplicacao). A autorizacao continua
+  --   sendo o fluxo HITL da aplicacao mais o grant EXECUTE restrito a STARTUP_KILL.
   PROCEDURE kill_session (
     p_inst_id             IN  NUMBER,
     p_sid                 IN  NUMBER,
@@ -69,7 +69,7 @@ END pkg_ops_kill;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
-  -- Usuários que esta rotina nunca derruba
+  -- Usuarios que esta rotina nunca derruba
   c_protegidos CONSTANT VARCHAR2(200) :=
     ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
 
@@ -110,20 +110,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
     v_div    VARCHAR2(64);
     v_status VARCHAR2(40);
     v_msg    VARCHAR2(400);
-    -- TRUE só na última instrução do bloco das etapas 1 a 6, com todas as checagens
-    -- aprovadas. Exceção antes dela o deixa FALSE: sem ele, não há ALTER SYSTEM.
+    -- TRUE so na ultima instrucao do bloco das etapas 1 a 6, com todas as checagens
+    -- aprovadas. Excecao antes dela o deixa FALSE: sem ele, nao ha ALTER SYSTEM.
     v_pode_encerrar BOOLEAN := FALSE;
   BEGIN
-    -- Etapas 1 a 6: nenhuma encerra sessão. Erro em qualquer delas vira ERRO_PRE_KILL,
-    -- com linha em OPS_KILL_AUDIT e sem ALTER SYSTEM. O WHEN OTHERS deste bloco não
+    -- Etapas 1 a 6: nenhuma encerra sessao. Erro em qualquer delas vira ERRO_PRE_KILL,
+    -- com linha em OPS_KILL_AUDIT e sem ALTER SYSTEM. O WHEN OTHERS deste bloco nao
     -- cobre a etapa 7 nem o registra, que ficam depois do END do bloco.
     BEGIN
-      -- 1. Parâmetros. program e machine podem ser NULL (a GV$SESSION pode trazê-los
-      --    nulos; a comparação abaixo é null-safe). username e logon_time não.
+      -- 1. Parametros. program e machine podem ser NULL (a GV$SESSION pode traze-los
+      --    nulos; a comparacao abaixo e null-safe). username e logon_time nao.
       --    Tamanhos limitados aos das colunas da GV$SESSION (bytes), para que nenhum
-      --    valor estoure variáveis/colunas e a chamada sempre termine com auditoria.
-      --    REGEXP_LIKE com 'c': sensível a maiúsculas independentemente do NLS_SORT.
-      --    p_ref_aprovacao: só formato é validado; o valor é apenas registrado (ver spec).
+      --    valor estoure variaveis/colunas e a chamada sempre termine com auditoria.
+      --    REGEXP_LIKE com 'c': sensivel a maiusculas independentemente do NLS_SORT.
+      --    p_ref_aprovacao: so formato e validado; o valor e apenas registrado (ver spec).
       IF p_inst_id IS NULL OR p_sid IS NULL OR p_serial IS NULL
          OR p_inst_id <= 0 OR p_sid <= 0 OR p_serial <= 0
          OR p_username_esperado IS NULL
@@ -135,15 +135,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
          OR NOT REGEXP_LIKE(p_ref_aprovacao, '^[0-9a-f]{32}$', 'c') THEN
         v_status := 'PARAM_INVALIDO';
 
-      -- 2. Própria sessão
+      -- 2. Propria sessao
       ELSIF p_inst_id = SYS_CONTEXT('USERENV', 'INSTANCE')
         AND p_sid = SYS_CONTEXT('USERENV', 'SID') THEN
         v_status := 'PROPRIA_SESSAO';
 
       ELSE
-        -- 3. Um único SELECT: lê o alvo e calcula os campos divergentes na mesma leitura.
-        --    DECODE trata NULL = NULL como igual (comparação null-safe). Textos comparados
-        --    como RAW (binário): o resultado não depende de NLS_COMP/NLS_SORT da sessão
+        -- 3. Um unico SELECT: le o alvo e calcula os campos divergentes na mesma leitura.
+        --    DECODE trata NULL = NULL como igual (comparacao null-safe). Textos comparados
+        --    como RAW (binario): o resultado nao depende de NLS_COMP/NLS_SORT da sessao
         --    chamadora (BINARY_CI/AI tratariam 'App.exe' e 'app.exe' como iguais).
         BEGIN
           SELECT username, program, machine, type, logon_time,
@@ -163,8 +163,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
             v_status := 'ALVO_NAO_ENCONTRADO';
         END;
 
-        -- 4. Identidade divergente: não encerra. Observados vão nas colunas alvo_*;
-        --    esperados (só dos campos divergentes) vão em mensagem.
+        -- 4. Identidade divergente: nao encerra. Observados vao nas colunas alvo_*;
+        --    esperados (so dos campos divergentes) vao em mensagem.
         IF v_status IS NULL AND v_div IS NOT NULL THEN
           v_status := 'ALVO_DIVERGENTE';
           v_msg := SUBSTRB('divergente: ' || v_div || ' | esperado:'
@@ -175,8 +175,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
             1, 400);
         END IF;
 
-        -- 5/6. Tipo e usuário protegido, sobre os valores OBSERVADOS.
-        --      v_type nulo conta como não USER (null-safe).
+        -- 5/6. Tipo e usuario protegido, sobre os valores OBSERVADOS.
+        --      v_type nulo conta como nao USER (null-safe).
         IF v_status IS NULL THEN
           IF v_type IS NULL OR v_type <> 'USER' THEN
             v_status := 'NAO_USUARIO';
@@ -195,12 +195,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
         v_status := 'ERRO_PRE_KILL';
         v_pode_encerrar := FALSE;
         v_msg := SUBSTRB(SQLERRM, 1, 400);
-        -- Depois de exceção, as variáveis do INTO não são observação confiável.
+        -- Depois de excecao, as variaveis do INTO nao sao observacao confiavel.
         v_user := NULL; v_prog := NULL; v_mach := NULL; v_logon := NULL; v_div := NULL;
     END;
 
-    -- 7. Encerramento: único ALTER SYSTEM do pacote. Micro-janela residual SELECT -> ALTER
-    --    SYSTEM aceita: o comando é endereçado por sid + serial#; se a sessão não existir
+    -- 7. Encerramento: unico ALTER SYSTEM do pacote. Micro-janela residual SELECT -> ALTER
+    --    SYSTEM aceita: o comando e enderecado por sid + serial#; se a sessao nao existir
     --    mais (inclusive SID reutilizado, com serial# novo), o Oracle devolve ORA-00030.
     IF v_pode_encerrar AND v_status IS NULL THEN
       BEGIN
@@ -231,6 +231,6 @@ END pkg_ops_kill;
 
 SHOW ERRORS PACKAGE BODY pkg_ops_kill
 
--- 3. Permissão de execução para o agente (somente a procedure de kill)
+-- 3. Permissao de execucao para o agente (somente a procedure de kill)
 ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
 GRANT EXECUTE ON ops_owner.pkg_ops_kill TO startup_kill;

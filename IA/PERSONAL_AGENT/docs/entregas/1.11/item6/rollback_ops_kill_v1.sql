@@ -1,8 +1,8 @@
--- PROPOSTA (tarefa 1.11, item 6) — rollback para a v1. Usar só conforme implantacao.md.
--- Executar como STARTUPADMIN. Spec e body abaixo são cópia literal de db/ops_kill.sql (v1, commit atual).
--- As colunas novas de OPS_KILL_AUDIT são MANTIDAS: o body v1 faz INSERT com lista de
--- colunas explícita e continua compilando; removê-las perderia auditoria da v2.
--- Antes de executar, confirmar que este texto é igual ao backup do PASSO 1 da migração.
+-- PROPOSTA (tarefa 1.11, item 6) - rollback para a v1. Usar so conforme implantacao.md.
+-- Executar como STARTUPADMIN. Spec e body abaixo sao copia literal de db/ops_kill.sql (v1, commit atual).
+-- As colunas novas de OPS_KILL_AUDIT sao MANTIDAS: o body v1 faz INSERT com lista de
+-- colunas explicita e continua compilando; remove-las perderia auditoria da v2.
+-- Antes de executar, confirmar que este texto e igual ao backup do PASSO 1 da migracao.
 
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET ECHO ON
@@ -20,7 +20,7 @@ END pkg_ops_kill;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
-  -- Usuários que esta rotina nunca derruba
+  -- Usuarios que esta rotina nunca derruba
   c_protegidos CONSTANT VARCHAR2(200) :=
     ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
 
@@ -114,7 +114,7 @@ SHOW ERRORS PACKAGE BODY pkg_ops_kill
 ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
 
 -- ============================================================================
--- Conferências pós-compilação (esperado entre parênteses)
+-- Conferencias pos-compilacao (esperado entre parenteses)
 -- ============================================================================
 -- (0 linhas)
 SELECT name, type, line, text FROM dba_errors
@@ -122,7 +122,7 @@ SELECT name, type, line, text FROM dba_errors
 -- (PACKAGE VALID; PACKAGE BODY VALID)
 SELECT object_type, status FROM dba_objects
  WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';
--- (4 linhas, posições 1 a 4, OVERLOAD nulo, nenhuma DEFAULTED = 'Y')
+-- (4 linhas, posicoes 1 a 4, OVERLOAD nulo, nenhuma DEFAULTED = 'Y')
 SELECT position, argument_name, data_type, in_out, overload, defaulted
   FROM dba_arguments
  WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'
