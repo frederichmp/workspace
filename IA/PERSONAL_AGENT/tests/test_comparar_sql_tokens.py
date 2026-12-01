@@ -166,10 +166,13 @@ def test_bloco_sem_end_do_pacote_da_erro(tmp_path):
     [
         (ITEM6 / "ops_kill.sql", ITEM6 / "ops_kill.sql", [], cst.IGUAIS),
         (ITEM6 / "ops_kill.sql", ITEM6 / "ops_kill_v2_migracao_parte2.sql", ["--blocos-pkg"], cst.IGUAIS),
-        (_RAIZ / "db" / "ops_kill.sql", ITEM6 / "rollback_ops_kill_v1.sql", ["--blocos-pkg"], cst.IGUAIS),
-        (ITEM6 / "ops_kill.sql", _RAIZ / "db" / "ops_kill.sql", ["--blocos-pkg"], cst.DIFERENTES),
+        # J1 (plano 1.11-v2-db-e-janela): db/ops_kill.sql passou a ser o v2. A referência do v1 é o backup do
+        # pacote instalado (DBMS_METADATA), comparado ao rollback com --metadata; o v2 × v1 continua DIFERENTE.
+        (ITEM6 / "backup_instalado_v1.sql", ITEM6 / "rollback_ops_kill_v1.sql", ["--blocos-pkg", "--metadata"], cst.IGUAIS),
+        (ITEM6 / "ops_kill.sql", ITEM6 / "rollback_ops_kill_v1.sql", ["--blocos-pkg"], cst.DIFERENTES),
+        (_RAIZ / "db" / "ops_kill.sql", ITEM6 / "ops_kill.sql", [], cst.IGUAIS),
     ],
-    ids=["v2_consigo", "v2_x_parte2", "db_v1_x_rollback", "v2_x_v1"],
+    ids=["v2_consigo", "v2_x_parte2", "v1_backup_x_rollback", "v2_x_v1", "db_x_v2_aprovado"],
 )
 def test_arquivos_reais(a, b, opcoes, esperado):
     assert cst.main([*opcoes, str(a), str(b)]) == esperado

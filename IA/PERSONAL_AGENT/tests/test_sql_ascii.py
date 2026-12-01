@@ -163,6 +163,21 @@ def test_k4_passo1_compara_backup_por_lexemas():
     assert (_RAIZ / "tools" / "comparar_sql_tokens.py").is_file()
 
 
+# Parte C (pendência 1 da implantacao.md §6), aprovada pelo responsável em 2026-12-01 por este sha256.
+SHA256_V2_APROVADO = "886e02537442b1a73fe25aa569e1e0a0e24447f05f66bd38c90556cdec9b5f6f"
+
+
+def test_j1_db_ops_kill_e_o_v2_aprovado_byte_a_byte():
+    """J1 do plano 1.11-v2-db-e-janela (P1-a): db/ops_kill.sql é cópia byte a byte do item6/ops_kill.sql, e esse é o
+    texto aprovado na parte C (sha256). Mudar qualquer byte de um dos dois exige nova aprovação."""
+    import hashlib
+
+    db = (_RAIZ / "db" / "ops_kill.sql").read_bytes()
+    aprovado = (_ITEM6 / "ops_kill.sql").read_bytes()
+    assert hashlib.sha256(aprovado).hexdigest() == SHA256_V2_APROVADO, "item6/ops_kill.sql não é o texto aprovado"
+    assert db == aprovado, "db/ops_kill.sql difere do v2 aprovado"
+
+
 def test_k5_roteiro_t4_define_e_ponto_de_parada_antes_da_chamada():
     """K5 (A2, L78): no roteiro do T4, toda variável & do bloco que chama o PKG tem DEFINE antes dele (nada vem
     de pergunta do SQL*Plus), e um DEFINE sem argumentos (ponto de parada) fica entre as definições e o bloco."""
