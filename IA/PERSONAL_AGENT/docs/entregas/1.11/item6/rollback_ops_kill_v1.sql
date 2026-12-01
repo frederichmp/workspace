@@ -113,6 +113,22 @@ SHOW ERRORS PACKAGE BODY pkg_ops_kill
 
 ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
 
+-- S1 (plano 1.11-sqlv2-revisao-parte-c): falha fechada se spec e body nao ficarem ambos VALID.
+-- Corpo com erro de compilacao so gera aviso no SQL*Plus, que nao aciona o WHENEVER SQLERROR do
+-- inicio; este bloco (so leitura) gera ORA-20001 e o script termina com EXIT FAILURE.
+-- Se parar aqui: o v1 nao ficou VALID e o kill esta indisponivel. PARAR e acionar o responsavel.
+DECLARE
+  v_validos PLS_INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO v_validos FROM dba_objects
+   WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL'
+     AND object_type IN ('PACKAGE', 'PACKAGE BODY') AND status = 'VALID';
+  IF v_validos <> 2 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'PKG_OPS_KILL: spec e body nao estao ambos VALID. PARAR.');
+  END IF;
+END;
+/
+
 -- ============================================================================
 -- Conferencias pos-compilacao (esperado entre parenteses)
 -- ============================================================================
