@@ -6,11 +6,23 @@
   - **Credencial:** vem de um script de conexão fora do repositório, mantido pelo responsável. Nunca vai na linha de comando nem em saída.
 - **Banco:** o MODELO, a base de teste do ambiente controlado do responsável, acessível só com a VPN ligada. É a mesma base do ensaio 4.1. **Antes de começar:** confirmar que a VPN está ligada.
 - **Base:** `docs/entregas/1.11/item6/implantacao.md` §3.2 (com o gate, decisão S3) e §4.
-- **Pré-requisitos, sem eles não marcar a janela:**
-  1. ensaio 4.1 limpo (`roteiro_ensaio_4_1.md`, passos 3 e 5);
-  2. texto do SQL v2 aprovado (parte C);
-  3. v2 commitado em `db/ops_kill.sql`;
-  4. A2 em vigor: toda chamada **manual** ao PKG na janela segue a seção "Chamada manual ao PKG" abaixo (plano `1.11-sqlv2-revisao-parte-c`, K5).
+- **Pré-requisitos, sem eles não marcar a janela.** Situação em 2026-12-01 (plano `1.11-v2-db-e-janela`, J3): **todos atendidos.**
+  1. Ensaio 4.1 limpo (`roteiro_ensaio_4_1.md`, passos 3 e 5): **feito**, veredito "Ensaio limpo" em `ensaio/p7_veredito.md`.
+  2. Texto do SQL v2 aprovado (parte C): **feito** em 2026-12-01, pelos sha256 (registro `3b1f8b3`).
+  3. v2 commitado em `db/ops_kill.sql`: **feito** em `a9e9667`, como cópia byte a byte do texto aprovado.
+  4. A2 em vigor: toda chamada **manual** ao PKG na janela segue a seção "Chamada manual ao PKG" abaixo (plano `1.11-sqlv2-revisao-parte-c`, K5): **feito** em `2eecda2`.
+- **Pré-checagem (2026-12-01 18:02, só leitura, sessão principal):** `janela/pre/`.
+  - Passo 0 conforme o esperado: dependência só do body; EXECUTE só para STARTUP_KILL; nenhuma conta de aplicação com EXECUTE ANY PROCEDURE efetivo; nenhum job nem chamada de outro usuário; `UTL_RAW` para PUBLIC.
+  - As 3 colunas v2 estão presentes e anuláveis.
+  - O S1 do rollback passou: o v1 está VALID com 4 argumentos.
+  - O backup de hoje é IGUAL ao rollback pela ferramenta e DIFERENTE do v2 (`pre_comparacao.txt`).
+
+  Ela não substitui os passos 0-2 da janela, que são refeitos no dia.
+- **Data proposta:** _a definir pelo responsável_.
+- **Aviso de texto:** as partes 1 e 2 ainda começam com "PROPOSTA ... PENDENTE APROVACAO. NAO EXECUTAR".
+  - Esse cabeçalho é anterior à aprovação de 2026-12-01; os textos aprovados são esses mesmos, pelos sha256.
+  - Na janela, conferir o sha256 do arquivo antes do `@` e seguir este roteiro.
+  - A correção do cabeçalho está no backlog I1 (`implantacao.md` §6), porque muda o texto aprovado.
 - **Saídas brutas:** em `docs/entregas/1.11/sqlv2/janela/`, com credenciais, usuário do Windows, organização e e-mail retirados (L57).
 
 ## Chamada manual ao PKG (A2)

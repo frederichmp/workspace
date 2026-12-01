@@ -1,0 +1,9 @@
+# J3: S2 na pre-checagem (MODELO, 2026-12-01 18:02, so leitura)
+## --blocos-pkg --metadata pre_backup_dbms_metadata.sql x rollback_ops_kill_v1.sql
+IGUAIS (blocos de pacote, cabeçalho DBMS_METADATA normalizado): 491 lexemas
+rc=0
+## backup x v2 aprovado (esperado DIFERENTES: o instalado ainda e o v1)
+DIFERENTES (blocos de pacote, cabeçalho DBMS_METADATA normalizado): 491 x 942 lexemas; primeira diferença no lexema 22
+  a: NUMBER , p_serial IN NUMBER , p_status OUT VARCHAR2 ) ; END
+  b: NUMBER , p_serial IN NUMBER , p_username_esperado IN VARCHAR2 , p_program_esperado IN
+rc=1
