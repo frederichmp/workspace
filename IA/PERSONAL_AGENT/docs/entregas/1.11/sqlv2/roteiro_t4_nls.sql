@@ -3,7 +3,8 @@
 -- NLS_COMP=LINGUISTIC e NLS_SORT=BINARY_CI. Executado À MÃO pelo operador, no MODELO (VPN ligada), só com o PKG v2
 -- instalado (ensaio 4.1, passo 4). O ALTER SESSION fica aqui, no SQL do operador, nunca no Python.
 -- Se a comparação estiver errada, quem morre é a sessão da JANELA A, que é descartável.
--- Saída: SPOOL em docs/entregas/1.11/sqlv2/ensaio/p4_t4_nls.txt. Antes de trazer a saída, aplicar a redação de
+-- Saída: um SPOOL por janela e por rodada (p4_t4_rN_A.txt, _B.txt, _C.txt; L79). Rodar SPOOL OFF em cada janela
+-- antes de conferir, porque no Windows o spool só grava no SPOOL OFF. Antes de trazer a saída, aplicar a redação de
 -- roteiro_ensaio_4_1.md (L57): tirar credenciais, nome de usuário do Windows, organização (a machine pode trazer o
 -- domínio) e e-mail. Senha nunca vai para arquivo.
 
@@ -38,8 +39,26 @@ SELECT position, argument_name, in_out, overload, defaulted FROM all_arguments
    AND object_name = 'KILL_SESSION' AND data_level = 0
  ORDER BY overload NULLS FIRST, position;
 
--- B3. Chamada com o program OBSERVADO com as maiúsculas trocadas; os demais campos iguais aos da janela A.
---     O SQL*Plus pede os valores anotados. Esperado: p_status = ALVO_DIVERGENTE.
+-- B3. Valores por DEFINE, nunca por pergunta do SQL*Plus (A2 do ensaio 4.1, L78; plano
+--     1.11-sqlv2-revisao-parte-c, K5). Na rodada 1 do ensaio o program foi digitado igual ao observado e o PKG
+--     encerrou, corretamente, a sessão alvo. Trocar cada <...> pelo valor da janela A; o program vai com a CAIXA
+--     INVERTIDA (sqlplus.exe -> SQLPLUS.EXE). Um <...> esquecido nos números (inst_id, sid, serial) faz o bloco
+--     falhar na compilação, sem chamar o pacote; nos textos, o pacote é chamado e dá ALVO_DIVERGENTE, sem encerrar.
+DEFINE inst_id = <inst_id da janela A>
+DEFINE sid = <sid da janela A>
+DEFINE serial = <serial# da janela A>
+DEFINE username = <username da janela A>
+DEFINE program_com_maiusculas_trocadas = <program da janela A com a caixa invertida>
+DEFINE machine = <machine da janela A>
+DEFINE logon_time = '<logon_time da janela A, AAAA-MM-DD HH24:MI:SS>'
+
+-- B4. PONTO DE PARADA: listar os valores e conferir contra a janela A ANTES da chamada.
+--     O program TEM de diferir do observado só na caixa. Se estiver igual ao observado (mesma caixa), PARAR:
+--     a chamada encerraria a sessão alvo e o T4 não provaria nada.
+DEFINE
+
+-- B5. Chamada com o program OBSERVADO com as maiúsculas trocadas; os demais campos iguais aos da janela A.
+--     Com os DEFINE acima, o SQL*Plus não pergunta nada. Esperado: p_status = ALVO_DIVERGENTE.
 DECLARE
   v_status VARCHAR2(128);
   v_ref    VARCHAR2(32) := LOWER(RAWTOHEX(SYS_GUID()));
@@ -65,10 +84,10 @@ END;
 SELECT 1 AS viva FROM dual;
 
 -- ============================================================================
--- JANELA C — SQL*Plus como STARTUPADMIN: a linha da ref impressa em B3.
+-- JANELA C — SQL*Plus como STARTUPADMIN: a linha da ref impressa em B5.
 -- Esperado: 1 linha, status_codigo = ALVO_DIVERGENTE e campos_divergentes = PROGRAM (e só isso: prova que os
 -- outros campos bateram).
 -- ============================================================================
 SELECT status_codigo, campos_divergentes
   FROM ops_owner.ops_kill_audit
- WHERE ref_aprovacao = '&ref_impressa_em_b3';
+ WHERE ref_aprovacao = '&ref_impressa_em_b5';

@@ -1,13 +1,27 @@
 # Roteiro da janela (parte D do plano `1.11-sqlv2-parte2`, MODELO)
 
-- **Quem executa:** o STARTUPADMIN, na janela marcada. A sessão principal não conecta ao banco.
+- **Quem executa:** o STARTUPADMIN, na janela marcada.
+  - **Sessão principal:** pela autorização do responsável de 2026-12-01 ("eu quero que voce execute automaticamente as operacoes no banco quando for necessario ok."; plano `1.11-sqlv2-revisao-parte-c` §7), ela pode rodar no MODELO as consultas só de leitura (passos 0-2 e conferências).
+  - **O que altera o banco** (parte 2, rollback, kill): só com um "pode" do responsável a cada passo.
+  - **Credencial:** vem de um script de conexão fora do repositório, mantido pelo responsável. Nunca vai na linha de comando nem em saída.
 - **Banco:** o MODELO, a base de teste do ambiente controlado do responsável, acessível só com a VPN ligada. É a mesma base do ensaio 4.1. **Antes de começar:** confirmar que a VPN está ligada.
 - **Base:** `docs/entregas/1.11/item6/implantacao.md` §3.2 (com o gate, decisão S3) e §4.
 - **Pré-requisitos, sem eles não marcar a janela:**
   1. ensaio 4.1 limpo (`roteiro_ensaio_4_1.md`, passos 3 e 5);
   2. texto do SQL v2 aprovado (parte C);
-  3. v2 commitado em `db/ops_kill.sql`.
+  3. v2 commitado em `db/ops_kill.sql`;
+  4. A2 em vigor: toda chamada **manual** ao PKG na janela segue a seção "Chamada manual ao PKG" abaixo (plano `1.11-sqlv2-revisao-parte-c`, K5).
 - **Saídas brutas:** em `docs/entregas/1.11/sqlv2/janela/`, com credenciais, usuário do Windows, organização e e-mail retirados (L57).
+
+## Chamada manual ao PKG (A2)
+
+Vale para qualquer chamada ao `KILL_SESSION` feita à mão no SQL*Plus durante a janela, inclusive um kill de fechamento manual, se o pytest do passo 7 não puder rodar. A origem é o achado A2 do ensaio 4.1 (`ensaio/conferencia.md`): na rodada 1 do T4, o `program` foi digitado igual ao observado, e o PKG encerrou, corretamente, a sessão alvo.
+
+1. Os 7 valores de identidade entram por `DEFINE`, nunca por pergunta `&` do SQL*Plus. É a forma do `roteiro_t4_nls.sql`, passos B3 a B5.
+2. **Ponto de parada:** rodar `DEFINE` sem argumentos e conferir os valores contra a consulta da sessão alvo, **antes** do bloco. Qualquer diferença não intencional: PARAR.
+3. Um spool por janela e por rodada (`_r1_`, `_r2_`), com `SPOOL OFF` antes de conferir, porque no Windows o spool só grava no `SPOOL OFF` (L79).
+
+O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo teste, e nada é digitado. Por isso a regra acima não se aplica a ele.
 
 ## Parte 1 já aplicada
 
@@ -21,7 +35,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | — | **Parada humana:** avaliar a parte 1 | | sim (v1) | |
 | 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma subida mostra o aviso "HABILITADO". Não fazer kill de prova: com o PKG ainda v1 e o gate ligado por engano, a chamada daria PLS-00306 e resultado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |
 | ▶ | **Início da janela:** `SPOOL` e depois `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | | não | `j4_parte2.txt` |
-| 4–5 | Spec e body v2; conferências do script | `DBA_ERRORS` vazio; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant; `DBA_SOURCE` com 2 linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e 4 linhas com `v_pode_encerrar`. **Falhou alguma?** Ir ao rollback, com o gate ainda desligado | não | (mesma) |
+| 4–5 | Spec e body v2; bloco S1; conferências do script | o script **não parou** no bloco S1 (sem `ORA-20001`: spec e body VALID e `KILL_SESSION` com 9 argumentos; se parou, ir ao rollback); `DBA_ERRORS` vazio; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant; `DBA_SOURCE` com 2 linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e 4 linhas com `v_pode_encerrar`. **Falhou alguma?** Ir ao rollback, com o gate ainda desligado | não | (mesma) |
 | 6 | Só a sessão do operador sobe com `OPS_KILL_PKG_VERSAO=2` no shell | o aviso "HABILITADO" aparece na subida | não, até o passo 7 | `j6_gate_ligado.txt` |
 | 7 | Primeiro kill sandbox v2 com identidade correta: `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | **sim (v2)** | `j7_primeiro_kill.txt` |
 | ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | sim (v2) | `j_veredito.md` |
@@ -30,7 +44,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 ## Rollback (implantacao.md §4)
 
 1. **Desligar o gate:** parar a CLI e a Web e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
-2. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
+2. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
 3. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.
 
 A ordem (1 e só depois 2) evita PLS-00306, que daria resultado desconhecido. Saída em `jr_rollback.txt`.

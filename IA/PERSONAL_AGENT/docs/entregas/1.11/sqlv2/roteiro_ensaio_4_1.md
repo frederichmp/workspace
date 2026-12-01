@@ -1,6 +1,8 @@
 # Roteiro do ensaio 4.1 (parte B do plano `1.11-sqlv2-parte2`)
 
-- **Quem executa:** o STARTUPADMIN, em **sandbox autorizado**. `ORACLE_SANDBOX=1` é definida **só por ele**, no shell da sessão autorizada. A sessão principal não conecta ao banco.
+- **Quem executa:** o STARTUPADMIN, em **sandbox autorizado**. `ORACLE_SANDBOX=1` é definida **só por ele**, no shell da sessão autorizada.
+  - **Ensaio de 2026-11-30 e 01/12:** a sessão principal não conectou ao banco.
+  - **A partir de 2026-12-01:** pela autorização do responsável (plano `1.11-sqlv2-revisao-parte-c` §7), a sessão principal pode rodar no MODELO consultas só de leitura. O que altera o banco exige um "pode" do responsável. O `ORACLE_SANDBOX=1` continua sendo só do operador.
 - **Banco:** o MODELO, a base de teste do ambiente controlado do responsável (informado em 2026-11-26), acessível só com a VPN ligada. Não é produção.
 - **Ensaio e janela rodam na mesma base:** o ensaio termina com o rollback e a v1 restaurada. A janela (`roteiro_janela.md`) repete a parte 2 depois da aprovação do texto.
 - **Antes de começar:** confirmar que a VPN está ligada e que o DSN da sessão aponta para o MODELO.

@@ -163,6 +163,25 @@ def test_k4_passo1_compara_backup_por_lexemas():
     assert (_RAIZ / "tools" / "comparar_sql_tokens.py").is_file()
 
 
+def test_k5_roteiro_t4_define_e_ponto_de_parada_antes_da_chamada():
+    """K5 (A2, L78): no roteiro do T4, toda variável & do bloco que chama o PKG tem DEFINE antes dele (nada vem
+    de pergunta do SQL*Plus), e um DEFINE sem argumentos (ponto de parada) fica entre as definições e o bloco."""
+    sql = (_RAIZ / "docs" / "entregas" / "1.11" / "sqlv2" / "roteiro_t4_nls.sql").read_bytes().decode("utf-8")
+    sql = sql.replace("\r\n", "\n")
+    chamada = sql.index("OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")
+    bloco_ini = sql.rindex("\nDECLARE\n", 0, chamada)
+    bloco = sql[bloco_ini:sql.index("\n/\n", chamada)]
+    variaveis = set(re.findall(r"&(\w+)", bloco))
+    assert variaveis, "bloco sem variáveis de substituição"
+    antes = sql[:bloco_ini]
+    definidas = {m.group(1).lower(): m.start() for m in re.finditer(r"^DEFINE (\w+) =", antes, re.M)}
+    faltam = sorted(v for v in variaveis if v.lower() not in definidas)
+    assert faltam == [], f"variáveis sem DEFINE antes da chamada: {faltam}"
+    paradas = [m.start() for m in re.finditer(r"^DEFINE[ \t]*$", antes, re.M)]
+    assert paradas, "sem DEFINE de conferência (ponto de parada) antes da chamada"
+    assert max(definidas[v.lower()] for v in variaveis) < paradas[-1], "ponto de parada antes de alguma definição"
+
+
 @pytest.mark.parametrize("nome", SQL_COM_S1)
 def test_k3_bloco_s1_so_leitura(nome):
     """K3 (S1): o bloco não grava nem muda nada no banco (sem DML, DDL, grant nem SQL dinâmico)."""
