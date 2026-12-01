@@ -1,0 +1,14 @@
+SQL> SELECT status_codigo, campos_divergentes FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref_impressa_em_b3';
+Enter value for ref_impressa_em_b3: 6194a2ca308e4f57e06310140a0a2a58
+old   1: SELECT status_codigo, campos_divergentes FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref_impressa_em_b3'
+new   1: SELECT status_codigo, campos_divergentes FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '6194a2ca308e4f57e06310140a0a2a58'
+
+STATUS_CODIGO                                                                   
+----------------------------------------                                        
+CAMPOS_DIVERGENTES                                                              
+----------------------------------------------------------------                
+ENCERRADA                                                                       
+                                                                                
+                                                                                
+
+SQL> SPOOL OFF

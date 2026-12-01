@@ -1,0 +1,333 @@
+SQL> @"<WORKSPACE>\IA\PERSONAL_AGENT\docs\entregas\1.11\item6\ops_kill_v2_migracao_parte2.sql"
+SQL> -- PROPOSTA (tarefa 1.11, item 6) — PENDENTE APROVAÇÃO. NÃO EXECUTAR.
+SQL> -- Migração v1 -> v2, PARTE 2 de 2: spec e body v2 e conferências.
+SQL> -- Executar como STARTUPADMIN SOMENTE depois que a PARTE 1 terminou e suas saídas foram avaliadas.
+SQL> -- INÍCIO DA JANELA DE INDISPONIBILIDADE DO KILL: a partir daqui, a chamada v1
+SQL> -- (Python atual, 4 argumentos) recebe PLS-00306, até o Python v2 ser implantado.
+SQL> -- Spec e body abaixo são cópia literal de ops_kill.sql (proposta v2, mesma pasta).
+SQL> 
+SQL> WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SQL> SET ECHO ON
+SQL> 
+SQL> -- >>> INÍCIO DA JANELA DE INDISPONIBILIDADE (registrar este horário no GOVERNANCA_LOG)
+SQL> SELECT SYSTIMESTAMP AS inicio_janela FROM dual;
+
+INICIO_JANELA                                                                                                                                                                                           
+---------------------------------------------------------------------------                                                                                                                             
+30-NOV-26 10.08.08.107260 PM -03:00                                                                                                                                                                     
+
+SQL> 
+SQL> ALTER SESSION SET CURRENT_SCHEMA = OPS_OWNER;
+
+Session altered.
+
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE pkg_ops_kill AS
+  2    -- Única procedure pública. Todos os parâmetros IN são obrigatórios (sem DEFAULT).
+  3    --
+  4    -- p_ref_aprovacao: identificador da intervenção, SÓ PARA REGISTRO.
+  5    --   Quem gera: a aplicação (registrar_decisao_kill, uuid4().hex, 32 caracteres hex
+  6    --   minúsculos), no momento em que grava a linha INTENCAO em kill_approval.log; o
+  7    --   mesmo valor vai na linha RESULTADO.
+  8    --   Quem valida: a aplicação (formato, antes de conectar) e este pacote (NOT NULL e
+  9    --   formato ^[0-9a-f]{32}$; fora disso -> PARAM_INVALIDO, sem kill).
+ 10    --   O que o banco faz: apenas grava em OPS_KILL_AUDIT.ref_aprovacao, para ligar a
+ 11    --   linha de auditoria do banco às linhas do log da aplicação.
+ 12    --   O que o banco NÃO faz: não verifica que a aprovação existe, quem aprovou nem se
+ 13    --   ela ainda é válida (o banco não lê o log da aplicação). A autorização continua
+ 14    --   sendo o fluxo HITL da aplicação mais o grant EXECUTE restrito a STARTUP_KILL.
+ 15    PROCEDURE kill_session (
+ 16  	 p_inst_id	       IN  NUMBER,
+ 17  	 p_sid		       IN  NUMBER,
+ 18  	 p_serial	       IN  NUMBER,
+ 19  	 p_username_esperado   IN  VARCHAR2,
+ 20  	 p_program_esperado    IN  VARCHAR2,
+ 21  	 p_machine_esperado    IN  VARCHAR2,
+ 22  	 p_logon_time_esperado IN  DATE,
+ 23  	 p_ref_aprovacao       IN  VARCHAR2,
+ 24  	 p_status	       OUT VARCHAR2
+ 25    );
+ 26  END pkg_ops_kill;
+ 27  /
+
+Package created.
+
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
+  2    -- Usuários que esta rotina nunca derruba
+  3    c_protegidos CONSTANT VARCHAR2(200) :=
+  4  	 ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
+  5  
+  6    PROCEDURE registra (
+  7  	 p_solicitante VARCHAR2, p_inst NUMBER, p_sid NUMBER, p_serial NUMBER,
+  8  	 p_user VARCHAR2, p_prog VARCHAR2, p_mach VARCHAR2, p_logon DATE,
+  9  	 p_ref VARCHAR2, p_div VARCHAR2,
+ 10  	 p_status VARCHAR2, p_msg VARCHAR2
+ 11    ) IS
+ 12  	 PRAGMA AUTONOMOUS_TRANSACTION;
+ 13    BEGIN
+ 14  	 INSERT INTO ops_kill_audit (solicitante, inst_id, sid, serial_no,
+ 15  	   alvo_username, alvo_program, alvo_machine, alvo_logon_time,
+ 16  	   ref_aprovacao, campos_divergentes, status_codigo, mensagem)
+ 17  	 VALUES (p_solicitante, p_inst, p_sid, p_serial,
+ 18  	   p_user, p_prog, p_mach, p_logon,
+ 19  	   SUBSTRB(p_ref, 1, 64), SUBSTRB(p_div, 1, 64), p_status, SUBSTRB(p_msg, 1, 400));
+ 20  	 COMMIT;
+ 21    END registra;
+ 22  
+ 23    PROCEDURE kill_session (
+ 24  	 p_inst_id	       IN  NUMBER,
+ 25  	 p_sid		       IN  NUMBER,
+ 26  	 p_serial	       IN  NUMBER,
+ 27  	 p_username_esperado   IN  VARCHAR2,
+ 28  	 p_program_esperado    IN  VARCHAR2,
+ 29  	 p_machine_esperado    IN  VARCHAR2,
+ 30  	 p_logon_time_esperado IN  DATE,
+ 31  	 p_ref_aprovacao       IN  VARCHAR2,
+ 32  	 p_status	       OUT VARCHAR2
+ 33    ) IS
+ 34  	 v_solicitante VARCHAR2(128) := SYS_CONTEXT('USERENV', 'SESSION_USER');
+ 35  	 v_user   VARCHAR2(128);
+ 36  	 v_prog   VARCHAR2(128);
+ 37  	 v_mach   VARCHAR2(128);
+ 38  	 v_type   VARCHAR2(10);
+ 39  	 v_logon  DATE;
+ 40  	 v_div	  VARCHAR2(64);
+ 41  	 v_status VARCHAR2(40);
+ 42  	 v_msg	  VARCHAR2(400);
+ 43  	 -- TRUE só na última instrução do bloco das etapas 1 a 6, com todas as checagens
+ 44  	 -- aprovadas. Exceção antes dela o deixa FALSE: sem ele, não há ALTER SYSTEM.
+ 45  	 v_pode_encerrar BOOLEAN := FALSE;
+ 46    BEGIN
+ 47  	 -- Etapas 1 a 6: nenhuma encerra sessão. Erro em qualquer delas vira ERRO_PRE_KILL,
+ 48  	 -- com linha em OPS_KILL_AUDIT e sem ALTER SYSTEM. O WHEN OTHERS deste bloco não
+ 49  	 -- cobre a etapa 7 nem o registra, que ficam depois do END do bloco.
+ 50  	 BEGIN
+ 51  	   -- 1. Parâmetros. program e machine podem ser NULL (a GV$SESSION pode trazê-los
+ 52  	   --	 nulos; a comparação abaixo é null-safe). username e logon_time não.
+ 53  	   --	 Tamanhos limitados aos das colunas da GV$SESSION (bytes), para que nenhum
+ 54  	   --	 valor estoure variáveis/colunas e a chamada sempre termine com auditoria.
+ 55  	   --	 REGEXP_LIKE com 'c': sensível a maiúsculas independentemente do NLS_SORT.
+ 56  	   --	 p_ref_aprovacao: só formato é validado; o valor é apenas registrado (ver spec).
+ 57  	   IF p_inst_id IS NULL OR p_sid IS NULL OR p_serial IS NULL
+ 58  	      OR p_inst_id <= 0 OR p_sid <= 0 OR p_serial <= 0
+ 59  	      OR p_username_esperado IS NULL
+ 60  	      OR p_logon_time_esperado IS NULL
+ 61  	      OR LENGTHB(p_username_esperado) > 128
+ 62  	      OR LENGTHB(p_program_esperado) > 128
+ 63  	      OR LENGTHB(p_machine_esperado) > 128
+ 64  	      OR p_ref_aprovacao IS NULL
+ 65  	      OR NOT REGEXP_LIKE(p_ref_aprovacao, '^[0-9a-f]{32}$', 'c') THEN
+ 66  	     v_status := 'PARAM_INVALIDO';
+ 67  
+ 68  	   -- 2. Própria sessão
+ 69  	   ELSIF p_inst_id = SYS_CONTEXT('USERENV', 'INSTANCE')
+ 70  	     AND p_sid = SYS_CONTEXT('USERENV', 'SID') THEN
+ 71  	     v_status := 'PROPRIA_SESSAO';
+ 72  
+ 73  	   ELSE
+ 74  	     -- 3. Um único SELECT: lê o alvo e calcula os campos divergentes na mesma leitura.
+ 75  	     --    DECODE trata NULL = NULL como igual (comparação null-safe). Textos comparados
+ 76  	     --    como RAW (binário): o resultado não depende de NLS_COMP/NLS_SORT da sessão
+ 77  	     --    chamadora (BINARY_CI/AI tratariam 'App.exe' e 'app.exe' como iguais).
+ 78  	     BEGIN
+ 79  	       SELECT username, program, machine, type, logon_time,
+ 80  		      RTRIM(
+ 81  			CASE WHEN DECODE(UTL_RAW.CAST_TO_RAW(username), UTL_RAW.CAST_TO_RAW(p_username_esperado), 0, 1) = 1 THEN 'USERNAME,' END ||
+ 82  			CASE WHEN DECODE(UTL_RAW.CAST_TO_RAW(program),	UTL_RAW.CAST_TO_RAW(p_program_esperado),  0, 1) = 1 THEN 'PROGRAM,'  END ||
+ 83  			CASE WHEN DECODE(UTL_RAW.CAST_TO_RAW(machine),	UTL_RAW.CAST_TO_RAW(p_machine_esperado),  0, 1) = 1 THEN 'MACHINE,'  END ||
+ 84  			CASE WHEN DECODE(logon_time, p_logon_time_esperado, 0, 1) = 1 THEN 'LOGON_TIME,' END,
+ 85  			',')
+ 86  		 INTO v_user, v_prog, v_mach, v_type, v_logon, v_div
+ 87  		 FROM sys.gv_$session
+ 88  		WHERE inst_id = p_inst_id
+ 89  		  AND sid = p_sid
+ 90  		  AND serial# = p_serial;
+ 91  	     EXCEPTION
+ 92  	       WHEN NO_DATA_FOUND THEN
+ 93  		 v_status := 'ALVO_NAO_ENCONTRADO';
+ 94  	     END;
+ 95  
+ 96  	     -- 4. Identidade divergente: não encerra. Observados vão nas colunas alvo_*;
+ 97  	     --    esperados (só dos campos divergentes) vão em mensagem.
+ 98  	     IF v_status IS NULL AND v_div IS NOT NULL THEN
+ 99  	       v_status := 'ALVO_DIVERGENTE';
+100  	       v_msg := SUBSTRB('divergente: ' || v_div || ' | esperado:'
+101  		 || CASE WHEN INSTR(v_div, 'USERNAME')	 > 0 THEN ' username='	 || p_username_esperado END
+102  		 || CASE WHEN INSTR(v_div, 'PROGRAM')	 > 0 THEN ' program='	 || NVL(p_program_esperado, '<null>') END
+103  		 || CASE WHEN INSTR(v_div, 'MACHINE')	 > 0 THEN ' machine='	 || NVL(p_machine_esperado, '<null>') END
+104  		 || CASE WHEN INSTR(v_div, 'LOGON_TIME') > 0 THEN ' logon_time=' || TO_CHAR(p_logon_time_esperado, 'YYYY-MM-DD HH24:MI:SS') END,
+105  		 1, 400);
+106  	     END IF;
+107  
+108  	     -- 5/6. Tipo e usuário protegido, sobre os valores OBSERVADOS.
+109  	     --      v_type nulo conta como não USER (null-safe).
+110  	     IF v_status IS NULL THEN
+111  	       IF v_type IS NULL OR v_type <> 'USER' THEN
+112  		 v_status := 'NAO_USUARIO';
+113  	       ELSIF v_user IS NULL
+114  		  OR INSTR(c_protegidos, ',' || UPPER(v_user) || ',') > 0 THEN
+115  		 v_status := 'USUARIO_PROTEGIDO';
+116  	       END IF;
+117  	     END IF;
+118  
+119  	     IF v_status IS NULL THEN
+120  	       v_pode_encerrar := TRUE;
+121  	     END IF;
+122  	   END IF;
+123  	 EXCEPTION
+124  	   WHEN OTHERS THEN
+125  	     v_status := 'ERRO_PRE_KILL';
+126  	     v_pode_encerrar := FALSE;
+127  	     v_msg := SUBSTRB(SQLERRM, 1, 400);
+128  	     -- Depois de exceção, as variáveis do INTO não são observação confiável.
+129  	     v_user := NULL; v_prog := NULL; v_mach := NULL; v_logon := NULL; v_div := NULL;
+130  	 END;
+131  
+132  	 -- 7. Encerramento: único ALTER SYSTEM do pacote. Micro-janela residual SELECT -> ALTER
+133  	 --    SYSTEM aceita: o comando é endereçado por sid + serial#; se a sessão não existir
+134  	 --    mais (inclusive SID reutilizado, com serial# novo), o Oracle devolve ORA-00030.
+135  	 IF v_pode_encerrar AND v_status IS NULL THEN
+136  	   BEGIN
+137  	     EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION '''
+138  	       || TO_CHAR(p_sid) || ',' || TO_CHAR(p_serial)
+139  	       || ',@' || TO_CHAR(p_inst_id) || ''' IMMEDIATE';
+140  	     v_status := 'ENCERRADA';
+141  	   EXCEPTION
+142  	     WHEN OTHERS THEN
+143  	       IF SQLCODE = -31 THEN
+144  		 v_status := 'MARCADA_PARA_KILL';
+145  	       ELSIF SQLCODE = -30 THEN
+146  		 v_status := 'ALVO_AUSENTE_NO_KILL';
+147  	       ELSE
+148  		 v_status := 'ERRO_ORACLE';
+149  		 v_msg := SUBSTRB(SQLERRM, 1, 400);
+150  	       END IF;
+151  	   END;
+152  	 END IF;
+153  
+154  	 registra(v_solicitante, p_inst_id, p_sid, p_serial,
+155  		  v_user, v_prog, v_mach, v_logon,
+156  		  p_ref_aprovacao, v_div, v_status, v_msg);
+157  	 p_status := v_status;
+158    END kill_session;
+159  END pkg_ops_kill;
+160  /
+
+Package body created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE BODY pkg_ops_kill
+No errors.
+SQL> 
+SQL> ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
+
+Session altered.
+
+SQL> 
+SQL> -- ============================================================================
+SQL> -- Conferências pós-compilação (esperado entre parênteses)
+SQL> -- ============================================================================
+SQL> -- (0 linhas)
+SQL> SELECT name, type, line, text FROM dba_errors
+  2   WHERE owner = 'OPS_OWNER' AND name = 'PKG_OPS_KILL';
+
+no rows selected
+
+SQL> -- (PACKAGE VALID; PACKAGE BODY VALID)
+SQL> SELECT object_type, status FROM dba_objects
+  2   WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';
+
+OBJECT_TYPE             STATUS                                                                                                                                                                          
+----------------------- -------                                                                                                                                                                         
+PACKAGE BODY            VALID                                                                                                                                                                           
+PACKAGE                 VALID                                                                                                                                                                           
+
+SQL> -- (9 linhas, posições 1 a 9, OVERLOAD nulo, nenhuma DEFAULTED = 'Y')
+SQL> SELECT position, argument_name, data_type, in_out, overload, defaulted
+  2    FROM dba_arguments
+  3   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'
+  4   ORDER BY position;
+
+  POSITION ARGUMENT_NAME                                                                                                                    DATA_TYPE                      IN_OUT                       
+---------- -------------------------------------------------------------------------------------------------------------------------------- ------------------------------ ---------                    
+OVERLOAD                                 D                                                                                                                                                              
+---------------------------------------- -                                                                                                                                                              
+         1 P_INST_ID                                                                                                                        NUMBER                         IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         2 P_SID                                                                                                                            NUMBER                         IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         3 P_SERIAL                                                                                                                         NUMBER                         IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         4 P_USERNAME_ESPERADO                                                                                                              VARCHAR2                       IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         5 P_PROGRAM_ESPERADO                                                                                                               VARCHAR2                       IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         6 P_MACHINE_ESPERADO                                                                                                               VARCHAR2                       IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         7 P_LOGON_TIME_ESPERADO                                                                                                            DATE                           IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         8 P_REF_APROVACAO                                                                                                                  VARCHAR2                       IN                           
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+         9 P_STATUS                                                                                                                         VARCHAR2                       OUT                          
+                                         N                                                                                                                                                              
+                                                                                                                                                                                                        
+
+9 rows selected.
+
+SQL> -- (STARTUP_KILL / EXECUTE; CREATE OR REPLACE preserva o grant)
+SQL> SELECT grantee, privilege FROM dba_tab_privs
+  2   WHERE owner = 'OPS_OWNER' AND table_name = 'PKG_OPS_KILL';
+
+GRANTEE                                                                                                                          PRIVILEGE                                                              
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------                               
+STARTUP_KILL                                                                                                                     EXECUTE                                                                
+
+SQL> -- (2 linhas: ALVO_AUSENTE_NO_KILL 1; ERRO_PRE_KILL 1) O body instalado é o desta proposta (sqlv2/decisao_c1.md §6).
+SQL> SELECT REGEXP_SUBSTR(text, 'ALVO_AUSENTE_NO_KILL|ERRO_PRE_KILL') AS codigo, COUNT(*) AS linhas
+  2    FROM dba_source
+  3   WHERE owner = 'OPS_OWNER' AND name = 'PKG_OPS_KILL' AND type = 'PACKAGE BODY'
+  4  	AND REGEXP_LIKE(text, 'v_status := ''(ALVO_AUSENTE_NO_KILL|ERRO_PRE_KILL)''')
+  5   GROUP BY REGEXP_SUBSTR(text, 'ALVO_AUSENTE_NO_KILL|ERRO_PRE_KILL')
+  6   ORDER BY 1;
+
+CODIGO                                                                                                                                                                                                  
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    LINHAS                                                                                                                                                                                              
+----------                                                                                                                                                                                              
+ALVO_AUSENTE_NO_KILL                                                                                                                                                                                    
+         1                                                                                                                                                                                              
+                                                                                                                                                                                                        
+ERRO_PRE_KILL                                                                                                                                                                                           
+         1                                                                                                                                                                                              
+                                                                                                                                                                                                        
+
+SQL> -- (1 linha: 4) Linhas do body com a flag v_pode_encerrar: declaração, TRUE no fim do bloco, FALSE no handler e
+SQL> -- a condição do comando de encerramento (sqlv2/conferencia_c7.md, O2).
+SQL> SELECT COUNT(*) AS linhas_v_pode_encerrar
+  2    FROM dba_source
+  3   WHERE owner = 'OPS_OWNER' AND name = 'PKG_OPS_KILL' AND type = 'PACKAGE BODY'
+  4  	AND INSTR(text, 'v_pode_encerrar') > 0;
+
+LINHAS_V_PODE_ENCERRAR                                                                                                                                                                                  
+----------------------                                                                                                                                                                                  
+                     4                                                                                                                                                                                  
+
+SQL> 
+SQL> -- Fim desta parte. A janela continua aberta até o primeiro kill sandbox v2 com ENCERRADA
+SQL> -- depois de ligar o gate (OPS_KILL_PKG_VERSAO=2) na sessão do operador (implantacao.md, seção 3.2, passos 6 e 7).
+SQL> SELECT SYSTIMESTAMP AS fim_parte2 FROM dual;
+
+FIM_PARTE2                                                                                                                                                                                              
+---------------------------------------------------------------------------                                                                                                                             
+30-NOV-26 10.08.08.926626 PM -03:00                                                                                                                                                                     
+
+SQL> SPOOL OFF

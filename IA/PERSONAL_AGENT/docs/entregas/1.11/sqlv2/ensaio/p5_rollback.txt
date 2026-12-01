@@ -1,0 +1,244 @@
+SQL> @"<WORKSPACE>\IA\PERSONAL_AGENT\docs\entregas\1.11\item6\rollback_ops_kill_v1.sql"
+SQL> 
+SQL> ALTER SESSION SET CURRENT_SCHEMA = OPS_OWNER;
+
+Session altered.
+
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE pkg_ops_kill AS
+  2    PROCEDURE kill_session (
+  3  	 p_inst_id IN  NUMBER,
+  4  	 p_sid	   IN  NUMBER,
+  5  	 p_serial  IN  NUMBER,
+  6  	 p_status  OUT VARCHAR2
+  7    );
+  8  END pkg_ops_kill;
+  9  /
+
+Package created.
+
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE BODY pkg_ops_kill AS
+  2    -- Usuários que esta rotina nunca derruba
+  3    c_protegidos CONSTANT VARCHAR2(200) :=
+  4  	 ',SYS,SYSTEM,DBSNMP,SYSMAN,OUTLN,STARTUPADMIN,OPS_OWNER,';
+  5  
+  6    PROCEDURE registra (
+  7  	 p_solicitante VARCHAR2, p_inst NUMBER, p_sid NUMBER, p_serial NUMBER,
+  8  	 p_user VARCHAR2, p_prog VARCHAR2, p_mach VARCHAR2,
+  9  	 p_status VARCHAR2, p_msg VARCHAR2
+ 10    ) IS
+ 11  	 PRAGMA AUTONOMOUS_TRANSACTION;
+ 12    BEGIN
+ 13  	 INSERT INTO ops_kill_audit (solicitante, inst_id, sid, serial_no,
+ 14  	   alvo_username, alvo_program, alvo_machine, status_codigo, mensagem)
+ 15  	 VALUES (p_solicitante, p_inst, p_sid, p_serial,
+ 16  	   p_user, p_prog, p_mach, p_status, SUBSTR(p_msg, 1, 400));
+ 17  	 COMMIT;
+ 18    END registra;
+ 19  
+ 20    PROCEDURE kill_session (
+ 21  	 p_inst_id IN  NUMBER,
+ 22  	 p_sid	   IN  NUMBER,
+ 23  	 p_serial  IN  NUMBER,
+ 24  	 p_status  OUT VARCHAR2
+ 25    ) IS
+ 26  	 v_solicitante VARCHAR2(128) := SYS_CONTEXT('USERENV', 'SESSION_USER');
+ 27  	 v_user   VARCHAR2(128);
+ 28  	 v_prog   VARCHAR2(128);
+ 29  	 v_mach   VARCHAR2(128);
+ 30  	 v_type   VARCHAR2(10);
+ 31  	 v_status VARCHAR2(40);
+ 32  	 v_msg	  VARCHAR2(400);
+ 33    BEGIN
+ 34  	 IF p_inst_id IS NULL OR p_sid IS NULL OR p_serial IS NULL
+ 35  	    OR p_inst_id <= 0 OR p_sid <= 0 OR p_serial <= 0 THEN
+ 36  	   v_status := 'PARAM_INVALIDO';
+ 37  
+ 38  	 ELSIF p_inst_id = SYS_CONTEXT('USERENV', 'INSTANCE')
+ 39  	   AND p_sid = SYS_CONTEXT('USERENV', 'SID') THEN
+ 40  	   v_status := 'PROPRIA_SESSAO';
+ 41  
+ 42  	 ELSE
+ 43  	   BEGIN
+ 44  	     SELECT username, program, machine, type
+ 45  	       INTO v_user, v_prog, v_mach, v_type
+ 46  	       FROM sys.gv_$session
+ 47  	      WHERE inst_id = p_inst_id
+ 48  		AND sid = p_sid
+ 49  		AND serial# = p_serial;
+ 50  	   EXCEPTION
+ 51  	     WHEN NO_DATA_FOUND THEN
+ 52  	       v_status := 'ALVO_NAO_ENCONTRADO';
+ 53  	   END;
+ 54  
+ 55  	   IF v_status IS NULL THEN
+ 56  	     IF v_type <> 'USER' THEN
+ 57  	       v_status := 'NAO_USUARIO';
+ 58  	     ELSIF v_user IS NULL
+ 59  		OR INSTR(c_protegidos, ',' || UPPER(v_user) || ',') > 0 THEN
+ 60  	       v_status := 'USUARIO_PROTEGIDO';
+ 61  	     END IF;
+ 62  	   END IF;
+ 63  
+ 64  	   IF v_status IS NULL THEN
+ 65  	     BEGIN
+ 66  	       EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION '''
+ 67  		 || TO_CHAR(p_sid) || ',' || TO_CHAR(p_serial)
+ 68  		 || ',@' || TO_CHAR(p_inst_id) || ''' IMMEDIATE';
+ 69  	       v_status := 'ENCERRADA';
+ 70  	     EXCEPTION
+ 71  	       WHEN OTHERS THEN
+ 72  		 IF SQLCODE = -31 THEN
+ 73  		   v_status := 'MARCADA_PARA_KILL';
+ 74  		 ELSIF SQLCODE = -30 THEN
+ 75  		   v_status := 'ALVO_NAO_ENCONTRADO';
+ 76  		 ELSE
+ 77  		   v_status := 'ERRO_ORACLE';
+ 78  		   v_msg := SUBSTR(SQLERRM, 1, 400);
+ 79  		 END IF;
+ 80  	     END;
+ 81  	   END IF;
+ 82  	 END IF;
+ 83  
+ 84  	 registra(v_solicitante, p_inst_id, p_sid, p_serial,
+ 85  		  v_user, v_prog, v_mach, v_status, v_msg);
+ 86  	 p_status := v_status;
+ 87    END kill_session;
+ 88  END pkg_ops_kill;
+ 89  /
+
+Package body created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE BODY pkg_ops_kill
+No errors.
+SQL> 
+SQL> ALTER SESSION SET CURRENT_SCHEMA = STARTUPADMIN;
+
+Session altered.
+
+SQL> 
+SQL> -- ============================================================================
+SQL> -- Conferências pós-compilação (esperado entre parênteses)
+SQL> -- ============================================================================
+SQL> -- (0 linhas)
+SQL> SELECT name, type, line, text FROM dba_errors
+  2   WHERE owner = 'OPS_OWNER' AND name = 'PKG_OPS_KILL';
+
+no rows selected
+
+SQL> -- (PACKAGE VALID; PACKAGE BODY VALID)
+SQL> SELECT object_type, status FROM dba_objects
+  2   WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';
+
+OBJECT_TYPE             STATUS                                                  
+----------------------- -------                                                 
+PACKAGE BODY            VALID                                                   
+PACKAGE                 VALID                                                   
+
+SQL> -- (4 linhas, posições 1 a 4, OVERLOAD nulo, nenhuma DEFAULTED = 'Y')
+SQL> SELECT position, argument_name, data_type, in_out, overload, defaulted
+  2    FROM dba_arguments
+  3   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'
+  4   ORDER BY position;
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         1                                                                      
+P_INST_ID                                                                       
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         2                                                                      
+P_SID                                                                           
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         3                                                                      
+P_SERIAL                                                                        
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         4                                                                      
+P_STATUS                                                                        
+VARCHAR2                       OUT                                              
+                                         N                                      
+                                                                                
+
+SQL> -- (STARTUP_KILL / EXECUTE; CREATE OR REPLACE preserva o grant)
+SQL> SELECT grantee, privilege FROM dba_tab_privs
+  2   WHERE owner = 'OPS_OWNER' AND table_name = 'PKG_OPS_KILL';
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+STARTUP_KILL                                                                    
+EXECUTE                                                                         
+                                                                                
+
+SQL> 
+SQL> -- Em seguida: git revert do commit Python do item 6.
+SQL> SET PAGESIZE 100 LINESIZE 200
+SQL> SELECT name, type, line, text FROM dba_errors WHERE owner = 'OPS_OWNER' AND name = 'PKG_OPS_KILL';
+
+no rows selected
+
+SQL> SELECT object_type, status, TO_CHAR(last_ddl_time, 'YYYY-MM-DD HH24:MI:SS') AS ddl FROM dba_objects WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';
+
+OBJECT_TYPE             STATUS  DDL                                                                                                                                                                     
+----------------------- ------- -------------------                                                                                                                                                     
+PACKAGE BODY            VALID   2026-12-01 12:26:11                                                                                                                                                     
+PACKAGE                 VALID   2026-12-01 12:26:11                                                                                                                                                     
+
+SQL> SELECT argument_name, position, overload FROM dba_arguments
+  2   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION' ORDER BY position;
+
+ARGUMENT_NAME                                                                                                                      POSITION OVERLOAD                                                    
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------------------------------------                    
+P_INST_ID                                                                                                                                 1                                                             
+P_SID                                                                                                                                     2                                                             
+P_SERIAL                                                                                                                                  3                                                             
+P_STATUS                                                                                                                                  4                                                             
+
+SQL> SELECT grantee, privilege FROM dba_tab_privs WHERE owner = 'OPS_OWNER' AND table_name = 'PKG_OPS_KILL';
+
+GRANTEE                                                                                                                          PRIVILEGE                                                              
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------                               
+STARTUP_KILL                                                                                                                     EXECUTE                                                                
+
+SQL> SPOOL OFF

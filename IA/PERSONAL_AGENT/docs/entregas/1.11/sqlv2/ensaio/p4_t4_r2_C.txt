@@ -1,0 +1,17 @@
+SQL> SELECT status_codigo, campos_divergentes, mensagem FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref_impressa_em_b';
+Enter value for ref_impressa_em_b: 6195158963f2ced9e06310140a0a8b62
+old   1: SELECT status_codigo, campos_divergentes, mensagem FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref_impressa_em_b'
+new   1: SELECT status_codigo, campos_divergentes, mensagem FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '6195158963f2ced9e06310140a0a8b62'
+
+STATUS_CODIGO                                                                   
+----------------------------------------                                        
+CAMPOS_DIVERGENTES                                                              
+----------------------------------------------------------------                
+MENSAGEM                                                                        
+--------------------------------------------------------------------------------
+ALVO_DIVERGENTE                                                                 
+PROGRAM                                                                         
+divergente: PROGRAM | esperado: program=SQLPLUS.EXE                             
+                                                                                
+
+SQL> SPOOL OFF

@@ -1,0 +1,47 @@
+SQL> SET SERVEROUTPUT ON
+SQL> SET VERIFY OFF
+SQL> ALTER SESSION SET NLS_COMP = LINGUISTIC;
+
+Session altered.
+
+SQL> ALTER SESSION SET NLS_SORT = BINARY_CI;
+
+Session altered.
+
+SQL> SELECT CASE WHEN 'abc' = 'ABC' THEN 'CI_ATIVO' ELSE 'BINARIO' END AS controle FROM dual;
+
+CONTROLE                                                                        
+--------                                                                        
+CI_ATIVO                                                                        
+
+SQL> 
+SQL> DECLARE
+  2    v_status VARCHAR2(128);
+  3    v_ref    VARCHAR2(32) := LOWER(RAWTOHEX(SYS_GUID()));
+  4  BEGIN
+  5    OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(
+  6      p_inst_id             => &inst_id,
+  7      p_sid                 => &sid,
+  8      p_serial              => &serial,
+  9      p_username_esperado   => '&username',
+ 10      p_program_esperado    => '&program_com_maiusculas_trocadas',
+ 11      p_machine_esperado    => '&machine',
+ 12      p_logon_time_esperado => TO_DATE('&logon_time', 'YYYY-MM-DD HH24:MI:SS'),
+ 13      p_ref_aprovacao       => v_ref,
+ 14      p_status              => v_status
+ 15    );
+ 16    DBMS_OUTPUT.PUT_LINE('ref=' || v_ref || ' p_status=' || v_status);
+ 17  END;
+ 18  /
+Enter value for inst_id: 1
+Enter value for sid: 301
+Enter value for serial: 26785
+Enter value for username: STARTUP_DIAG
+Enter value for program_com_maiusculas_trocadas: sqlplus.exe
+Enter value for machine: <MAQUINA>
+Enter value for logon_time: 2026-12-01 11:45:36
+ref=6194a2ca308e4f57e06310140a0a2a58 p_status=ENCERRADA                         
+
+PL/SQL procedure successfully completed.
+
+SQL> SPOOL OFF

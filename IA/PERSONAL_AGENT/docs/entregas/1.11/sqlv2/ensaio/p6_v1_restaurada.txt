@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\python.exe
+rootdir: C:\app\workspace\ensaio_4_1\v1\IA\PERSONAL_AGENT
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.14.17
+collecting ... collected 39 items / 33 deselected / 6 selected
+
+tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada PASSED [ 16%]
+tests/test_oracle_kill.py::test_sandbox_kill_alvo_nao_encontrado PASSED  [ 33%]
+tests/test_oracle_kill.py::test_sandbox_kill_param_invalido PASSED       [ 50%]
+tests/test_oracle_kill.py::test_sandbox_kill_propria_sessao_ou_usuario_protegido PASSED [ 66%]
+tests/test_oracle_kill.py::test_sandbox_privilegio_negativo_startup_diag PASSED [ 83%]
+tests/test_oracle_kill.py::test_sandbox_privilegio_negativo_startup_kill PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\..\..\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 6 passed, 33 deselected, 13 warnings in 4.60s ================

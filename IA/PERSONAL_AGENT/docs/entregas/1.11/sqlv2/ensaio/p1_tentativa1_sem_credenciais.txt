@@ -1,0 +1,216 @@
+FF.FFF                                                                   [100%]
+================================== FAILURES ===================================
+__________________ test_sandbox_kill_sessao_valida_encerrada __________________
+
+    @pytest.mark.sandbox_only
+    def test_sandbox_kill_sessao_valida_encerrada():
+        """Reproduz caso validado no MODELO: encerramento de sess├úo de STARTUP_DIAG (retorna ENCERRADA)."""
+        user_diag = os.getenv("ORACLE_USER_DIAG")
+        pass_diag = os.getenv("ORACLE_PASSWORD_DIAG")
+        dsn = os.getenv("ORACLE_DSN")
+    
+        # 1. Abre sess├úo descart├ível com STARTUP_DIAG para servir de alvo
+>       conn_alvo = oracledb.connect(user=user_diag, password=pass_diag, dsn=dsn)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_oracle_kill.py:698: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:2157: in connect
+    return conn_class(dsn=dsn, pool=pool, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:1394: in __init__
+    impl.process_sync_operation(self, "connect", (impl, pool), {})
+src/oracledb/impl/base/connection.pyx:464: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+src/oracledb/impl/base/connection.pyx:449: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:133: in _connect
+    self._impl = yield from impl.connect(pool)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oracledb/impl/thin/connection.pyx:864: in connect
+    ???
+src/oracledb/impl/base/connect_params.pyx:209: in oracledb.base_impl.ConnectParamsImpl._check_credentials
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error_num = 4001, context_error_message = None, cause = None, args = {}
+
+    def _raise_err(
+        error_num: int,
+        context_error_message: str = None,
+        cause: Exception = None,
+        **args,
+    ) -> None:
+        """
+        Raises a driver specific exception from the specified error number and
+        supplied arguments.
+        """
+>       raise _create_exception(error_num, context_error_message, cause, **args)
+E       oracledb.exceptions.DatabaseError: DPY-4001: no credentials specified
+
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\errors.py:215: DatabaseError
+____________________ test_sandbox_kill_alvo_nao_encontrado ____________________
+
+    @pytest.mark.sandbox_only
+    def test_sandbox_kill_alvo_nao_encontrado():
+        """Reproduz caso validado no MODELO: SID 999999 / serial 1 retorna ALVO_NAO_ENCONTRADO."""
+        res_json = matar_sessao_oracle(sid=999999, serial=1, inst_id=1)
+        res = json.loads(res_json)
+>       assert res.get("status_banco") == "ALVO_NAO_ENCONTRADO"
+E       AssertionError: assert None == 'ALVO_NAO_ENCONTRADO'
+E        +  where None = <built-in method get of dict object at 0x00000203478D0800>('status_banco')
+E        +    where <built-in method get of dict object at 0x00000203478D0800> = {'status': 'erro', 'motivo': 'ERRO_CONFIG', 'instancia': 'NAO_CONFIGURADO', 'mensagem': 'Configura├º├úo incompleta no cofre (.env). Vari├íveis ORACLE_USER_KILL, ORACLE_PASSWORD_KILL e ORACLE_DSN s├úo obrigat├│rias.'}.get
+
+tests\test_oracle_kill.py:725: AssertionError
+____________ test_sandbox_kill_propria_sessao_ou_usuario_protegido ____________
+
+    @pytest.mark.sandbox_only
+    def test_sandbox_kill_propria_sessao_ou_usuario_protegido():
+        """Reproduz caso validado no MODELO: tentar matar sess├úo STARTUPADMIN retorna USUARIO_PROTEGIDO."""
+        user_mut = os.getenv("ORACLE_USER_MUT")
+        pass_mut = os.getenv("ORACLE_PASSWORD_MUT")
+        dsn = os.getenv("ORACLE_DSN")
+    
+        # Conecta com a conta administrativa de muta├º├úo (STARTUPADMIN) e obt├®m seu SID dinamicamente
+>       conn = oracledb.connect(user=user_mut, password=pass_mut, dsn=dsn)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_oracle_kill.py:744: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:2157: in connect
+    return conn_class(dsn=dsn, pool=pool, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:1394: in __init__
+    impl.process_sync_operation(self, "connect", (impl, pool), {})
+src/oracledb/impl/base/connection.pyx:464: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+src/oracledb/impl/base/connection.pyx:449: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:133: in _connect
+    self._impl = yield from impl.connect(pool)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oracledb/impl/thin/connection.pyx:864: in connect
+    ???
+src/oracledb/impl/base/connect_params.pyx:209: in oracledb.base_impl.ConnectParamsImpl._check_credentials
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error_num = 4001, context_error_message = None, cause = None, args = {}
+
+    def _raise_err(
+        error_num: int,
+        context_error_message: str = None,
+        cause: Exception = None,
+        **args,
+    ) -> None:
+        """
+        Raises a driver specific exception from the specified error number and
+        supplied arguments.
+        """
+>       raise _create_exception(error_num, context_error_message, cause, **args)
+E       oracledb.exceptions.DatabaseError: DPY-4001: no credentials specified
+
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\errors.py:215: DatabaseError
+________________ test_sandbox_privilegio_negativo_startup_diag ________________
+
+    @pytest.mark.sandbox_only
+    def test_sandbox_privilegio_negativo_startup_diag():
+        """STARTUP_DIAG tentando comando direto ├® bloqueado com ORA-01031 (privil├®gio insuficiente)."""
+        user = os.getenv("ORACLE_USER_DIAG")
+        password = os.getenv("ORACLE_PASSWORD_DIAG")
+        dsn = os.getenv("ORACLE_DSN")
+    
+>       conn = oracledb.connect(user=user, password=password, dsn=dsn)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_oracle_kill.py:769: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:2157: in connect
+    return conn_class(dsn=dsn, pool=pool, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:1394: in __init__
+    impl.process_sync_operation(self, "connect", (impl, pool), {})
+src/oracledb/impl/base/connection.pyx:464: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+src/oracledb/impl/base/connection.pyx:449: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:133: in _connect
+    self._impl = yield from impl.connect(pool)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oracledb/impl/thin/connection.pyx:864: in connect
+    ???
+src/oracledb/impl/base/connect_params.pyx:209: in oracledb.base_impl.ConnectParamsImpl._check_credentials
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error_num = 4001, context_error_message = None, cause = None, args = {}
+
+    def _raise_err(
+        error_num: int,
+        context_error_message: str = None,
+        cause: Exception = None,
+        **args,
+    ) -> None:
+        """
+        Raises a driver specific exception from the specified error number and
+        supplied arguments.
+        """
+>       raise _create_exception(error_num, context_error_message, cause, **args)
+E       oracledb.exceptions.DatabaseError: DPY-4001: no credentials specified
+
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\errors.py:215: DatabaseError
+________________ test_sandbox_privilegio_negativo_startup_kill ________________
+
+    @pytest.mark.sandbox_only
+    def test_sandbox_privilegio_negativo_startup_kill():
+        """STARTUP_KILL tentando comando direto ├® bloqueado com ORA-01031 (privil├®gio insuficiente)."""
+        user = os.getenv("ORACLE_USER_KILL")
+        password = os.getenv("ORACLE_PASSWORD_KILL")
+        dsn = os.getenv("ORACLE_DSN")
+    
+>       conn = oracledb.connect(user=user, password=password, dsn=dsn)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_oracle_kill.py:788: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:2157: in connect
+    return conn_class(dsn=dsn, pool=pool, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:1394: in __init__
+    impl.process_sync_operation(self, "connect", (impl, pool), {})
+src/oracledb/impl/base/connection.pyx:464: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+src/oracledb/impl/base/connection.pyx:449: in oracledb.base_impl.BaseConnImpl.process_sync_operation
+    ???
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\connection.py:133: in _connect
+    self._impl = yield from impl.connect(pool)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oracledb/impl/thin/connection.pyx:864: in connect
+    ???
+src/oracledb/impl/base/connect_params.pyx:209: in oracledb.base_impl.ConnectParamsImpl._check_credentials
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error_num = 4001, context_error_message = None, cause = None, args = {}
+
+    def _raise_err(
+        error_num: int,
+        context_error_message: str = None,
+        cause: Exception = None,
+        **args,
+    ) -> None:
+        """
+        Raises a driver specific exception from the specified error number and
+        supplied arguments.
+        """
+>       raise _create_exception(error_num, context_error_message, cause, **args)
+E       oracledb.exceptions.DatabaseError: DPY-4001: no credentials specified
+
+C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\errors.py:215: DatabaseError
+============================== warnings summary ===============================
+..\..\..\..\..\..\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 failed, 1 passed, 33 deselected, 13 warnings in 2.37s

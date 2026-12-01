@@ -1,0 +1,50 @@
+SQL> SET SERVEROUTPUT ON
+SQL> SET VERIFY OFF
+SQL> ALTER SESSION SET NLS_COMP = LINGUISTIC;
+
+Session altered.
+
+SQL> ALTER SESSION SET NLS_SORT = BINARY_CI;
+
+Session altered.
+
+SQL> SELECT CASE WHEN 'abc' = 'ABC' THEN 'CI_ATIVO' ELSE 'BINARIO' END AS controle FROM dual;
+
+CONTROLE                                                                        
+--------                                                                        
+CI_ATIVO                                                                        
+
+SQL> DEFINE inst_id = 1
+SQL> DEFINE sid = 301
+SQL> DEFINE serial = 54908
+SQL> DEFINE username = STARTUP_DIAG
+SQL> DEFINE program_com_maiusculas_trocadas = SQLPLUS.EXE
+SQL> DEFINE machine = <MAQUINA>
+SQL> DEFINE logon_time = '2026-12-01 12:12:55'
+SQL> DEFINE program_com_maiusculas_trocadas
+DEFINE PROGRAM_COM_MAIUSCULAS_TROCADAS = "SQLPLUS.EXE" (CHAR)
+SQL> 
+SQL> DECLARE
+  2    v_status VARCHAR2(128);
+  3    v_ref    VARCHAR2(32) := LOWER(RAWTOHEX(SYS_GUID()));
+  4  BEGIN
+  5    OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(
+  6      p_inst_id             => &inst_id,
+  7      p_sid                 => &sid,
+  8      p_serial              => &serial,
+  9      p_username_esperado   => '&username',
+ 10      p_program_esperado    => '&program_com_maiusculas_trocadas',
+ 11      p_machine_esperado    => '&machine',
+ 12      p_logon_time_esperado => TO_DATE('&logon_time', 'YYYY-MM-DD HH24:MI:SS'),
+ 13      p_ref_aprovacao       => v_ref,
+ 14      p_status              => v_status
+ 15    );
+ 16    DBMS_OUTPUT.PUT_LINE('ref=' || v_ref || ' p_status=' || v_status);
+ 17  END;
+ 18  /
+ref=6195158963f2ced9e06310140a0a8b62 p_status=ALVO_DIVERGENTE                   
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> SPOOL OFF

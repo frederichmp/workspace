@@ -1,0 +1,116 @@
+SQL> SET SERVEROUTPUT ON
+SQL> SET VERIFY OFF
+SQL> ALTER SESSION SET NLS_COMP = LINGUISTIC;
+
+Session altered.
+
+SQL> ALTER SESSION SET NLS_SORT = BINARY_CI;
+
+Session altered.
+
+SQL> SELECT parameter, value FROM nls_session_parameters WHERE parameter IN ('NLS_COMP', 'NLS_SORT');
+
+PARAMETER                                                                       
+------------------------------                                                  
+VALUE                                                                           
+----------------------------------------------------------------                
+NLS_SORT                                                                        
+BINARY_CI                                                                       
+                                                                                
+NLS_COMP                                                                        
+LINGUISTIC                                                                      
+                                                                                
+
+SQL> SELECT CASE WHEN 'abc' = 'ABC' THEN 'CI_ATIVO' ELSE 'BINARIO' END AS controle FROM dual;
+
+CONTROLE                                                                        
+--------                                                                        
+CI_ATIVO                                                                        
+
+SQL> SELECT position, argument_name, in_out, overload, defaulted FROM all_arguments
+  2   WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL'
+  3     AND object_name = 'KILL_SESSION' AND data_level = 0
+  4   ORDER BY overload NULLS FIRST, position;
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+         1                                                                      
+P_INST_ID                                                                       
+IN                                                 N                            
+                                                                                
+         2                                                                      
+P_SID                                                                           
+IN                                                 N                            
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+                                                                                
+         3                                                                      
+P_SERIAL                                                                        
+IN                                                 N                            
+                                                                                
+         4                                                                      
+P_USERNAME_ESPERADO                                                             
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+IN                                                 N                            
+                                                                                
+         5                                                                      
+P_PROGRAM_ESPERADO                                                              
+IN                                                 N                            
+                                                                                
+         6                                                                      
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+P_MACHINE_ESPERADO                                                              
+IN                                                 N                            
+                                                                                
+         7                                                                      
+P_LOGON_TIME_ESPERADO                                                           
+IN                                                 N                            
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+         8                                                                      
+P_REF_APROVACAO                                                                 
+IN                                                 N                            
+                                                                                
+         9                                                                      
+P_STATUS                                                                        
+OUT                                                N                            
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+IN_OUT    OVERLOAD                                 D                            
+--------- ---------------------------------------- -                            
+                                                                                
+
+9 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

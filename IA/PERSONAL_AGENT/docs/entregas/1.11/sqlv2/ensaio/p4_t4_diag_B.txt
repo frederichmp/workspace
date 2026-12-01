@@ -1,0 +1,22 @@
+SQL> SELECT parameter, value FROM nls_session_parameters WHERE parameter IN ('NLS_COMP', 'NLS_SORT');
+
+PARAMETER                                                                       
+------------------------------                                                  
+VALUE                                                                           
+----------------------------------------------------------------                
+NLS_SORT                                                                        
+BINARY_CI                                                                       
+                                                                                
+NLS_COMP                                                                        
+LINGUISTIC                                                                      
+                                                                                
+
+SQL> SELECT DECODE(UTL_RAW.CAST_TO_RAW('sqlplus.exe'), UTL_RAW.CAST_TO_RAW('SQLPLUS.EXE'), 0, 1) AS raw_difere,
+  2         CASE WHEN 'sqlplus.exe' = 'SQLPLUS.EXE' THEN 'CI_ATIVO' ELSE 'BINARIO' END AS controle
+  3    FROM dual;
+
+RAW_DIFERE CONTROLE                                                             
+---------- --------                                                             
+         1 CI_ATIVO                                                             
+
+SQL> SPOOL OFF

@@ -1,0 +1,41 @@
+SQL> SELECT SYS_CONTEXT('USERENV', 'INSTANCE') AS inst_id, SYS_CONTEXT('USERENV', 'SID') AS sid FROM dual;
+
+INST_ID                                                                         
+--------------------------------------------------------------------------------
+SID                                                                             
+--------------------------------------------------------------------------------
+1                                                                               
+301                                                                             
+                                                                                
+
+SQL> SELECT inst_id, sid, serial#, username, program, machine,
+  2         TO_CHAR(logon_time, 'YYYY-MM-DD HH24:MI:SS') AS logon_time
+  3    FROM gv$session
+  4   WHERE inst_id = SYS_CONTEXT('USERENV', 'INSTANCE') AND sid = SYS_CONTEXT('USERENV', 'SID');
+
+   INST_ID        SID    SERIAL# USERNAME                                       
+---------- ---------- ---------- ------------------------------                 
+PROGRAM                                                                         
+------------------------------------------------                                
+MACHINE                                                                         
+----------------------------------------------------------------                
+LOGON_TIME                                                                      
+-------------------                                                             
+         1        301      26785 STARTUP_DIAG                                   
+sqlplus.exe                                                                     
+<MAQUINA>                                                             
+2026-12-01 11:45:36                                                             
+                                                                                
+
+SQL> 
+SQL> SELECT 1 AS viva FROM dual;
+SELECT 1 AS viva FROM dual
+*
+ERROR at line 1:
+ORA-03113: end-of-file on communication channel 
+Process ID: 81605 
+Session ID: 301 Serial number: 26785 
+Help: https://docs.oracle.com/error-help/db/ora-03113/ 
+
+
+SQL> SPOOL OFF

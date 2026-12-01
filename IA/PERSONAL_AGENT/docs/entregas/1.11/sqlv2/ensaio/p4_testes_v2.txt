@@ -1,0 +1,39 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\python.exe
+rootdir: <WORKSPACE>\IA\PERSONAL_AGENT
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.14.17
+collecting ... collected 279 items / 257 deselected / 22 selected
+
+tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada PASSED [  4%]
+tests/test_oracle_kill.py::test_sandbox_kill_alvo_nao_encontrado PASSED  [  9%]
+tests/test_oracle_kill.py::test_sandbox_kill_param_invalido PASSED       [ 13%]
+tests/test_oracle_kill.py::test_sandbox_kill_propria_sessao_ou_usuario_protegido PASSED [ 18%]
+tests/test_oracle_kill.py::test_sandbox_privilegio_negativo_startup_diag PASSED [ 22%]
+tests/test_oracle_kill.py::test_sandbox_privilegio_negativo_startup_kill PASSED [ 27%]
+tests/test_oracle_kill.py::test_sandbox_kill_t1_python_v2_contra_pkg_v1 SKIPPED [ 31%]
+tests/test_oracle_kill.py::test_sandbox_kill_t2_bloco_v1_contra_pkg_v2 PASSED [ 36%]
+tests/test_oracle_kill.py::test_sandbox_kill_t3_divergencia_de_identidade[program] PASSED [ 40%]
+tests/test_oracle_kill.py::test_sandbox_kill_t3_divergencia_de_identidade[logon_time] PASSED [ 45%]
+tests/test_oracle_kill.py::test_sandbox_kill_t5a_esperado_nulo_contra_observado[program] PASSED [ 50%]
+tests/test_oracle_kill.py::test_sandbox_kill_t5a_esperado_nulo_contra_observado[machine] PASSED [ 54%]
+tests/test_oracle_kill.py::test_sandbox_t5_expressao_null_safe_no_banco PASSED [ 59%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg[username] PASSED [ 63%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg[program] PASSED [ 68%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6a_mais_de_128_bytes_no_pkg[machine] PASSED [ 72%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6b_128_bytes_no_pkg[username] PASSED [ 77%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6b_128_bytes_no_pkg[program] PASSED [ 81%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6b_128_bytes_no_pkg[machine] PASSED [ 86%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6c_ref_maiuscula_no_pkg PASSED [ 90%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao[dentro_do_cp1252] PASSED [ 95%]
+tests/test_oracle_kill.py::test_sandbox_kill_t6d_128_caracteres_pelo_caminho_de_producao[fora_do_cp1252] PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<USUARIO>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_oracle_kill.py:1936: PKG_OPS_KILL instalado ├® v2; este teste exige v1
+========= 21 passed, 1 skipped, 257 deselected, 13 warnings in 23.12s =========

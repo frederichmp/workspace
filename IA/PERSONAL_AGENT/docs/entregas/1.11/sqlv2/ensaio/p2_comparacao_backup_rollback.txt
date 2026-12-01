@@ -1,0 +1,4 @@
+blocos backup: ['SPEC', 'BODY'] rollback: ['SPEC', 'BODY']
+SPEC: código sem comentários e espaços IGUAL (123 x 123 caracteres)
+BODY: código sem comentários e espaços IGUAL (1944 x 1944 caracteres)
+RESULTADO: IGUAL
