@@ -17,7 +17,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 
 | # | O que fazer | Conferir | Kill disponível? | Saída |
 |---|---|---|---|---|
-| 0–2 | **Parte 1, só passos 0 e 1** (ver acima), com `SPOOL`, e a conferência das colunas | pré-condições; backup igual a `rollback_ops_kill_v1.sql` (se divergir, **parar**); 3 colunas presentes; body VALID | sim (v1) | `j1_parte1.txt` |
+| 0–2 | **Parte 1, só passos 0 e 1** (ver acima), com `SPOOL`, e a conferência das colunas | pré-condições; backup igual a `rollback_ops_kill_v1.sql` pela ferramenta `tools/comparar_sql_tokens.py --blocos-pkg --metadata` (IGUAIS, código 0; DIFERENTES ou ERRO: **parar**); 3 colunas presentes; body VALID | sim (v1) | `j1_parte1.txt` |
 | — | **Parada humana:** avaliar a parte 1 | | sim (v1) | |
 | 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma subida mostra o aviso "HABILITADO". Não fazer kill de prova: com o PKG ainda v1 e o gate ligado por engano, a chamada daria PLS-00306 e resultado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |
 | ▶ | **Início da janela:** `SPOOL` e depois `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | | não | `j4_parte2.txt` |

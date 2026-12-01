@@ -148,6 +148,21 @@ def test_k3_bloco_s1_ativo_fora_de_comentario(nome):
     assert len(ocorrencias) == 1, f"{nome}: bloco S1 ativo {len(ocorrencias)} vez(es)"
 
 
+def test_k4_passo1_compara_backup_por_lexemas():
+    """K4 (S2): o PASSO 1 da parte 1 manda comparar o backup com o rollback pela ferramenta de lexemas, com as duas
+    opções, e parar em DIFERENTES ou ERRO. A ferramenta citada existe."""
+    sql = _texto("ops_kill_v2_migracao_parte1.sql")
+    passo1 = sql[sql.index("-- PASSO 1 "):sql.index("-- PASSO 2 ")]
+    comando = re.search(
+        r"^--\s+python -I tools/comparar_sql_tokens\.py (.+?) <spool do PASSO 1> "
+        r"docs/entregas/1\.11/item6/rollback_ops_kill_v1\.sql$", passo1, re.M)
+    assert comando, "PASSO 1 sem o comando de comparação por lexemas"
+    assert set(comando.group(1).split()) == {"--blocos-pkg", "--metadata"}, comando.group(1)
+    assert re.search(r"^-- Esperado: IGUAIS \(codigo 0\)\. DIFERENTES \(1\) ou ERRO \(2\): PARAR\.$", passo1, re.M)
+    assert "ignorando espacos" not in passo1.lower()
+    assert (_RAIZ / "tools" / "comparar_sql_tokens.py").is_file()
+
+
 @pytest.mark.parametrize("nome", SQL_COM_S1)
 def test_k3_bloco_s1_so_leitura(nome):
     """K3 (S1): o bloco não grava nem muda nada no banco (sem DML, DDL, grant nem SQL dinâmico)."""

@@ -66,7 +66,10 @@ SELECT DBMS_METADATA.GET_DDL('PACKAGE_SPEC', 'PKG_OPS_KILL', 'OPS_OWNER') FROM d
 SELECT DBMS_METADATA.GET_DDL('PACKAGE_BODY', 'PKG_OPS_KILL', 'OPS_OWNER') FROM dual;
 SELECT DBMS_METADATA.GET_DDL('TABLE', 'OPS_KILL_AUDIT', 'OPS_OWNER') FROM dual;
 SELECT DBMS_METADATA.GET_DEPENDENT_DDL('OBJECT_GRANT', 'PKG_OPS_KILL', 'OPS_OWNER') FROM dual;
--- Comparar spec/body com rollback_ops_kill_v1.sql (ignorando espacos). Se divergir: PARAR.
+-- Comparar spec/body com rollback_ops_kill_v1.sql por lexemas (S2): gravar a saida deste PASSO 1 num
+-- spool proprio e, na raiz do projeto, rodar
+--   python -I tools/comparar_sql_tokens.py --blocos-pkg --metadata <spool do PASSO 1> docs/entregas/1.11/item6/rollback_ops_kill_v1.sql
+-- Esperado: IGUAIS (codigo 0). DIFERENTES (1) ou ERRO (2): PARAR.
 SET PAGESIZE 100 LINESIZE 200
 
 -- ============================================================================

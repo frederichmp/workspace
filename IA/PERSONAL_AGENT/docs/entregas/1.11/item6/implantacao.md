@@ -134,7 +134,7 @@ Portanto a ordem possível é **spec v2 e logo em seguida body v2, no mesmo scri
 |---|---|---|
 | P | **Pré-requisito, antes de marcar a janela:** ensaio de banco em sandbox (seção 4.1) concluído, com `DBA_ERRORS` vazio para a v2 **e** para a v1 restaurada, e saídas registradas. Sem isso, a janela não é marcada | sim (v1) |
 | 0 | **Parte 1.** Pré-condições: dependências, grants, `EXECUTE ANY PROCEDURE`, jobs (scheduler, programas, `DBA_JOBS`), `GV$SQL` (só indício), privilégios do OPS_OWNER, `UTL_RAW`. **Responsável confirma que não há outros chamadores.** | sim (v1) |
-| 1 | **Parte 1.** Backup via `DBMS_METADATA` (spec, body, tabela, grants). Comparar com `rollback_ops_kill_v1.sql`; se divergir, **parar** | sim (v1) |
+| 1 | **Parte 1.** Backup via `DBMS_METADATA` (spec, body, tabela, grants). Comparar com `rollback_ops_kill_v1.sql` por lexemas: `python -I tools/comparar_sql_tokens.py --blocos-pkg --metadata <spool do PASSO 1> docs/entregas/1.11/item6/rollback_ops_kill_v1.sql`, esperado IGUAIS (código 0). DIFERENTES ou ERRO: **parar** (S2, plano `1.11-sqlv2-revisao-parte-c`) | sim (v1) |
 | 2 | **Parte 1.** `ALTER TABLE ... ADD` (aditivo); conferir que o body continua VALID | sim (v1) |
 | — | **Parada humana:** avaliar as saídas da parte 1. Sem isso, não executar a parte 2 | sim (v1) |
 | 3 | **Antes da janela:** a aplicação já roda a `main` integrada (Python v2) com o gate **desligado** (`OPS_KILL_PKG_VERSAO` ausente). Conferir que nenhuma subida mostra o aviso "HABILITADO". Durante a janela o kill dá `KILL_DESABILITADO`, sem chamar o PKG | **não** (gate desligado) |
