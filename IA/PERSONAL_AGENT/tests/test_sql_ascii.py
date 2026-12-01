@@ -4,6 +4,7 @@ K2 (A4/D8): os SQL do pacote ficam só em ASCII. O SQL*Plus do operador lê o ar
 (cp1252 no ensaio 4.1), e os acentos chegavam corrompidos ao DBA_SOURCE (ensaio/conferencia.md, A4).
 K3 (S1): a parte 2 e o rollback param (EXIT FAILURE) se spec e body não ficarem ambos VALID.
 """
+import importlib.util
 import re
 from pathlib import Path
 
@@ -11,6 +12,10 @@ import pytest
 
 _RAIZ = Path(__file__).resolve().parent.parent
 _ITEM6 = _RAIZ / "docs" / "entregas" / "1.11" / "item6"
+
+_spec = importlib.util.spec_from_file_location("comparar_sql_tokens", _RAIZ / "tools" / "comparar_sql_tokens.py")
+cst = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cst)
 
 # Os arquivos que o plano nomeia: o glob não pode encolher sem o teste perceber.
 SQL_NOMEADOS = {
@@ -34,12 +39,24 @@ def test_k2_glob_cobre_os_sql_nomeados():
     assert SQL_NOMEADOS <= cobertos, f"faltam: {sorted(SQL_NOMEADOS - cobertos)}"
 
 
+def _fora_do_ascii(dados):
+    """[(linha, byte)] de cada byte acima de 0x7F."""
+    return [(dados.count(b"\n", 0, i) + 1, hex(b)) for i, b in enumerate(dados) if b > 0x7F]
+
+
+def test_k2_detector_pega_bytes_fora_do_ascii():
+    """C7 (mutante "> 0xFF" que faltava): o detector acusa bytes UTF-8 de acento e o primeiro byte acima de 0x7F."""
+    assert _fora_do_ascii("-- Usuário".encode("utf-8")) == [(1, "0xc3"), (1, "0xa1")]
+    assert _fora_do_ascii(b"a\n\x80") == [(2, "0x80")]
+    assert _fora_do_ascii(b"abc\x7f") == []
+
+
 @pytest.mark.parametrize("rel", _sql_cobertos())
 def test_k2_sql_do_kill_so_em_ascii(rel):
     """K2 (A4/D8): nenhum byte acima de 0x7F em db/*.sql nem em docs/entregas/1.11/item6/*.sql."""
     dados = (_RAIZ / rel).read_bytes()
     assert dados, f"{rel} vazio"
-    fora = [(dados.count(b"\n", 0, i) + 1, hex(b)) for i, b in enumerate(dados) if b > 0x7F]
+    fora = _fora_do_ascii(dados)
     assert fora == [], f"{rel}: bytes fora do ASCII (linha, byte): {fora[:10]}"
 
 
@@ -84,13 +101,26 @@ def test_k3_bloco_s1_presente_e_no_lugar(nome):
 
 @pytest.mark.parametrize("nome", SQL_COM_S1)
 def test_k3_whenever_sqlerror_exit_ativo_no_bloco(nome):
-    """K3 (S1): o RAISE do bloco só encerra o script se o WHENEVER SQLERROR EXIT FAILURE estiver ativo antes dele."""
+    """K3 (S1): o RAISE do bloco só encerra o script se o WHENEVER SQLERROR EXIT FAILURE estiver ativo antes dele.
+    C7: vale a ÚLTIMA diretiva antes do bloco, com recuo ou sem, e ela tem de ser EXIT FAILURE (EXIT SUCCESS,
+    EXIT 0 e CONTINUE deixam o script seguir com código 0 ou sem parar)."""
     sql = _texto(nome)
     pos = BLOCO_S1.search(sql).start()
-    diretivas = re.findall(r"^WHENEVER SQLERROR (\w+)", sql[:pos], re.M | re.I)
+    diretivas = re.findall(r"^[ \t]*WHENEVER[ \t]+SQLERROR[ \t]+(.+)$", sql[:pos], re.M | re.I)
     assert diretivas, f"{nome}: sem WHENEVER SQLERROR antes do bloco"
-    assert diretivas[-1].upper() == "EXIT", f"{nome}: última diretiva antes do bloco: {diretivas[-1]}"
-    assert re.search(r"^WHENEVER SQLERROR EXIT FAILURE", sql[:pos], re.M), nome
+    assert re.match(r"EXIT[ \t]+FAILURE\b", diretivas[-1], re.I), f"{nome}: última diretiva: {diretivas[-1]}"
+
+
+@pytest.mark.parametrize("nome", SQL_COM_S1)
+def test_k3_bloco_s1_ativo_fora_de_comentario(nome):
+    """C7: o bloco tem de ser código, não texto dentro de /* */. Os lexemas dele (comentários fora) aparecem uma
+    vez, contíguos, nos lexemas do arquivo."""
+    sql = _texto(nome)
+    lex_bloco = cst.tokens_sql(BLOCO_S1.search(sql).group(0))
+    lex_sql = cst.tokens_sql(sql)
+    n = len(lex_bloco)
+    ocorrencias = [i for i in range(len(lex_sql) - n + 1) if lex_sql[i:i + n] == lex_bloco]
+    assert len(ocorrencias) == 1, f"{nome}: bloco S1 ativo {len(ocorrencias)} vez(es)"
 
 
 @pytest.mark.parametrize("nome", SQL_COM_S1)

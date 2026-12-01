@@ -44,9 +44,24 @@ def test_comentario_de_bloco_some_e_dica_fica(tmp_path):
     assert _rodar(tmp_path, "SELECT /*+ INDEX(t) */ 1 FROM dual;", "SELECT 1 FROM dual;") == cst.DIFERENTES
 
 
-def test_rem_some_e_prompt_fica_exato(tmp_path):
-    assert _rodar(tmp_path, "REM nota\nSELECT 1 FROM dual;", "SELECT 1 FROM dual;") == cst.IGUAIS
+def test_rem_e_prompt_ficam_exatos(tmp_path):
+    """C7 (P2): a linha REM deixou de sumir. Expectativa mudada de propósito: uma linha `rem := 1;` dentro de
+    PL/SQL é código, e descartá-la escondia mudança. Agora REM conta como lexema exato (falso alarme seguro)."""
+    assert _rodar(tmp_path, "REM nota\nSELECT 1 FROM dual;", "SELECT 1 FROM dual;") == cst.DIFERENTES
+    assert _rodar(tmp_path, "REM nota\nSELECT 1 FROM dual;", "REM nota\nSELECT 1 FROM dual;") == cst.IGUAIS
     assert _rodar(tmp_path, "PROMPT Conferência\n", "PROMPT Conferencia\n") == cst.DIFERENTES
+
+
+@pytest.mark.parametrize("comando", ["REM", "REMARK", "PROMPT", "PRO"])
+def test_linha_sqlplus_conta_inteira_mesmo_com_traco_ou_apostrofo(tmp_path, comando):
+    """C7: a linha REM/PROMPT é um lexema só; `--` e apóstrofo no texto dela não viram comentário nem literal."""
+    assert _rodar(tmp_path, f"{comando} a -- x\n", f"{comando} a -- y\n") == cst.DIFERENTES
+    assert _rodar(tmp_path, f"{comando} it's\n", f"{comando} it's\n") == cst.IGUAIS
+
+
+def test_linha_rem_dentro_de_plsql_nao_some(tmp_path):
+    """C7 (P2): `rem` como variável no começo da linha não pode esconder a mudança do valor."""
+    assert _rodar(tmp_path, "BEGIN\nrem := 1;\nEND;\n/", "BEGIN\nrem := 2;\nEND;\n/") == cst.DIFERENTES
 
 
 # ---- o que fica exato -----------------------------------------------------------------------------------------
@@ -86,8 +101,9 @@ def test_token_a_mais_no_fim_e_diferenca(tmp_path):
 
 @pytest.mark.parametrize(
     "texto",
-    ["v := 'sem fim;", 'SELECT "sem fim FROM t;', "SELECT 1 /* sem fim", "v := q'[x]';"],
-    ids=["literal", "identificador", "bloco", "q_quote"],
+    ["v := 'sem fim;", 'SELECT "sem fim FROM t;', "SELECT 1 /* sem fim", "v := q'[x]';", "v := Q'[x]';",
+     "x := nq'[it's -- ]'; y := 1;", "x := NQ'[x]';"],
+    ids=["literal", "identificador", "bloco", "q_quote", "q_maiusculo", "nq_quote", "nq_maiusculo"],
 )
 def test_entrada_insegura_da_erro(tmp_path, texto):
     assert _rodar(tmp_path, texto, "SELECT 1 FROM dual;") == cst.ERRO
@@ -117,6 +133,20 @@ def test_metadata_normaliza_so_o_cabecalho(tmp_path):
     assert _rodar(tmp_path, _SPEC_METADATA, _SPEC_FONTE, "--blocos-pkg") == cst.DIFERENTES
     corpo_mudado = _SPEC_FONTE.replace("x IN NUMBER", "X IN NUMBER")
     assert _rodar(tmp_path, _SPEC_METADATA, corpo_mudado, "--blocos-pkg", "--metadata") == cst.DIFERENTES
+
+
+def test_metadata_recusa_dono_diferente_de_ops_owner(tmp_path):
+    """C7 (P5): o --metadata não pode apagar o dono quando ele não é OPS_OWNER."""
+    outro = _SPEC_METADATA.replace('"OPS_OWNER"', '"STARTUPADMIN"')
+    assert _rodar(tmp_path, outro, _SPEC_FONTE, "--blocos-pkg", "--metadata") == cst.ERRO
+    sem_aspas = _SPEC_METADATA.replace('"OPS_OWNER"."PKG_OPS_KILL"', "ops_owner.pkg_ops_kill")
+    assert _rodar(tmp_path, sem_aspas, _SPEC_FONTE, "--blocos-pkg", "--metadata") == cst.IGUAIS
+
+
+def test_metadata_nome_entre_aspas_e_exato(tmp_path):
+    """C7 (P5b): "pkg_ops_kill" entre aspas é outro objeto que pkg_ops_kill (que o Oracle guarda em maiúsculas)."""
+    minusculo = _SPEC_METADATA.replace('"PKG_OPS_KILL"', '"pkg_ops_kill"')
+    assert _rodar(tmp_path, minusculo, _SPEC_FONTE, "--blocos-pkg", "--metadata") == cst.DIFERENTES
 
 
 def test_blocos_pkg_ignora_o_que_esta_fora_do_pacote(tmp_path):
