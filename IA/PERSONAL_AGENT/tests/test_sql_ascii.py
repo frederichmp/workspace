@@ -178,6 +178,34 @@ def test_j1_db_ops_kill_e_o_v2_aprovado_byte_a_byte():
     assert db == aprovado, "db/ops_kill.sql difere do v2 aprovado"
 
 
+_ROTEIRO_JANELA = _RAIZ / "docs" / "entregas" / "1.11" / "sqlv2" / "roteiro_janela.md"
+
+
+def test_c7_roteiro_janela_nao_omite_a_conta_mut():
+    """C7 do plano 1.11-v2-db-e-janela (A1): a linha do roteiro que resume o EXECUTE ANY PROCEDURE efetivo cita o
+    STARTUPADMIN como conta MUT e o risco aceito na decisão 4, e não diz "nenhuma conta de aplicação"."""
+    texto = _ROTEIRO_JANELA.read_bytes().decode("utf-8")
+    linhas = [l for l in texto.splitlines() if "EXECUTE ANY PROCEDURE" in l]
+    assert linhas, "roteiro sem a linha do EXECUTE ANY PROCEDURE"
+    assert "nenhuma conta de aplicação com EXECUTE ANY PROCEDURE" not in texto
+    bloco = texto[texto.index(linhas[0]):texto.index(linhas[0]) + 800]
+    assert "STARTUPADMIN também é a conta MUT" in bloco and "decisão 4" in bloco, bloco[:300]
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["ops_kill_v2_migracao_parte1.sql", "ops_kill_v2_migracao_parte2.sql", "rollback_ops_kill_v1.sql"],
+)
+def test_c7_roteiro_janela_traz_o_sha256_aprovado_de_cada_script(rel):
+    """C7 (O1): o roteiro manda conferir o sha256 antes do @ e traz o valor; o valor é o do arquivo (o aprovado)."""
+    import hashlib
+
+    texto = _ROTEIRO_JANELA.read_bytes().decode("utf-8")
+    m = re.search(rf"`{re.escape(rel)}`: `([0-9a-f]{{64}})`", texto)
+    assert m, f"roteiro sem o sha256 de {rel}"
+    assert m.group(1) == hashlib.sha256((_ITEM6 / rel).read_bytes()).hexdigest(), rel
+
+
 def test_k5_roteiro_t4_define_e_ponto_de_parada_antes_da_chamada():
     """K5 (A2, L78): no roteiro do T4, toda variável & do bloco que chama o PKG tem DEFINE antes dele (nada vem
     de pergunta do SQL*Plus), e um DEFINE sem argumentos (ponto de parada) fica entre as definições e o bloco."""

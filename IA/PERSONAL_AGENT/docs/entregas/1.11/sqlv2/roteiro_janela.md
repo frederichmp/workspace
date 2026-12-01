@@ -12,7 +12,11 @@
   3. v2 commitado em `db/ops_kill.sql`: **feito** em `a9e9667`, como cópia byte a byte do texto aprovado.
   4. A2 em vigor: toda chamada **manual** ao PKG na janela segue a seção "Chamada manual ao PKG" abaixo (plano `1.11-sqlv2-revisao-parte-c`, K5): **feito** em `2eecda2`.
 - **Pré-checagem (2026-12-01 18:02, só leitura, sessão principal):** `janela/pre/`.
-  - Passo 0 conforme o esperado: dependência só do body; EXECUTE só para STARTUP_KILL; nenhuma conta de aplicação com EXECUTE ANY PROCEDURE efetivo; nenhum job nem chamada de outro usuário; `UTL_RAW` para PUBLIC.
+  - Passo 0 conforme o esperado: dependência só do body; EXECUTE explícito só para STARTUP_KILL; nenhum job nem chamada de outro usuário; `UTL_RAW` para PUBLIC.
+  - EXECUTE ANY PROCEDURE efetivo em OUTLN, STARTUPADMIN, SYS, SYSTEM e WMSYS, igual ao ensaio 4.1.
+    - **O STARTUPADMIN também é a conta MUT do executor** (`implantacao.md` §7.6). Por ela, a aplicação tem EXECUTE efetivo no pacote fora do fluxo HITL.
+    - É o risco aceito na **decisão 4** (2026-11-17, só no MODELO) e está ligado à pendência 7.1 (PENDENTE APROVAÇÃO 2).
+    - Correção depois do C7 do plano `1.11-v2-db-e-janela`: a versão anterior desta linha dizia, errado, "nenhuma conta de aplicação".
   - As 3 colunas v2 estão presentes e anuláveis.
   - O S1 do rollback passou: o v1 está VALID com 4 argumentos.
   - O backup de hoje é IGUAL ao rollback pela ferramenta e DIFERENTE do v2 (`pre_comparacao.txt`).
@@ -21,7 +25,13 @@
 - **Data proposta:** _a definir pelo responsável_.
 - **Aviso de texto:** as partes 1 e 2 ainda começam com "PROPOSTA ... PENDENTE APROVACAO. NAO EXECUTAR".
   - Esse cabeçalho é anterior à aprovação de 2026-12-01; os textos aprovados são esses mesmos, pelos sha256.
-  - Na janela, conferir o sha256 do arquivo antes do `@` e seguir este roteiro.
+  - Na janela, conferir o sha256 do arquivo antes do `@` e seguir este roteiro. Valores aprovados (parte C, 2026-12-01):
+    - `ops_kill_v2_migracao_parte1.sql`: `9ee0c1713179cd46fddb7fe06e1fd60a11709bdcef9eae1de140bcf1938e65aa`
+    - `ops_kill_v2_migracao_parte2.sql`: `1f6a16790de7e8905456afaa0d2949d1c5dd31292a21e0e960d30b84ee136010`
+    - `rollback_ops_kill_v1.sql`: `0cc6b9ff9d4c1d9f86cf91f00c8b5ead76534567d5cdf4445cf56c7b1b37beee`
+    - `db/ops_kill.sql`, igual a `item6/ops_kill.sql` (instalação completa; não é usado na janela): `886e02537442b1a73fe25aa569e1e0a0e24447f05f66bd38c90556cdec9b5f6f`
+
+    No PowerShell: `Get-FileHash <arquivo> -Algorithm SHA256`. Se algum valor diferir: PARAR.
   - A correção do cabeçalho está no backlog I1 (`implantacao.md` §6), porque muda o texto aprovado.
 - **Saídas brutas:** em `docs/entregas/1.11/sqlv2/janela/`, com credenciais, usuário do Windows, organização e e-mail retirados (L57).
 

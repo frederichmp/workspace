@@ -171,7 +171,9 @@ Nenhuma sessão é encerrada e nada vai a `OPS_KILL_AUDIT`, porque o PKG não ch
 
 A ordem 1 e 2 evita PLS-00306, que daria resultado desconhecido.
 
-**O rollback foi ensaiado SÓ COMO ARQUIVO. Ele NÃO foi ensaiado no banco.** Até aqui, nada prova que a spec e o body v1 restaurados compilam, que o grant se mantém ou que o kill v1 volta a funcionar. **O ensaio no banco (seção 4.1) é pré-requisito da janela de implantação** (passo P da seção 3.2).
+**Atualização de 2026-12-01 (O3 do C7 do plano `1.11-v2-db-e-janela`): o rollback FOI ensaiado no banco, no ensaio 4.1, passo 5.** Ele saiu limpo (`docs/entregas/1.11/sqlv2/ensaio/p5_rollback.txt` e `conferencia.md`): VALID, 4 argumentos, grant mantido, e o kill v1 voltou a passar no passo 6. O bloco S1 do rollback também rodou no MODELO (`pos_ensaio/k3b_modelo_rollback.txt`). O parágrafo abaixo registra a situação anterior ao ensaio.
+
+**Antes do ensaio 4.1: o rollback foi ensaiado SÓ COMO ARQUIVO. Ele NÃO foi ensaiado no banco.** Até aqui, nada prova que a spec e o body v1 restaurados compilam, que o grant se mantém ou que o kill v1 volta a funcionar. **O ensaio no banco (seção 4.1) é pré-requisito da janela de implantação** (passo P da seção 3.2).
 
 O que o ensaio como arquivo prova (`docs/entregas/1.11/verif_item9_ensaio_rollback.md`, parte B):
 - Num clone descartável, aplicou-se a v2 em `db/ops_kill.sql` e depois restauraram-se a spec e o body a partir de `rollback_ops_kill_v1.sql`. O texto ficou **idêntico** ao da v1 do repositório (sha `4823ecca4cfd8b21`), com as colunas v2 mantidas.
