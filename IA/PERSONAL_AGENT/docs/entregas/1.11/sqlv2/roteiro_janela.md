@@ -59,6 +59,21 @@ O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo t
 
 `defs.sql` e `ref.sql` trazem valores da sessão, então a redação L57 se aplica a eles antes de qualquer commit.
 
+## Resultado desconhecido (R-S3)
+
+Usar quando o agente (CLI ou Web) mostrar "resultado desconhecido: conferir sessão". Isso cobre `p_status` fora das listas, ERRO_ORACLE e exceção a partir da chamada. **Nunca tratar esse resultado como "não encerrada".** A tela não mostra a `ref` nesse caso; ela está no `kill_approval.log` (plano `1.11-janela-lacunas`, L2).
+
+1. Na pasta de trabalho, rodar `docs\entregas\1.11\sqlv2\conferencia_r_s3\gera_defs_r_s3.ps1`, que só lê o log (`AGENTDBA_LOG_DIR` ou `C:\AgentDBA\logs`). Ele grava `r_s3_defs.sql` com a `ref` e o trio da última RESULTADO desconhecida. Para uma intervenção específica, usar `-IdIntervencao <ref>`. Sem acesso ao log: escrever as 4 linhas `DEFINE` à mão, como diz o cabeçalho do SQL.
+2. No SQL*Plus, conectado como STARTUPADMIN e na mesma pasta: `@conferencia_r_s3.sql`, só leitura. Ele mostra a auditoria pela `ref`, a sessão na `GV$SESSION` pelo trio e a **conclusão**.
+3. **Ação pela conclusão:**
+   - `ENCERRADA`: seguir;
+   - `MARCADA, AINDA PRESENTE`: repetir em 1 minuto;
+   - `NAO ENCERRADA (...)`: a sessão não foi encerrada pelo pacote;
+   - `SEM REGISTRO, SESSAO VIVA`: tratar como não encerrada e investigar;
+   - `SEM REGISTRO, SESSAO AUSENTE`, `ERRO_ORACLE` ou `MAIS DE UMA LINHA`: parar e decidir com o responsável.
+
+   Na janela, o passo 7 segue os critérios da seção "Critérios de rollback".
+
 ## Parte 1 já aplicada
 
 O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-17 (`implantacao.md` §7.6), e o rollback não remove as colunas. Rodá-lo de novo daria ORA-01430, e o `WHENEVER SQLERROR EXIT` abortaria o script. Por isso a janela roda só os passos 0 e 1 e confere as colunas em `DBA_TAB_COLUMNS` (consulta do `roteiro_ensaio_4_1.md`, passo 2). O SQL não muda.

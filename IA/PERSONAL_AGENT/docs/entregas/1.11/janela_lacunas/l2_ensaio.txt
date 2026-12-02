@@ -1,0 +1,53 @@
+# L2: ensaio so leitura no MODELO (2026-12-02 18:13; conexao por script fora do repo; log sintetico com as refs reais do ensaio 4.1)
+## caso1_padrao
+Valores conferidos (ref, inst_id, sid, serial):
+DEFINE REF	       = "6194a2ca308e4f57e06310140a0a2a58" (CHAR)
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = "301" (CHAR)
+DEFINE SERIAL	       = "26785" (CHAR)
+1) Linha(s) de auditoria da intervencao:
+DT_EVENTO	    STATUS_CODIGO			     CAMPOS_DIVERGENTES
+------------------- ---------------------------------------- ----------------------------------------------------------------
+MENSAGEM
+------------------------------------------------------------------------------------------------------------------------
+2026-12-01 11:49:39 ENCERRADA
+2) Sessao alvo em GV$SESSION (mesmo inst_id, sid e serial#):
+no rows selected
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+LINHAS_AUDITORIA STATUS_AUDITORIA			  SESSAO_PRESENTE CONCLUSAO
+---------------- ---------------------------------------- --------------- -----------------------------------------------------------------------
+	       1 ENCERRADA						0 ENCERRADA
+## caso2_divergente
+Valores conferidos (ref, inst_id, sid, serial):
+DEFINE REF	       = "6195158963f2ced9e06310140a0a8b62" (CHAR)
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = "301" (CHAR)
+DEFINE SERIAL	       = "54908" (CHAR)
+1) Linha(s) de auditoria da intervencao:
+DT_EVENTO	    STATUS_CODIGO			     CAMPOS_DIVERGENTES
+------------------- ---------------------------------------- ----------------------------------------------------------------
+MENSAGEM
+------------------------------------------------------------------------------------------------------------------------
+2026-12-01 12:21:44 ALVO_DIVERGENTE			     PROGRAM
+divergente: PROGRAM | esperado: program=SQLPLUS.EXE
+2) Sessao alvo em GV$SESSION (mesmo inst_id, sid e serial#):
+no rows selected
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+LINHAS_AUDITORIA STATUS_AUDITORIA			  SESSAO_PRESENTE CONCLUSAO
+---------------- ---------------------------------------- --------------- -----------------------------------------------------------------------
+	       1 ALVO_DIVERGENTE					0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+## caso3_inexistente
+Valores conferidos (ref, inst_id, sid, serial):
+DEFINE REF	       = "00000000000000000000000000000000" (CHAR)
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = "301" (CHAR)
+DEFINE SERIAL	       = "26785" (CHAR)
+1) Linha(s) de auditoria da intervencao:
+no rows selected
+2) Sessao alvo em GV$SESSION (mesmo inst_id, sid e serial#):
+no rows selected
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+LINHAS_AUDITORIA STATUS_AUDITORIA			  SESSAO_PRESENTE CONCLUSAO
+---------------- ---------------------------------------- --------------- -----------------------------------------------------------------------
+	       0							0 SEM REGISTRO, SESSAO AUSENTE: investigar (saiu por outro caminho?)
+## entrada invalida (-IdIntervencao XYZ): recusada pelo gerador (nenhuma RESULTADO para o criterio)
