@@ -98,6 +98,22 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 
 **Limite da janela: 30 minutos**, contados do `inicio_janela`, gravado pela parte 2 no passo ▶. Se o passo 7 não estiver aprovado nesse prazo: **rollback**.
 
+**Por que a conferência vem antes do rollback** (plano `1.11-janela-ajustes`, J2): a `conferencia_janela.sql` lista as tentativas registradas desde o `LAST_DDL_TIME` do `PKG_OPS_KILL`, que é a âncora. O rollback recria o pacote, a âncora anda para depois das tentativas da janela, e elas somem da lista. Depois do rollback, a conferência diria "nenhuma linha", mesmo que o passo 7 tenha encerrado a sessão.
+
+**Proibido durante a janela, do ▶ até a conferência do passo 7 e um eventual rollback:**
+- GRANT ou REVOKE no `PKG_OPS_KILL`;
+- `ALTER PACKAGE … COMPILE`, inclusive o `ALTER PACKAGE ops_owner.pkg_ops_kill COMPILE BODY` do comentário da parte 1 (`ops_kill_v2_migracao_parte1.sql:84`);
+- qualquer outro DDL no `PKG_OPS_KILL` ou na `OPS_KILL_AUDIT`. DDL na tabela invalida o body, e a recompilação automática na chamada seguinte também move a âncora.
+
+Se o pacote ficar INVALID, a saída é o rollback, não a recompilação manual.
+
+**Saída da conferência salva antes de qualquer rollback.** Na pasta da rodada, como STARTUPADMIN:
+- `SPOOL j7_conferencia_janela.txt`;
+- `@conferencia_janela.sql` (de `docs\entregas\1.11\sqlv2\conferencia_r_s3\`);
+- `SPOOL OFF`.
+
+O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit.
+
 | Passo | Situação | Ação |
 |---|---|---|
 | 4–5 | O script parou no bloco S1 (`ORA-20001`) ou alguma conferência não bateu | **Rollback**, com o gate ainda desligado |
@@ -107,7 +123,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 7 | `skipped` por ambiente ("requer OPS_KILL_PKG_VERSAO=2") | O gate não está ligado no shell do pytest: **voltar ao passo 6** e repetir o 7, dentro do limite |
 | 7 | `failed` com "PKG_OPS_KILL não reconhecido" | Versão desconhecida: **rollback imediato** |
 | 7 | `failed` com código de recusa (ALVO_DIVERGENTE, PARAM_INVALIDO, NAO_USUARIO, USUARIO_PROTEGIDO, PROPRIA_SESSAO, ALVO_NAO_ENCONTRADO, ALVO_AUSENTE_NO_KILL, ERRO_PRE_KILL) | **Parar.** Diagnosticar pela auditoria (`OPS_KILL_AUDIT`) e repetir o 7. Sem explicação dentro do limite: **rollback** |
-| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`, só leitura, sem digitação; seção R-S3). Ver a conclusão da última tentativa de STARTUP_KILL. Se for `MARCADA, AINDA PRESENTE`, repetir em 1 minuto. Se não for ENCERRADA: **rollback** |
+| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`, só leitura, sem digitação; seção R-S3), **com a saída salva em `j7_conferencia_janela.txt`**. Ver a conclusão da última tentativa de STARTUP_KILL. Se for `MARCADA, AINDA PRESENTE`, repetir em 1 minuto. Se não for ENCERRADA: **rollback** |
 | 7 | `failed` com PLS-00306, ORA-04063 ou ORA-06508 (pacote não é o v2 ou está inválido) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20002` (não é o v2) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20003` (ponto de parada não confirmado) | Conferir os valores e rodar `B_chama.sql` de novo. O pacote não foi chamado |
@@ -117,6 +133,7 @@ Rollback: seguir a seção abaixo, sempre com o gate desligado antes.
 
 ## Rollback (implantacao.md §4)
 
+0. **Antes de tudo:** a conferência da janela salva em `j7_conferencia_janela.txt` (seção "Critérios de rollback"). Sem esse arquivo, o rollback não começa: depois dele as tentativas da janela somem da conferência.
 1. **Desligar o gate:** parar a CLI e a Web e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
 2. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
 3. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.

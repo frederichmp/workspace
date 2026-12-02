@@ -193,6 +193,44 @@ def test_l3_recusas_do_passo_7_sao_as_da_lista_fechada_do_python():
     assert citadas == recusas, (citadas ^ recusas)
 
 
+# ---- Plano 1.11-janela-ajustes, J2: âncora, proibição de DDL e saída salva antes do rollback ------------------------
+
+
+def test_aj_j2_motivo_da_ordem_conferencia_antes_do_rollback():
+    """J2: a seção de critérios explica que a âncora é o LAST_DDL_TIME e que o rollback a move."""
+    secao = _secao_criterios()
+    assert "**Por que a conferência vem antes do rollback**" in secao
+    assert "`LAST_DDL_TIME` do `PKG_OPS_KILL`" in secao and "O rollback recria o pacote" in secao
+
+
+def test_aj_j2_proibe_ddl_no_pacote_e_na_auditoria_durante_a_janela():
+    """J2: durante a janela, proibidos GRANT, REVOKE, ALTER PACKAGE … COMPILE (inclusive o da parte 1:84) e DDL no
+    pacote ou na OPS_KILL_AUDIT; INVALID vai para rollback, não para recompilação manual."""
+    secao = _secao_criterios()
+    ini = secao.index("**Proibido durante a janela")
+    bloco = secao[ini:secao.index("**Saída da conferência salva", ini)]
+    for trecho in ["GRANT ou REVOKE no `PKG_OPS_KILL`", "`ALTER PACKAGE … COMPILE`",
+                   "`ops_kill_v2_migracao_parte1.sql:84`", "`OPS_KILL_AUDIT`", "recompilação automática",
+                   "a saída é o rollback, não a recompilação manual"]:
+        assert trecho in bloco, trecho
+
+
+def test_aj_j2_saida_da_conferencia_salva_antes_de_qualquer_rollback():
+    """J2: SPOOL, @conferencia_janela.sql e SPOOL OFF, nesta ordem; o passo 7 desconhecido cita o arquivo; e a seção de
+    rollback tem o passo 0, antes do 1, exigindo o arquivo gravado."""
+    secao = _secao_criterios()
+    ini = secao.index("**Saída da conferência salva antes de qualquer rollback.**")
+    pos = [secao.index(t, ini) for t in ["`SPOOL j7_conferencia_janela.txt`", "`@conferencia_janela.sql`", "`SPOOL OFF`",
+                                          "O rollback só começa com esse arquivo gravado."]]
+    assert pos == sorted(pos), pos
+    linha7 = [l for l in secao.split("\n") if "resultado desconhecido ou ERRO_ORACLE" in l]
+    assert len(linha7) == 1 and "j7_conferencia_janela.txt" in linha7[0]
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+    assert rollback.index("0. **Antes de tudo:**") < rollback.index("1. **Desligar o gate:**")
+    assert "j7_conferencia_janela.txt" in rollback[:rollback.index("1. **Desligar o gate:**")]
+
+
 # ---- Correção do C7 (F1 a F3; cegueiras T1 a T6) -----------------------------------------------------------------
 
 
