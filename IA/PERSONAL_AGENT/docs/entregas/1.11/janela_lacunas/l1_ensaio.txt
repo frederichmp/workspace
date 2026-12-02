@@ -1,0 +1,13 @@
+# L1: ensaio so leitura no MODELO (2026-12-02 18:06; v1 instalado; conexao por script fora do repo, STARTUPADMIN nas duas janelas)
+## Janela A (A_gera_defs.sql): exit 0; defs.sql gerado (valores pessoais mascarados)
+DEFINE inst_id = 1
+DEFINE sid = 307
+DEFINE serial = 43937
+DEFINE username = "<CONTA>"
+DEFINE program = "sqlplus.exe"
+DEFINE machine = "<MAQUINA>"
+DEFINE logon_time = "2026-12-02 18:06:17"
+
+## Janela B (B_chama.sql): exit 1, parou na prova da versao; ref.sql nao gerado
+ORA-20002: PKG_OPS_KILL nao e o v2 (9 argumentos). PARAR: o pacote nao foi
+ORA-06512: at line 10

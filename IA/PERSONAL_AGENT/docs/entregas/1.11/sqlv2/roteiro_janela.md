@@ -45,6 +45,20 @@ Vale para qualquer chamada ao `KILL_SESSION` feita à mão no SQL*Plus durante a
 
 O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo teste, e nada é digitado. Por isso a regra acima não se aplica a ele.
 
+**Fechamento manual pronto, só se o pytest do passo 7 não puder rodar** (plano `1.11-janela-lacunas`, L1). Os arquivos estão em `docs/entregas/1.11/sqlv2/kill_fechamento/`. As três janelas do SQL*Plus abrem na mesma pasta de trabalho:
+
+1. **Janela A**, conectada como STARTUP_DIAG (a sessão alvo descartável): `@A_gera_defs.sql`. O script grava `defs.sql` com os 7 valores lidos da própria sessão, sem digitação. Deixar a janela aberta.
+2. **Janela B**, conectada como STARTUP_KILL: `@B_chama.sql`. Nesta ordem:
+   - sentinelas e `@defs.sql`;
+   - **prova da versão** (9 argumentos; se não forem, `ORA-20002`, e o script sai sem chamar o pacote);
+   - **ponto de parada:** listar os 7 valores e digitar `SIM` (qualquer outra resposta: `ORA-20003`, sai sem chamar);
+   - chamada, com esperado `p_status=ENCERRADA`. O script grava a `ref` em `ref.sql`.
+3. **Janela A:** `SELECT 1 FROM dual;` tem de dar ORA-03113.
+4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`.
+5. **Se a chamada der erro** ou o resultado não for claro: seguir a seção "Resultado desconhecido (R-S3)".
+
+`defs.sql` e `ref.sql` trazem valores da sessão, então a redação L57 se aplica a eles antes de qualquer commit.
+
 ## Parte 1 já aplicada
 
 O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-17 (`implantacao.md` §7.6), e o rollback não remove as colunas. Rodá-lo de novo daria ORA-01430, e o `WHENEVER SQLERROR EXIT` abortaria o script. Por isso a janela roda só os passos 0 e 1 e confere as colunas em `DBA_TAB_COLUMNS` (consulta do `roteiro_ensaio_4_1.md`, passo 2). O SQL não muda.
