@@ -4,6 +4,7 @@ L1 (lacuna b): kill manual de fechamento em três janelas (kill_fechamento/A, B 
 própria sessão alvo, prova da versão antes de tudo, ponto de parada (SIM) e só então a chamada.
 L2 (lacuna c): conferência manual do R-S3 (conferencia_r_s3/), só leitura, com a ref e o trio lidos do
 kill_approval.log e a conclusão calculada pelo cruzamento de OPS_KILL_AUDIT com GV$SESSION.
+L3 (lacuna d): critérios de rollback dos passos 4 a 8 no roteiro_janela.md, com o limite de 30 minutos.
 """
 import re
 from pathlib import Path
@@ -128,6 +129,64 @@ def test_l2_gerador_so_le_o_log_e_valida_a_entrada():
     gravacoes = re.findall(r"WriteAllText\(\(Join-Path \(Get-Location\) \"([^\"]+)\"\)", codigo)
     assert gravacoes == ["r_s3_defs.sql"], gravacoes
     assert not re.search(r"sqlplus|Set-Content|Out-File|Remove-Item|Invoke-Expression|\biex\b", codigo, re.I)
+
+
+_ROTEIRO = _SQLV2 / "roteiro_janela.md"
+
+
+def _secao_criterios():
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    ini = texto.index("## Critérios de rollback")
+    return texto[ini:texto.index("\n## ", ini + 3)]
+
+
+def test_l3_limite_da_janela_e_secao_antes_do_rollback():
+    """L3 (P4): a seção de critérios declara o limite de 30 minutos e vem antes da seção de rollback."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    assert texto.index("## Critérios de rollback") < texto.index("## Rollback (implantacao.md §4)")
+    assert "**Limite da janela: 30 minutos**" in _secao_criterios()
+
+
+@pytest.mark.parametrize("passo", ["4–5", "6", "7", "7 (manual, A2)", "8"])
+def test_l3_todo_passo_de_4_a_8_tem_criterio(passo):
+    """L3 (lacuna d): cada passo de 4 a 8 tem ao menos uma linha de critério na tabela."""
+    linhas = [l for l in _secao_criterios().split("\n") if l.startswith(f"| {passo} |")]
+    assert linhas, f"passo {passo} sem critério"
+
+
+@pytest.mark.parametrize(
+    "situacao, acao",
+    [
+        ("`passed` (ENCERRADA)", "Fim da janela"),
+        ("`skipped` por versão", "**rollback imediato**"),
+        ("PLS-00306, ORA-04063 ou ORA-06508", "**Rollback imediato**"),
+        ("resultado desconhecido ou ERRO_ORACLE", "**Primeiro a conferência R-S3**"),
+        ("`ORA-20002`", "**Rollback imediato**"),
+        ("Algum teste falha", "Não há rollback automático"),
+    ],
+)
+def test_l3_acao_de_cada_situacao_do_passo_7_e_8(situacao, acao):
+    """L3 (P3): a ação de cada situação é a da decisão do responsável (a mesma linha tem situação e ação)."""
+    linhas = [l for l in _secao_criterios().split("\n") if situacao in l]
+    assert len(linhas) == 1, (situacao, linhas)
+    assert acao in linhas[0], linhas[0]
+
+
+def test_l3_recusas_do_passo_7_sao_as_da_lista_fechada_do_python():
+    """L3: a linha de recusas do passo 7 cita exatamente RECUSAS_PKG_SEM_KILL (src/tools/oracle_dba.py)."""
+    import ast
+
+    fonte = (_RAIZ / "src" / "tools" / "oracle_dba.py").read_text(encoding="utf-8")
+    arvore = ast.parse(fonte)
+    recusas = None
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.AnnAssign) and getattr(no.target, "id", "") == "RECUSAS_PKG_SEM_KILL":
+            recusas = {e.value for e in no.value.elts}
+    assert recusas, "RECUSAS_PKG_SEM_KILL não encontrada"
+    linha = [l for l in _secao_criterios().split("\n") if "com código de recusa" in l]
+    assert len(linha) == 1
+    citadas = set(re.findall(r"\b[A-Z][A-Z_]{4,}\b", linha[0].split("|")[2])) - {"OPS_KILL_AUDIT"}
+    assert citadas == recusas, (citadas ^ recusas)
 
 
 def test_l1_janela_b_nao_tem_comando_direto_de_encerramento():

@@ -92,6 +92,25 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | sim (v2) | `j_veredito.md` |
 | 8 | Demais testes sandbox v2: `-m sandbox_only tests/test_oracle_kill.py` | todos passed | sim (v2) | `j8_demais.txt` |
 
+## Critérios de rollback (plano `1.11-janela-lacunas`, L3; P3 e P4)
+
+**Limite da janela: 30 minutos**, contados do `inicio_janela`, gravado pela parte 2 no passo ▶. Se o passo 7 não estiver aprovado nesse prazo: **rollback**.
+
+| Passo | Situação | Ação |
+|---|---|---|
+| 4–5 | O script parou no bloco S1 (`ORA-20001`) ou alguma conferência não bateu | **Rollback**, com o gate ainda desligado |
+| 6 | O aviso "HABILITADO" não aparece na subida da sessão do operador | **Parar.** Corrigir o ambiente (variável no shell certo) e repetir o 6. Se não resolver dentro do limite: **rollback** |
+| 7 | `passed` (ENCERRADA) | Fim da janela (passo ■) |
+| 7 | `skipped` por versão ("instalado é v1") | O pacote não é o v2: **rollback imediato** |
+| 7 | `failed` com código de recusa (ALVO_DIVERGENTE, PARAM_INVALIDO, NAO_USUARIO, USUARIO_PROTEGIDO, PROPRIA_SESSAO, ALVO_NAO_ENCONTRADO, ALVO_AUSENTE_NO_KILL, ERRO_PRE_KILL) | **Parar.** Diagnosticar pela auditoria (`OPS_KILL_AUDIT`) e repetir o 7. Sem explicação dentro do limite: **rollback** |
+| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência R-S3** (seção acima). Se a conclusão não for ENCERRADA: **rollback** |
+| 7 | `failed` com PLS-00306, ORA-04063 ou ORA-06508 (pacote não é o v2 ou está inválido) | **Rollback imediato** |
+| 7 (manual, A2) | `B_chama.sql` deu `ORA-20002` (não é o v2) | **Rollback imediato** |
+| 7 (manual, A2) | `B_chama.sql` deu `ORA-20003` (ponto de parada não confirmado) | Conferir os valores e rodar `B_chama.sql` de novo. O pacote não foi chamado |
+| 8 | Algum teste falha | A janela já fechou com o v2 funcionando. **Parar e decidir com o responsável.** Não há rollback automático |
+
+Rollback: seguir a seção abaixo, sempre com o gate desligado antes.
+
 ## Rollback (implantacao.md §4)
 
 1. **Desligar o gate:** parar a CLI e a Web e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
