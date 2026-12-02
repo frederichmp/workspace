@@ -55,15 +55,17 @@ O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo t
    - chamada, com esperado `p_status=ENCERRADA`. O script grava a `ref` em `ref.sql`.
 3. **Janela A:** `SELECT 1 FROM dual;` tem de dar ORA-03113.
 4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`.
-5. **Se a chamada der erro** ou o resultado não for claro: seguir a seção "Resultado desconhecido (R-S3)".
+5. **Se a chamada der erro** ou o resultado não for claro, rodar a janela C mesmo assim: o `ref.sql` é gravado **antes** da chamada (correção do C7, F1). Se a C mostrar `NAO_DEFINIDO`, rodar `conferencia_r_s3/conferencia_janela.sql`, que só lê e não pede nada digitado.
 
-`defs.sql` e `ref.sql` trazem valores da sessão, então a redação L57 se aplica a eles antes de qualquer commit.
+Para cada rodada, usar uma **pasta nova e vazia**, para não sobrar `defs.sql` ou `ref.sql` de outra rodada. A pasta deve ser local, fora do OneDrive. O `A` e o `B` usam `SPOOL` internamente, então não abra um spool de evidência antes deles: a evidência é a saída da tela mais o `defs.sql` e o `ref.sql`. `defs.sql` e `ref.sql` trazem valores da sessão, e a redação L57 se aplica a eles antes de qualquer commit.
 
 ## Resultado desconhecido (R-S3)
 
+**Na janela** (pytest do passo 7 ou `B_chama.sql`), a chamada não passa pelo fluxo de aprovação e **não grava o `kill_approval.log`**. Nesse caso, usar `conferencia_r_s3/conferencia_janela.sql`, conectado como STARTUPADMIN e só leitura. Ele lista toda tentativa registrada desde a instalação do pacote, com a conclusão de cada uma, sem pedir nada digitado (correção do C7, F3). O procedimento abaixo, com o gerador, vale **só para o resultado desconhecido do agente** (CLI ou Web), fora da janela.
+
 Usar quando o agente (CLI ou Web) mostrar "resultado desconhecido: conferir sessão". Isso cobre `p_status` fora das listas, ERRO_ORACLE e exceção a partir da chamada. **Nunca tratar esse resultado como "não encerrada".** A tela não mostra a `ref` nesse caso; ela está no `kill_approval.log` (plano `1.11-janela-lacunas`, L2).
 
-1. Na pasta de trabalho, rodar `docs\entregas\1.11\sqlv2\conferencia_r_s3\gera_defs_r_s3.ps1`, que só lê o log (`AGENTDBA_LOG_DIR` ou `C:\AgentDBA\logs`). Ele grava `r_s3_defs.sql` com a `ref` e o trio da última RESULTADO desconhecida. Para uma intervenção específica, usar `-IdIntervencao <ref>`. Sem acesso ao log: escrever as 4 linhas `DEFINE` à mão, como diz o cabeçalho do SQL.
+1. Na pasta de trabalho, rodar `docs\entregas\1.11\sqlv2\conferencia_r_s3\gera_defs_r_s3.ps1`, que só lê o log (`AGENTDBA_LOG_DIR` ou `C:\AgentDBA\logs`). Ele grava `r_s3_defs.sql` com a `ref` e o trio da última RESULTADO desconhecida. Para uma intervenção específica, usar `-IdIntervencao <ref>`. **Conferir o timestamp, o sid e o serial que o gerador imprime contra a tela ou o e-mail da intervenção.** Se não baterem, ou se houver mais de uma intervenção desconhecida, rodar de novo com `-IdIntervencao` (correção do C7, F2). Sem acesso ao log: escrever as 4 linhas `DEFINE` à mão, como diz o cabeçalho do SQL.
 2. No SQL*Plus, conectado como STARTUPADMIN e na mesma pasta: `@conferencia_r_s3.sql`, só leitura. Ele mostra a auditoria pela `ref`, a sessão na `GV$SESSION` pelo trio e a **conclusão**.
 3. **Ação pela conclusão:**
    - `ENCERRADA`: seguir;
@@ -102,8 +104,10 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 6 | O aviso "HABILITADO" não aparece na subida da sessão do operador | **Parar.** Corrigir o ambiente (variável no shell certo) e repetir o 6. Se não resolver dentro do limite: **rollback** |
 | 7 | `passed` (ENCERRADA) | Fim da janela (passo ■) |
 | 7 | `skipped` por versão ("instalado é v1") | O pacote não é o v2: **rollback imediato** |
+| 7 | `skipped` por ambiente ("requer OPS_KILL_PKG_VERSAO=2") | O gate não está ligado no shell do pytest: **voltar ao passo 6** e repetir o 7, dentro do limite |
+| 7 | `failed` com "PKG_OPS_KILL não reconhecido" | Versão desconhecida: **rollback imediato** |
 | 7 | `failed` com código de recusa (ALVO_DIVERGENTE, PARAM_INVALIDO, NAO_USUARIO, USUARIO_PROTEGIDO, PROPRIA_SESSAO, ALVO_NAO_ENCONTRADO, ALVO_AUSENTE_NO_KILL, ERRO_PRE_KILL) | **Parar.** Diagnosticar pela auditoria (`OPS_KILL_AUDIT`) e repetir o 7. Sem explicação dentro do limite: **rollback** |
-| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência R-S3** (seção acima). Se a conclusão não for ENCERRADA: **rollback** |
+| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`, só leitura, sem digitação; seção R-S3). Ver a conclusão da última tentativa de STARTUP_KILL. Se for `MARCADA, AINDA PRESENTE`, repetir em 1 minuto. Se não for ENCERRADA: **rollback** |
 | 7 | `failed` com PLS-00306, ORA-04063 ou ORA-06508 (pacote não é o v2 ou está inválido) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20002` (não é o v2) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20003` (ponto de parada não confirmado) | Conferir os valores e rodar `B_chama.sql` de novo. O pacote não foi chamado |

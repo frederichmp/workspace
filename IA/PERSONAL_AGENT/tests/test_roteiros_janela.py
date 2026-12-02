@@ -85,7 +85,7 @@ def test_l1_janela_b_toda_variavel_da_chamada_tem_sentinela():
 _R_S3 = _SQLV2 / "conferencia_r_s3"
 
 
-@pytest.mark.parametrize("nome", ["conferencia_r_s3.sql", "gera_defs_r_s3.ps1"])
+@pytest.mark.parametrize("nome", ["conferencia_r_s3.sql", "gera_defs_r_s3.ps1", "conferencia_janela.sql"])
 def test_l2_arquivos_so_em_ascii(nome):
     """L2: os arquivos da conferência do R-S3 seguem a D8 (só ASCII)."""
     assert all(b <= 0x7F for b in (_R_S3 / nome).read_bytes()), nome
@@ -160,7 +160,11 @@ def test_l3_todo_passo_de_4_a_8_tem_criterio(passo):
         ("`passed` (ENCERRADA)", "Fim da janela"),
         ("`skipped` por versão", "**rollback imediato**"),
         ("PLS-00306, ORA-04063 ou ORA-06508", "**Rollback imediato**"),
-        ("resultado desconhecido ou ERRO_ORACLE", "**Primeiro a conferência R-S3**"),
+        # C7 (F3): expectativa alterada de propósito. Na janela não há kill_approval.log, então o passo 7 usa a
+        # conferência da janela (conferencia_janela.sql), e não o gerador do R-S3.
+        ("resultado desconhecido ou ERRO_ORACLE", "**Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`"),
+        ("`skipped` por ambiente", "**voltar ao passo 6**"),
+        ("\"PKG_OPS_KILL não reconhecido\"", "**rollback imediato**"),
         ("`ORA-20002`", "**Rollback imediato**"),
         ("Algum teste falha", "Não há rollback automático"),
     ],
@@ -187,6 +191,96 @@ def test_l3_recusas_do_passo_7_sao_as_da_lista_fechada_do_python():
     assert len(linha) == 1
     citadas = set(re.findall(r"\b[A-Z][A-Z_]{4,}\b", linha[0].split("|")[2])) - {"OPS_KILL_AUDIT"}
     assert citadas == recusas, (citadas ^ recusas)
+
+
+# ---- Correção do C7 (F1 a F3; cegueiras T1 a T6) -----------------------------------------------------------------
+
+
+def test_c7_f1_ref_gravada_antes_da_chamada():
+    """C7 (F1): a ref é gerada depois do SIM e gravada em ref.sql ANTES da chamada; a chamada usa :v_ref."""
+    sql = _ler(_KILL / "B_chama.sql")
+    pos_guarda = sql.index("RAISE_APPLICATION_ERROR(-20003")
+    pos_gera = sql.index(":v_ref := LOWER(RAWTOHEX(SYS_GUID()));")
+    pos_spool = sql.index("SPOOL ref.sql")
+    pos_spool_off = sql.index("SPOOL OFF", pos_spool)
+    pos_chamada = sql.index("OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")
+    assert pos_guarda < pos_gera < pos_spool < pos_spool_off < pos_chamada
+    assert sql.count(":v_ref :=") == 1
+
+
+def test_c7_t1_prova_da_versao_le_all_arguments_de_verdade():
+    """C7 (T1): o bloco da prova da versão consulta ALL_ARGUMENTS do KILL_SESSION com nível 0, sem sobrecarga e sem
+    DEFAULT (não pode virar um SELECT fixo)."""
+    sql = _ler(_KILL / "B_chama.sql")
+    ini = sql.rindex("\nDECLARE\n", 0, sql.index("IF v_args <> 9 OR v_args_ok <> 9 THEN"))
+    bloco = sql[ini:sql.index("\n/\n", ini)]
+    for trecho in ["SELECT COUNT(*), COUNT(CASE WHEN overload IS NULL AND defaulted = 'N' THEN 1 END)",
+                   "INTO v_args, v_args_ok FROM all_arguments",
+                   "WHERE owner = 'OPS_OWNER' AND package_name = 'PKG_OPS_KILL' AND object_name = 'KILL_SESSION'",
+                   "AND data_level = 0;"]:
+        assert trecho in bloco, trecho
+
+
+def test_c7_t2_nada_redefine_a_identidade_depois_do_defs():
+    """C7 (T2): depois de @defs.sql, nenhum DEFINE nem ACCEPT dos 7 nomes (só a listagem DEFINE <nome> sem '=')."""
+    sql = _ler(_KILL / "B_chama.sql")
+    depois = sql[sql.index("@defs.sql"):]
+    for n in NOMES:
+        assert not re.search(rf"^\s*DEFINE\s+{n}\s*=", depois, re.M | re.I), n
+        assert not re.search(rf"^\s*ACCEPT\s+{n}\b", depois, re.M | re.I), n
+
+
+def test_c7_t3_ponto_de_parada_sem_default():
+    """C7 (T3): o ACCEPT do ponto de parada não tem DEFAULT (ENTER não pode virar SIM)."""
+    linhas = [l for l in _ler(_KILL / "B_chama.sql").split("\n") if l.lstrip().upper().startswith("ACCEPT")]
+    assert len(linhas) == 1 and "DEFAULT" not in linhas[0].upper(), linhas
+
+
+def test_c7_t4_encerrada_so_depois_da_unicidade():
+    """C7 (T4): na conferência R-S3, o rótulo ENCERRADA aparece uma vez e só depois do teste de mais de uma linha."""
+    sql = _ler(_R_S3 / "conferencia_r_s3.sql")
+    assert sql.count("THEN 'ENCERRADA'") == 1
+    assert sql.index("WHEN a.linhas > 1") < sql.index("THEN 'ENCERRADA'")
+
+
+def test_c7_t5_janela_c_sentinelas_antes_dos_arquivos():
+    """C7 (T5, F1): a janela C define sentinelas antes de @defs.sql e @ref.sql, e só usa as variáveis delas."""
+    sql = _ler(_KILL / "C_audita.sql")
+    nomes = ["ref", "inst_id", "sid", "serial"]
+    pos_defs, pos_ref = sql.index("@defs.sql"), sql.index("@ref.sql")
+    assert all(sql.index(f"DEFINE {n} = NAO_DEFINIDO") < min(pos_defs, pos_ref) for n in nomes)
+    assert set(re.findall(r"&(\w+)", sql)) == set(nomes)
+
+
+def test_c7_t6_gerador_padrao_so_pega_desconhecido():
+    """C7 (T6): sem -IdIntervencao, o gerador só escolhe RESULTADO com resultado_desconhecido = true."""
+    ps1 = _ler(_R_S3 / "gera_defs_r_s3.ps1")
+    ramo = ps1[ps1.index("} else {"):ps1.index("if (-not $alvo)")]
+    assert "Where-Object { $_.resultado_desconhecido -eq $true }" in ramo
+
+
+def test_c7_f3_conferencia_da_janela_so_le_e_nao_pede_digitacao():
+    """C7 (F3): a conferência da janela só lê, não tem variável de substituição (nada digitado), parte da instalação
+    atual do pacote e cruza pelo trio completo; ENCERRADA só com a sessão ausente."""
+    sql = _ler(_R_S3 / "conferencia_janela.sql")
+    codigo = _sem_comentarios(sql).upper()
+    achados = [p for p in _ESCRITA + ["BEGIN", "DECLARE", "EXECUTE"] if re.search(rf"\b{p}\b", codigo)]
+    assert achados == [], achados
+    assert "&" not in _sem_comentarios(sql)
+    assert "SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o" in sql
+    assert "ON s.inst_id = a.inst_id AND s.sid = a.sid AND s.serial# = a.serial_no" in sql
+    assert sql.count("THEN 'ENCERRADA'") == 1
+    assert "WHEN a.status_codigo IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.sid IS NULL THEN 'ENCERRADA'" in sql
+
+
+def test_c7_f2_f3_roteiro_separa_janela_e_agente():
+    """C7 (F2, F3): o roteiro manda a janela para a conferencia_janela.sql e restringe o gerador ao agente, com
+    conferência do timestamp, sid e serial."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    secao = texto[texto.index("## Resultado desconhecido (R-S3)"):texto.index("## Parte 1 já aplicada")]
+    assert "**não grava o `kill_approval.log`**" in secao and "conferencia_r_s3/conferencia_janela.sql" in secao
+    assert "**só para o resultado desconhecido do agente**" in secao
+    assert "Conferir o timestamp, o sid e o serial" in secao and "-IdIntervencao" in secao
 
 
 def test_l1_janela_b_nao_tem_comando_direto_de_encerramento():

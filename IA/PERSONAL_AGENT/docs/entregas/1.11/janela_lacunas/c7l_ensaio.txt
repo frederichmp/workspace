@@ -1,0 +1,39 @@
+# Correcao do C7 (L1-L3): ensaio so leitura no MODELO (2026-12-02 18:34; v1 instalado; conexao por script fora do repo)
+## A: exit 0; defs.sql com 7 DEFINE
+DEFINE inst_id = 1
+DEFINE sid = 277
+DEFINE serial = 16513
+DEFINE username = "<CONTA>"
+DEFINE program = "sqlplus.exe"
+DEFINE machine = "<MAQUINA>"
+DEFINE logon_time = "2026-12-02 18:34:13"
+
+## B: exit 1, parou na prova da versao antes de gerar ref.sql e antes da chamada (ref.sql ausente)
+ORA-20002: PKG_OPS_KILL nao e o v2 (9 argumentos). PARAR: o pacote nao foi
+ORA-06512: at line 10
+## conferencia_janela.sql: exit 0
+Instalacao atual do pacote (as tentativas listadas sao as registradas depois dela):
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+Tentativas desde a instalacao, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+DT_EVENTO	    SOLICITANTE 															INST_ID        SID  SERIAL_NO STATUS_CODIGO
+------------------- -------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ---------- ----------------------------------------
+CAMPOS_DIVERGENTES						 REF_APROVACAO							  SESSAO_PRESENTE CONCLUSAO
+---------------------------------------------------------------- ---------------------------------------------------------------- --------------- -----------------------------------------------------------------------
+2026-12-01 12:40:00 STARTUP_KILL															      1        307	30880 ENCERRADA
+																		0 ENCERRADA
+2026-12-01 12:40:01 STARTUP_KILL															      1     999999	    1 ALVO_NAO_ENCONTRADO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-01 12:40:01 STARTUP_KILL															      1        307	14594 PROPRIA_SESSAO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-01 12:47:07 STARTUP_KILL															      1        307	33727 ENCERRADA
+																		0 ENCERRADA
+2026-12-01 12:47:07 STARTUP_KILL															      1     999999	    1 ALVO_NAO_ENCONTRADO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-01 12:47:08 STARTUP_KILL															      1        307	32125 PROPRIA_SESSAO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+6 rows selected.
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.

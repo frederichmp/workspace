@@ -1,7 +1,8 @@
 -- Kill manual de fechamento da janela, JANELA B (plano 1.11-janela-lacunas, L1; A2 do ensaio 4.1).
 -- Conectar como STARTUP_KILL, na MESMA pasta da janela A, depois de rodar A_gera_defs.sql la.
 -- Ordem: sentinelas -> defs.sql -> prova da versao (9 argumentos) -> PONTO DE PARADA (digitar SIM) ->
--- chamada (esperado ENCERRADA) -> ref.sql para a janela C. Qualquer erro encerra o SQL*Plus sem chamar o pacote.
+-- ref.sql para a janela C -> chamada (esperado ENCERRADA). Erro antes da chamada encerra o SQL*Plus sem chamar o pacote.
+-- Usar uma pasta NOVA e vazia por rodada: defs.sql e ref.sql de rodada anterior nao podem estar la.
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET SERVEROUTPUT ON
 SET VERIFY OFF
@@ -49,12 +50,28 @@ BEGIN
 END;
 /
 
--- Chamada. Esperado: p_status = ENCERRADA. A ref vai para ref.sql (janela C), sem digitacao.
+-- ref gerada e gravada em ref.sql ANTES da chamada (C7, F1): se a chamada der erro, a janela C ainda tem a ref.
+-- Atencao: este SPOOL fecha qualquer spool de evidencia aberto pelo operador nesta janela.
 VARIABLE v_ref VARCHAR2(32)
+BEGIN
+  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));
+END;
+/
+SET HEADING OFF
+SET FEEDBACK OFF
+SET PAGESIZE 0
+SET TRIMSPOOL ON
+SPOOL ref.sql
+SELECT 'DEFINE ref = ' || :v_ref FROM dual;
+SPOOL OFF
+SET HEADING ON
+SET FEEDBACK ON
+SET PAGESIZE 100
+
+-- Chamada. Esperado: p_status = ENCERRADA.
 DECLARE
   v_status VARCHAR2(128);
 BEGIN
-  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));
   OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(
     p_inst_id             => &inst_id,
     p_sid                 => &sid,
@@ -69,14 +86,4 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('ref=' || :v_ref || ' p_status=' || v_status);
 END;
 /
-SET HEADING OFF
-SET FEEDBACK OFF
-SET PAGESIZE 0
-SET TRIMSPOOL ON
-SPOOL ref.sql
-SELECT 'DEFINE ref = ' || :v_ref FROM dual;
-SPOOL OFF
-SET HEADING ON
-SET FEEDBACK ON
-SET PAGESIZE 100
 PROMPT Na janela A: SELECT 1 FROM dual; deve dar ORA-03113 (sessao encerrada). Depois, janela C: @C_audita.sql

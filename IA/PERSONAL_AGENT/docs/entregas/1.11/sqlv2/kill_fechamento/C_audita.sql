@@ -1,11 +1,21 @@
 -- Kill manual de fechamento da janela, JANELA C (plano 1.11-janela-lacunas, L1). SO LEITURA.
--- Conectar como STARTUPADMIN, na MESMA pasta, depois de B_chama.sql (que gravou ref.sql).
+-- Conectar como STARTUPADMIN, na MESMA pasta, depois de B_chama.sql (que gravou ref.sql antes da chamada).
 -- Esperado: 1 linha ENCERRADA (campos_divergentes nulo) e a sessao alvo ausente em GV$SESSION.
+-- Sentinelas (C7, F1): sem defs.sql ou ref.sql, as consultas falham ou nao acham linha; nada e perguntado.
 SET VERIFY OFF
 SET PAGESIZE 100
 SET LINESIZE 200
+DEFINE ref = NAO_DEFINIDO
+DEFINE inst_id = NAO_DEFINIDO
+DEFINE sid = NAO_DEFINIDO
+DEFINE serial = NAO_DEFINIDO
 @defs.sql
 @ref.sql
+PROMPT Valores usados (ref, inst_id, sid, serial; NAO_DEFINIDO: parar e usar conferencia_r_s3/conferencia_janela.sql):
+DEFINE ref
+DEFINE inst_id
+DEFINE sid
+DEFINE serial
 PROMPT Auditoria da chamada (esperado: 1 linha, ENCERRADA, campos_divergentes nulo):
 SELECT status_codigo, campos_divergentes, alvo_username, TO_CHAR(alvo_logon_time, 'YYYY-MM-DD HH24:MI:SS') AS alvo_logon
   FROM ops_owner.ops_kill_audit
