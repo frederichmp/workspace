@@ -54,7 +54,7 @@ O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo t
    - **ponto de parada:** listar os 7 valores e digitar `SIM` (qualquer outra resposta: `ORA-20003`, sai sem chamar);
    - chamada, com esperado `p_status=ENCERRADA`. O script grava a `ref` em `ref.sql`.
 3. **Janela A:** `SELECT 1 FROM dual;` tem de dar ORA-03113.
-4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`.
+4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`. **Conferir que a `ref` exibida pela C é a mesma da linha `DEFINE ref = …` mostrada na tela da janela B.** Se for diferente, o `ref.sql` é de outra rodada (R1 do C7 de `1.11-janela-ajustes`): usar a `conferencia_janela.sql`.
 5. **Se a chamada der erro** ou o resultado não for claro, rodar a janela C mesmo assim: o `ref.sql` é gravado **antes** da chamada (correção do C7, F1). Se a C mostrar `NAO_DEFINIDO`, rodar `conferencia_r_s3/conferencia_janela.sql`, que só lê e não pede nada digitado.
 
 Para cada rodada, usar uma **pasta nova e vazia**, para não sobrar `defs.sql` ou `ref.sql` de outra rodada. A pasta deve ser local, fora do OneDrive. O `A` e o `B` usam `SPOOL` internamente, então não abra um spool de evidência antes deles: a evidência é a saída da tela mais o `defs.sql` e o `ref.sql`. `defs.sql` e `ref.sql` trazem valores da sessão, e a redação L57 se aplica a eles antes de qualquer commit.
@@ -89,7 +89,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma subida mostra o aviso "HABILITADO". Não fazer kill de prova: com o PKG ainda v1 e o gate ligado por engano, a chamada daria PLS-00306 e resultado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |
 | ▶ | **Início da janela:** `SPOOL` e depois `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | | não | `j4_parte2.txt` |
 | 4–5 | Spec e body v2; bloco S1; conferências do script | o script **não parou** no bloco S1 (sem `ORA-20001`: spec e body VALID e `KILL_SESSION` com 9 argumentos; se parou, ir ao rollback); `DBA_ERRORS` vazio; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant; `DBA_SOURCE` com 2 linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e 4 linhas com `v_pode_encerrar`. **Falhou alguma?** Ir ao rollback, com o gate ainda desligado | não | (mesma) |
-| 6 | Só a sessão do operador sobe com `OPS_KILL_PKG_VERSAO=2` no shell | o aviso "HABILITADO" aparece na subida | não, até o passo 7 | `j6_gate_ligado.txt` |
+| 6 | Só a sessão do operador sobe com `OPS_KILL_PKG_VERSAO=2` no shell. **Não usar o kill do agente (CLI ou Web) entre este passo e a conferência do passo 7**: ele usa a mesma conta e viraria a "última tentativa de STARTUP_KILL" da conferência (R2 do C7 de `1.11-janela-ajustes`) | o aviso "HABILITADO" aparece na subida | não, até o passo 7 | `j6_gate_ligado.txt` |
 | 7 | Primeiro kill sandbox v2 com identidade correta: `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | **sim (v2)** | `j7_primeiro_kill.txt` |
 | ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | sim (v2) | `j_veredito.md` |
 | 8 | Demais testes sandbox v2: `-m sandbox_only tests/test_oracle_kill.py` | todos passed | sim (v2) | `j8_demais.txt` |
@@ -103,7 +103,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 **Proibido durante a janela, do ▶ até a conferência do passo 7 e um eventual rollback:**
 - GRANT ou REVOKE no `PKG_OPS_KILL`;
 - `ALTER PACKAGE … COMPILE`, inclusive o `ALTER PACKAGE ops_owner.pkg_ops_kill COMPILE BODY` do comentário da parte 1 (`ops_kill_v2_migracao_parte1.sql:84`);
-- qualquer outro DDL no `PKG_OPS_KILL` ou na `OPS_KILL_AUDIT`. DDL na tabela invalida o body, e a recompilação automática na chamada seguinte também move a âncora.
+- qualquer outro DDL no `PKG_OPS_KILL` ou na `OPS_KILL_AUDIT`. DDL na tabela pode invalidar o body, e a recompilação automática na chamada seguinte também move a âncora.
 
 Se o pacote ficar INVALID, a saída é o rollback, não a recompilação manual.
 
@@ -133,12 +133,12 @@ Rollback: seguir a seção abaixo, sempre com o gate desligado antes.
 
 ## Rollback (implantacao.md §4)
 
-0. **Antes de tudo:** a conferência da janela salva em `j7_conferencia_janela.txt` (seção "Critérios de rollback"). Sem esse arquivo, o rollback não começa: depois dele as tentativas da janela somem da conferência.
 1. **Desligar o gate:** parar a CLI e a Web e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
-2. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
-3. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.
+2. **Conferência da janela salva** em `j7_conferencia_janela.txt` (seção "Critérios de rollback"), já com o gate desligado. Sem esse arquivo, o passo 3 não começa, porque depois dele as tentativas da janela somem da conferência. Com o gate desligado, o kill fica indisponível enquanto isso; não há prazo crítico.
+3. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
+4. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.
 
-A ordem (1 e só depois 2) evita PLS-00306, que daria resultado desconhecido. Saída em `jr_rollback.txt`.
+A ordem (1 antes de 3) evita PLS-00306, que daria resultado desconhecido. A ordem (2 antes de 3) preserva a conferência (correção do C7 do plano `1.11-janela-ajustes`, A1). Saída em `jr_rollback.txt`.
 
 ## Depois
 

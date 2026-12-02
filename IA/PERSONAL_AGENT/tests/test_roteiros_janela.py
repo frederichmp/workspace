@@ -227,8 +227,13 @@ def test_aj_j2_saida_da_conferencia_salva_antes_de_qualquer_rollback():
     assert len(linha7) == 1 and "j7_conferencia_janela.txt" in linha7[0]
     texto = _ROTEIRO.read_bytes().decode("utf-8")
     rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
-    assert rollback.index("0. **Antes de tudo:**") < rollback.index("1. **Desligar o gate:**")
-    assert "j7_conferencia_janela.txt" in rollback[:rollback.index("1. **Desligar o gate:**")]
+    # C7 de 1.11-janela-ajustes (A1): expectativa alterada de propósito. A conferência salva passa a vir DEPOIS de
+    # desligar o gate (ordem do implantacao.md §4) e ANTES do script de rollback, que é o que move a âncora.
+    pos_gate = rollback.index("1. **Desligar o gate:**")
+    pos_conf = rollback.index("2. **Conferência da janela salva**")
+    pos_script = rollback.index("3. `SPOOL` e depois `@rollback_ops_kill_v1.sql`")
+    assert pos_gate < pos_conf < pos_script
+    assert "j7_conferencia_janela.txt" in rollback[pos_conf:pos_script]
 
 
 _ANCORA = ("(SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' "
@@ -261,6 +266,8 @@ def test_c7_f1_ref_gravada_antes_da_chamada():
     pos_chamada = sql.index("OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")
     assert pos_guarda < pos_gera < pos_spool < pos_spool_off < pos_chamada
     assert sql.count(":v_ref :=") == 1
+    # C7 de 1.11-janela-ajustes (M3): o SELECT que escreve a ref fica DENTRO do spool do ref.sql.
+    assert pos_spool < sql.index("SELECT 'DEFINE ref = ' || :v_ref FROM dual;") < pos_spool_off
 
 
 def test_c7_t1_prova_da_versao_le_all_arguments_de_verdade():
@@ -283,6 +290,20 @@ def test_c7_t2_nada_redefine_a_identidade_depois_do_defs():
     for n in NOMES:
         assert not re.search(rf"^\s*DEFINE\s+{n}\s*=", depois, re.M | re.I), n
         assert not re.search(rf"^\s*ACCEPT\s+{n}\b", depois, re.M | re.I), n
+
+
+def test_c7_t2b_ponto_de_parada_nao_e_contornado():
+    """C7 de 1.11-janela-ajustes (M1, M2): um único ACCEPT (o do confirma, sem DEFAULT), nenhum DEFINE do confirma e,
+    depois do @defs.sql, nenhum DEFINE <nome> = nem COLUMN … NEW_VALUE, inclusive nas abreviações do SQL*Plus."""
+    sql = _ler(_KILL / "B_chama.sql")
+    linhas = sql.split("\n")
+    accepts = [l for l in linhas if re.match(r"^\s*ACC(E(P(T)?)?)?\s", l, re.I)]
+    assert len(accepts) == 1 and re.match(r"^\s*ACCEPT\s+confirma\b", accepts[0], re.I), accepts
+    assert "DEFAULT" not in accepts[0].upper()
+    assert not re.search(r"^\s*DEF(I(N(E)?)?)?\s+confirma\b", sql, re.M | re.I)
+    depois = sql[sql.index("@defs.sql"):]
+    assert not re.search(r"^\s*DEF(I(N(E)?)?)?\s+\w+\s*=", depois, re.M | re.I)
+    assert not re.search(r"^\s*COL(U(M(N)?)?)?\b.*\bNEW_V", depois, re.M | re.I)
 
 
 def test_c7_t3_ponto_de_parada_sem_default():
@@ -326,6 +347,24 @@ def test_c7_f3_conferencia_da_janela_so_le_e_nao_pede_digitacao():
     assert "ON s.inst_id = a.inst_id AND s.sid = a.sid AND s.serial# = a.serial_no" in sql
     assert sql.count("THEN 'ENCERRADA'") == 1
     assert "WHEN a.status_codigo IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.sid IS NULL THEN 'ENCERRADA'" in sql
+
+
+def test_c7_f3b_consulta_da_janela_inteira():
+    """C7 de 1.11-janela-ajustes (M4 a M7): FROM, JOIN pelo trio completo, filtro pela âncora e ORDER, exatos e uma vez
+    (sem sufixo que anule o JOIN, inverta a ordem, desloque a âncora ou esconda sessão viva)."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_janela.sql")))
+    clausula = ("FROM ops_owner.ops_kill_audit a LEFT JOIN gv$session s ON s.inst_id = a.inst_id AND s.sid = a.sid "
+                f"AND s.serial# = a.serial_no WHERE a.dt_evento >= {_ANCORA} ORDER BY a.dt_evento;")
+    assert normal.count(clausula) == 1, "cláusula da conferência da janela alterada"
+
+
+def test_c7aj_textos_dos_residuais_r1_r2():
+    """C7 de 1.11-janela-ajustes (R1, R2): a janela C manda conferir a ref contra a tela de B, e o passo 6 proíbe o kill
+    do agente até a conferência do passo 7."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    assert "**Conferir que a `ref` exibida pela C é a mesma da linha `DEFINE ref = …` mostrada na tela da janela B.**" in texto
+    linha6 = [l for l in texto.split("\n") if l.startswith("| 6 | Só a sessão do operador")]
+    assert len(linha6) == 1 and "**Não usar o kill do agente (CLI ou Web) entre este passo e a conferência do passo 7**" in linha6[0]
 
 
 def test_c7_f2_f3_roteiro_separa_janela_e_agente():
