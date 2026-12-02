@@ -9,8 +9,14 @@ SET LINESIZE 250
 PROMPT Instalacao atual do pacote (as tentativas listadas sao as registradas depois dela):
 SELECT object_type, status, TO_CHAR(last_ddl_time, 'YYYY-MM-DD HH24:MI:SS') AS last_ddl_time
   FROM sys.dba_objects WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';
-PROMPT Tentativas desde a instalacao, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
-SELECT TO_CHAR(a.dt_evento, 'YYYY-MM-DD HH24:MI:SS') AS dt_evento, a.solicitante, a.inst_id, a.sid, a.serial_no,
+-- Ancora (plano 1.11-janela-ajustes, J3): a mesma expressao do filtro da lista, exibida antes dela e em cada linha.
+PROMPT Ancora usada no filtro (MAX de LAST_DDL_TIME de PKG_OPS_KILL). DDL no pacote (permissoes, recompilacao manual
+PROMPT ou automatica) ou rollback DEPOIS da tentativa movem a ancora e a tentativa some da lista (roteiro_janela.md).
+SELECT TO_CHAR((SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL'), 'YYYY-MM-DD HH24:MI:SS') AS ancora
+  FROM dual;
+PROMPT Tentativas desde a ancora, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+SELECT TO_CHAR((SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL'), 'YYYY-MM-DD HH24:MI:SS') AS ancora,
+       TO_CHAR(a.dt_evento, 'YYYY-MM-DD HH24:MI:SS') AS dt_evento, a.solicitante, a.inst_id, a.sid, a.serial_no,
        a.status_codigo, a.campos_divergentes, a.ref_aprovacao,
        CASE WHEN s.sid IS NULL THEN 0 ELSE 1 END AS sessao_presente,
        CASE

@@ -231,6 +231,23 @@ def test_aj_j2_saida_da_conferencia_salva_antes_de_qualquer_rollback():
     assert "j7_conferencia_janela.txt" in rollback[:rollback.index("1. **Desligar o gate:**")]
 
 
+_ANCORA = ("(SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' "
+           "AND o.object_name = 'PKG_OPS_KILL')")
+
+
+def test_aj_j3_conferencia_exibe_a_ancora_igual_ao_filtro():
+    """J3: a âncora aparece exibida antes da lista e como coluna de cada linha, com a MESMA expressão do filtro
+    (espaços normalizados); o filtro continua sendo dt_evento >= essa expressão."""
+    sql = _ler(_R_S3 / "conferencia_janela.sql")
+    normal = re.sub(r"\s+", " ", _sem_comentarios(sql))
+    assert normal.count(_ANCORA) == 3, normal.count(_ANCORA)
+    assert f"WHERE a.dt_evento >= {_ANCORA}" in normal
+    assert normal.count(f"SELECT TO_CHAR({_ANCORA}, 'YYYY-MM-DD HH24:MI:SS') AS ancora") == 2
+    pos_exibida = normal.index("AS ancora FROM dual")
+    assert pos_exibida < normal.index("FROM ops_owner.ops_kill_audit a")
+    assert "movem a ancora" in sql
+
+
 # ---- Correção do C7 (F1 a F3; cegueiras T1 a T6) -----------------------------------------------------------------
 
 
