@@ -1,0 +1,28 @@
+# G2 (1.11-janela-gemini): ensaio no MODELO do ACCEPT do ponto de parada com stdin vazio (EOF). So leitura (bloco PL/SQL sem SQL; conexao por script fora do repo).
+# Script: cabecalho do B + DEFINE confirma = SIM (valor 'anterior') + [UNDEFINE confirma] + ACCEPT e guarda copiados do B_chama.sql + PROMPT PASSOU_DO_PONTO_DE_PARADA.
+# Instant Client 23, sqlplus -S, stdin = $null.
+
+## com_undefine: saida
+O/S Message: No such file or directory
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+
+## sem_undefine: saida
+O/S Message: No such file or directory
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+
+## com_undefine_sem_oserror: saida
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+
+## sem_undefine_sem_oserror: saida
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+
+## Resumo
+com_undefine (cabecalho completo)        | rc=1 | nao passou do ponto de parada | encerrado pelo WHENEVER OSERROR no ACCEPT (EOF)
+sem_undefine (cabecalho completo)        | rc=1 | nao passou do ponto de parada | idem
+com_undefine, sem WHENEVER OSERROR       | rc=0 | nao passou do ponto de parada | o SQL*Plus termina a sessao no EOF do ACCEPT
+sem_undefine, sem WHENEVER OSERROR       | rc=0 | nao passou do ponto de parada | idem: o valor anterior SIM nao foi usado
+
+## Leitura (sessao principal, claude-opus-5-5)
+- Neste cliente, o cenario do J-06 "EOF numa 2a execucao mantem o confirma anterior" nao se materializa: o EOF no
+  ACCEPT termina a sessao antes do bloco do ponto de parada. Com o cabecalho do G1 o termino e com rc=1.
+- O UNDEFINE confirma fica como defesa em profundidade (outro cliente, outra versao, outra forma de entrada), sem custo.

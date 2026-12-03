@@ -48,6 +48,8 @@ DEFINE username
 DEFINE program
 DEFINE machine
 DEFINE logon_time
+-- G2 (plano 1.11-janela-gemini, J-06): nenhum valor anterior de confirma sobrevive ate o ACCEPT.
+UNDEFINE confirma
 ACCEPT confirma CHAR PROMPT 'Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: '
 BEGIN
   IF NVL('&confirma', '-') <> 'SIM' THEN

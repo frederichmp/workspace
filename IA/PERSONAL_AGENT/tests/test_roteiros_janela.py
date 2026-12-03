@@ -434,3 +434,35 @@ def test_g1_roteiro_conferencia_em_sessao_propria_e_aborto():
     paragrafo = paragrafo[:paragrafo.index("\n")]
     assert "**sessão SQL\\*Plus própria**" in paragrafo
     assert "o `j7_conferencia_janela.txt` com o erro conta como gravado" in paragrafo
+
+
+# --- Plano 1.11-janela-gemini, G2 (J-06 da revisão do Gemini) ---
+def test_g2_b_nenhum_bloco_engole_erro():
+    """G2 (M_J1, M_J3): nenhum bloco do B tem seção EXCEPTION nem WHEN OTHERS; um ORA-20002, -20003 ou -20004 engolido
+    deixaria o SQL*Plus seguir até a chamada."""
+    codigo = _sem_comentarios(_ler(_KILL / "B_chama.sql")).upper()
+    assert not re.search(r"\bEXCEPTION\b", codigo)
+    assert not re.search(r"\bWHEN\s+OTHERS\b", codigo)
+
+
+def test_g2_b_accept_numa_linha_so_e_sem_default():
+    """G2 (M_J2): o ACCEPT do ponto de parada é um comando de uma linha só (sem continuação '-' que esconda um DEFAULT
+    na linha seguinte), e nenhuma linha de comando SQL*Plus do B termina em continuação."""
+    linhas = _sem_comentarios(_ler(_KILL / "B_chama.sql")).split("\n")
+    acc = [i for i, l in enumerate(linhas) if re.match(r"^\s*ACC(E(P(T)?)?)?\s", l, re.I)]
+    assert len(acc) == 1
+    assert not linhas[acc[0]].rstrip().endswith("-") and "DEFAULT" not in linhas[acc[0]].upper()
+    continuacoes = [l for l in linhas if re.search(r"\s-$", l.rstrip())]
+    assert continuacoes == [], continuacoes
+
+
+def test_g2_b_nenhum_column_depois_do_defs_e_undefine_antes_do_accept():
+    """G2 (M_J4): depois do @defs.sql não há nenhum COLUMN (NEW_VALUE ou OLD_VALUE atribuiriam variáveis), e a linha
+    imediatamente antes do ACCEPT é o UNDEFINE do confirma."""
+    sql = _sem_comentarios(_ler(_KILL / "B_chama.sql"))
+    depois = sql[sql.index("@defs.sql"):]
+    assert not re.search(r"^\s*COL(U(M(N)?)?)?\b", depois, re.M | re.I)
+    linhas = [l.strip() for l in sql.split("\n") if l.strip()]
+    i = [n for n, l in enumerate(linhas) if l.upper().startswith("ACCEPT ")][0]
+    assert linhas[i - 1] == "UNDEFINE confirma", linhas[i - 1]
+    assert sum(1 for l in linhas if re.match(r"UNDEF(I(N(E)?)?)?\s", l, re.I)) == 1
