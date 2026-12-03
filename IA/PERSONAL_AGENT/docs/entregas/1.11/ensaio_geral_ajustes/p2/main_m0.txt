@@ -1,0 +1,12 @@
+# controle m0: sem mutação
+# local: cópia git archive HEAD + ['app.py', 'src/main.py', 'src/tools/rag_search.py', 'src/tools/rag_indexer.py', 'docs/OPERACAO.md', 'tests/test_rag_offline.py', 'tests/test_rag_search_env.py']
+# Coletados (selecionados, deselecionados): projeto (14, 0), cópia (14, 0).
+
+..............                                                           [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 13 warnings in 36.02s

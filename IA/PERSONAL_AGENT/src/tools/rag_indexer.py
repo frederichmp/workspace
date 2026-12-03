@@ -4,10 +4,17 @@ Lê todos os arquivos .sql e .txt do repositório de scripts homologados (./Meus
 quebra em chunks de 1000 caracteres (overlap 200), gera embeddings locais (all-MiniLM-L6-v2)
 e persiste no banco vetorial ChromaDB (./chroma_db).
 """
+import os
 import shutil
 import warnings
 from pathlib import Path
 from typing import List
+
+# Plano 1.11-ensaio-geral-ajustes, AJ10: embeddings só do cache local, sem download. O huggingface_hub e o
+# transformers leem estas variáveis no import; por isso elas vêm antes de qualquer import de terceiros. O valor é
+# forçado (não setdefault): um "0" do ambiente ou do .env não reabre o download.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
 warnings.filterwarnings("ignore")
 
@@ -24,7 +31,28 @@ WORKSPACE_ROOT = PROJECT_ROOT.parent.parent
 MEUS_SCRIPTS_DIR = PROJECT_ROOT / "MeusScripts"
 ORACLE_WORKSPACE_SCRIPTS_DIR = WORKSPACE_ROOT / "SCRIPT STARTUP GIT" / "oracle"
 CHROMA_DB_DIR = PROJECT_ROOT / "chroma_db"
-EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
+
+# AJ10: o modelo de embeddings é fixado por revisão e lido só do cache local (huggingface_hub, sem rede). A preparação
+# do cache é um passo explícito, fora da execução (docs/OPERACAO.md §5). Sem o snapshot: exceção fixa, sem download.
+EMBEDDING_MODEL_REPO = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_MODEL_REVISAO = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+TEXTO_CACHE_EMBEDDINGS_AUSENTE = "cache do modelo de embeddings ausente; rode a preparação offline"
+
+
+class CacheEmbeddingsAusente(RuntimeError):
+    """O snapshot da revisão fixa não está no cache local. A mensagem é fixa (sem caminho)."""
+
+
+def _caminho_modelo_local() -> str:
+    """Caminho do snapshot local da revisão fixa, montado na execução (HF_HOME ou o padrão do pacote)."""
+    from huggingface_hub import snapshot_download
+
+    try:
+        return snapshot_download(
+            repo_id=EMBEDDING_MODEL_REPO, revision=EMBEDDING_MODEL_REVISAO, local_files_only=True
+        )
+    except Exception:
+        raise CacheEmbeddingsAusente(TEXTO_CACHE_EMBEDDINGS_AUSENTE) from None
 
 
 def sincronizar_scripts_oracle() -> Path:
@@ -91,9 +119,9 @@ def indexar_base_conhecimento(
     chunks = splitter.split_documents(documentos)
 
     print(
-        f"[RAG Indexer]: Inicializando modelo de embeddings '{EMBEDDING_MODEL_NAME}'..."
+        f"[RAG Indexer]: Inicializando modelo de embeddings '{EMBEDDING_MODEL_REPO}' (revisão fixa, cache local)..."
     )
-    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
+    embeddings = HuggingFaceEmbeddings(model_name=_caminho_modelo_local())
 
     # Limpa índice anterior caso exista para evitar duplicação ao reindexar
     caminho_chroma = Path(pasta_chroma)
@@ -101,10 +129,13 @@ def indexar_base_conhecimento(
         shutil.rmtree(caminho_chroma)
 
     print(f"[RAG Indexer]: Gravando {len(chunks)} chunks em '{caminho_chroma}'...")
+    import chromadb.config
+
     Chroma.from_documents(
         documents=chunks,
         embedding=embeddings,
         persist_directory=str(caminho_chroma),
+        client_settings=chromadb.config.Settings(is_persistent=True, _env_file=None, anonymized_telemetry=False),
     )
 
     return len(chunks)

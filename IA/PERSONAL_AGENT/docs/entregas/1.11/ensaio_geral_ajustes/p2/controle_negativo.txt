@@ -1,0 +1,247 @@
+FFFFFFFFF....F                                                           [100%]
+================================== FAILURES ===================================
+_____________________ test_busca_com_cache_sem_rede[cli] ______________________
+
+modo = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_busca_com_cache_sem_rede_0')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_busca_com_cache_sem_rede(modo, tmp_path):
+        if not _cache_presente():
+            pytest.skip(f"snapshot de {REPO} na revisão {REVISAO} ausente no cache local (preparação: docs/OPERACAO.md §5)")
+        dados, sc = _rodar(modo, "cache", tmp_path)
+>       _conferir_comum(dados, sc)
+
+tests\test_rag_offline.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dados = {'sitecustomize': 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-2644\\test_busca_com_cache_...A'], ['connect', 'BLOQUEADA']], 'erros': [], 'controle_registrados': ["('192.0.2.1', 443)", "('192.0.2.1', 443)"], ...}
+sc = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_busca_com_cache_sem_rede_0/sc')
+
+    def _conferir_comum(dados, sc):
+        # Controle positivo: o hook carregou (do diretório do teste) e bloqueia e registra o destino externo.
+        assert Path(dados["sitecustomize"]) == sc / "sitecustomize.py", dados["sitecustomize"]
+        assert dados["controle"] == [["create_connection", "BLOQUEADA"], ["connect", "BLOQUEADA"]], dados["controle"]
+        assert len(dados["controle_registrados"]) == 2, dados["controle_registrados"]
+        assert all("192.0.2.1" in d for d in dados["controle_registrados"]), dados["controle_registrados"]
+        assert dados["erros"] == [], dados["erros"]
+        assert dados["leituras_env_reais"] == 0
+        assert dados["hub_antes_da_entrada"] is False
+        # Valor forçado: nem o "0" do ambiente nem o do .env fictício (carregado: sentinela) reabrem o download.
+>       assert dados["env"] == ["1", "1", "1"], dados["env"]
+E       AssertionError: ['0', '0', '1']
+E       assert ['0', '0', '1'] == ['1', '1', '1']
+E         
+E         At index 0 diff: '0' != '1'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:224: AssertionError
+_____________________ test_busca_com_cache_sem_rede[web] ______________________
+
+modo = 'web'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_busca_com_cache_sem_rede_1')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_busca_com_cache_sem_rede(modo, tmp_path):
+        if not _cache_presente():
+            pytest.skip(f"snapshot de {REPO} na revisão {REVISAO} ausente no cache local (preparação: docs/OPERACAO.md §5)")
+        dados, sc = _rodar(modo, "cache", tmp_path)
+>       _conferir_comum(dados, sc)
+
+tests\test_rag_offline.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dados = {'sitecustomize': 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-2644\\test_busca_com_cache_...A'], ['connect', 'BLOQUEADA']], 'erros': [], 'controle_registrados': ["('192.0.2.1', 443)", "('192.0.2.1', 443)"], ...}
+sc = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_busca_com_cache_sem_rede_1/sc')
+
+    def _conferir_comum(dados, sc):
+        # Controle positivo: o hook carregou (do diretório do teste) e bloqueia e registra o destino externo.
+        assert Path(dados["sitecustomize"]) == sc / "sitecustomize.py", dados["sitecustomize"]
+        assert dados["controle"] == [["create_connection", "BLOQUEADA"], ["connect", "BLOQUEADA"]], dados["controle"]
+        assert len(dados["controle_registrados"]) == 2, dados["controle_registrados"]
+        assert all("192.0.2.1" in d for d in dados["controle_registrados"]), dados["controle_registrados"]
+        assert dados["erros"] == [], dados["erros"]
+        assert dados["leituras_env_reais"] == 0
+        assert dados["hub_antes_da_entrada"] is False
+        # Valor forçado: nem o "0" do ambiente nem o do .env fictício (carregado: sentinela) reabrem o download.
+>       assert dados["env"] == ["1", "1", "1"], dados["env"]
+E       AssertionError: ['0', '0', '1']
+E       assert ['0', '0', '1'] == ['1', '1', '1']
+E         
+E         At index 0 diff: '0' != '1'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:224: AssertionError
+____________ test_cache_ausente_da_excecao_fixa_sem_download[cli] _____________
+
+modo = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_cache_ausente_da_excecao_0')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_cache_ausente_da_excecao_fixa_sem_download(modo, tmp_path):
+        dados, sc = _rodar(modo, "vazio", tmp_path)
+>       _conferir_comum(dados, sc)
+
+tests\test_rag_offline.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dados = {'sitecustomize': 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-2644\\test_cache_ausente_da...A'], ['connect', 'BLOQUEADA']], 'erros': [], 'controle_registrados': ["('192.0.2.1', 443)", "('192.0.2.1', 443)"], ...}
+sc = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_cache_ausente_da_excecao_0/sc')
+
+    def _conferir_comum(dados, sc):
+        # Controle positivo: o hook carregou (do diretório do teste) e bloqueia e registra o destino externo.
+        assert Path(dados["sitecustomize"]) == sc / "sitecustomize.py", dados["sitecustomize"]
+        assert dados["controle"] == [["create_connection", "BLOQUEADA"], ["connect", "BLOQUEADA"]], dados["controle"]
+        assert len(dados["controle_registrados"]) == 2, dados["controle_registrados"]
+        assert all("192.0.2.1" in d for d in dados["controle_registrados"]), dados["controle_registrados"]
+        assert dados["erros"] == [], dados["erros"]
+        assert dados["leituras_env_reais"] == 0
+        assert dados["hub_antes_da_entrada"] is False
+        # Valor forçado: nem o "0" do ambiente nem o do .env fictício (carregado: sentinela) reabrem o download.
+>       assert dados["env"] == ["1", "1", "1"], dados["env"]
+E       AssertionError: ['0', '0', '1']
+E       assert ['0', '0', '1'] == ['1', '1', '1']
+E         
+E         At index 0 diff: '0' != '1'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:224: AssertionError
+____________ test_cache_ausente_da_excecao_fixa_sem_download[web] _____________
+
+modo = 'web'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_cache_ausente_da_excecao_1')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_cache_ausente_da_excecao_fixa_sem_download(modo, tmp_path):
+        dados, sc = _rodar(modo, "vazio", tmp_path)
+>       _conferir_comum(dados, sc)
+
+tests\test_rag_offline.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dados = {'sitecustomize': 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-2644\\test_cache_ausente_da...A'], ['connect', 'BLOQUEADA']], 'erros': [], 'controle_registrados': ["('192.0.2.1', 443)", "('192.0.2.1', 443)"], ...}
+sc = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2644/test_cache_ausente_da_excecao_1/sc')
+
+    def _conferir_comum(dados, sc):
+        # Controle positivo: o hook carregou (do diretório do teste) e bloqueia e registra o destino externo.
+        assert Path(dados["sitecustomize"]) == sc / "sitecustomize.py", dados["sitecustomize"]
+        assert dados["controle"] == [["create_connection", "BLOQUEADA"], ["connect", "BLOQUEADA"]], dados["controle"]
+        assert len(dados["controle_registrados"]) == 2, dados["controle_registrados"]
+        assert all("192.0.2.1" in d for d in dados["controle_registrados"]), dados["controle_registrados"]
+        assert dados["erros"] == [], dados["erros"]
+        assert dados["leituras_env_reais"] == 0
+        assert dados["hub_antes_da_entrada"] is False
+        # Valor forçado: nem o "0" do ambiente nem o do .env fictício (carregado: sentinela) reabrem o download.
+>       assert dados["env"] == ["1", "1", "1"], dados["env"]
+E       AssertionError: ['0', '0', '1']
+E       assert ['0', '0', '1'] == ['1', '1', '1']
+E         
+E         At index 0 diff: '0' != '1'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:224: AssertionError
+_____ test_offline_forcado_antes_do_primeiro_import_de_terceiros[app.py] ______
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p2/neg_copia/IA/PERSONAL_AGENT/app.py')
+
+    @pytest.mark.parametrize("arquivo", [APP, MAIN, RAG_INDEXER], ids=lambda p: p.name)
+    def test_offline_forcado_antes_do_primeiro_import_de_terceiros(arquivo):
+        corpo = ast.parse(arquivo.read_text(encoding="utf-8")).body
+        primeiro_terceiro = next(i for i, no in enumerate(corpo) if _e_terceiros(no))
+        for chave in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+            posicoes = [i for i, no in enumerate(corpo) if _atribuicao_forcada(no, chave)]
+>           assert len(posicoes) == 1, f"{arquivo.name}: {chave} sem a atribuição forçada única no módulo"
+E           AssertionError: app.py: HF_HUB_OFFLINE sem a atribuição forçada única no módulo
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\test_rag_offline.py:279: AssertionError
+_____ test_offline_forcado_antes_do_primeiro_import_de_terceiros[main.py] _____
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p2/neg_copia/IA/PERSONAL_AGENT/src/main.py')
+
+    @pytest.mark.parametrize("arquivo", [APP, MAIN, RAG_INDEXER], ids=lambda p: p.name)
+    def test_offline_forcado_antes_do_primeiro_import_de_terceiros(arquivo):
+        corpo = ast.parse(arquivo.read_text(encoding="utf-8")).body
+        primeiro_terceiro = next(i for i, no in enumerate(corpo) if _e_terceiros(no))
+        for chave in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+            posicoes = [i for i, no in enumerate(corpo) if _atribuicao_forcada(no, chave)]
+>           assert len(posicoes) == 1, f"{arquivo.name}: {chave} sem a atribuição forçada única no módulo"
+E           AssertionError: main.py: HF_HUB_OFFLINE sem a atribuição forçada única no módulo
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\test_rag_offline.py:279: AssertionError
+_ test_offline_forcado_antes_do_primeiro_import_de_terceiros[rag_indexer.py] __
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p2/neg_copia/IA/PERSONAL_AGENT/src/tools/rag_indexer.py')
+
+    @pytest.mark.parametrize("arquivo", [APP, MAIN, RAG_INDEXER], ids=lambda p: p.name)
+    def test_offline_forcado_antes_do_primeiro_import_de_terceiros(arquivo):
+        corpo = ast.parse(arquivo.read_text(encoding="utf-8")).body
+        primeiro_terceiro = next(i for i, no in enumerate(corpo) if _e_terceiros(no))
+        for chave in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+            posicoes = [i for i, no in enumerate(corpo) if _atribuicao_forcada(no, chave)]
+>           assert len(posicoes) == 1, f"{arquivo.name}: {chave} sem a atribuição forçada única no módulo"
+E           AssertionError: rag_indexer.py: HF_HUB_OFFLINE sem a atribuição forçada única no módulo
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\test_rag_offline.py:279: AssertionError
+________ test_revisao_fixa_cache_local_e_sem_telemetria[rag_search.py] ________
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p2/neg_copia/IA/PERSONAL_AGENT/src/tools/rag_search.py')
+
+    @pytest.mark.parametrize("arquivo", [RAG_SEARCH, RAG_INDEXER], ids=lambda p: p.name)
+    def test_revisao_fixa_cache_local_e_sem_telemetria(arquivo):
+        arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+        constantes = {n.targets[0].id: n.value.value for n in arvore.body if isinstance(n, ast.Assign)
+                      and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+>       assert constantes.get("EMBEDDING_MODEL_REPO") == REPO
+E       assert None == 'sentence-transformers/all-MiniLM-L6-v2'
+E        +  where None = <built-in method get of dict object at 0x00000213197F3A40>('EMBEDDING_MODEL_REPO')
+E        +    where <built-in method get of dict object at 0x00000213197F3A40> = {'EMBEDDING_MODEL_NAME': 'all-MiniLM-L6-v2', 'TEXTO_BASE_VETORIAL_AUSENTE': "Base vetorial não encontrada. Execute 'python src/tools/rag_indexer.py' primeiro.", '_EMBEDDINGS_INSTANCE': None, '_VECTORSTORE_INSTANCE': None}.get
+
+tests\test_rag_offline.py:298: AssertionError
+_______ test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py] ________
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p2/neg_copia/IA/PERSONAL_AGENT/src/tools/rag_indexer.py')
+
+    @pytest.mark.parametrize("arquivo", [RAG_SEARCH, RAG_INDEXER], ids=lambda p: p.name)
+    def test_revisao_fixa_cache_local_e_sem_telemetria(arquivo):
+        arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+        constantes = {n.targets[0].id: n.value.value for n in arvore.body if isinstance(n, ast.Assign)
+                      and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+>       assert constantes.get("EMBEDDING_MODEL_REPO") == REPO
+E       AssertionError: assert None == 'sentence-transformers/all-MiniLM-L6-v2'
+E        +  where None = <built-in method get of dict object at 0x000002131973B980>('EMBEDDING_MODEL_REPO')
+E        +    where <built-in method get of dict object at 0x000002131973B980> = {'EMBEDDING_MODEL_NAME': 'all-MiniLM-L6-v2'}.get
+
+tests\test_rag_offline.py:298: AssertionError
+_____________ test_preparacao_do_cache_fora_dos_pontos_de_entrada _____________
+
+    def test_preparacao_do_cache_fora_dos_pontos_de_entrada():
+        texto = OPERACAO.read_text(encoding="utf-8")
+>       secao = texto[texto.index("## 5. "):]
+                      ^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_rag_offline.py:329: ValueError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli] - Assert...
+FAILED tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web] - Assert...
+FAILED tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[cli]
+FAILED tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+FAILED tests/test_rag_offline.py::test_offline_forcado_antes_do_primeiro_import_de_terceiros[app.py]
+FAILED tests/test_rag_offline.py::test_offline_forcado_antes_do_primeiro_import_de_terceiros[main.py]
+FAILED tests/test_rag_offline.py::test_offline_forcado_antes_do_primeiro_import_de_terceiros[rag_indexer.py]
+FAILED tests/test_rag_offline.py::test_revisao_fixa_cache_local_e_sem_telemetria[rag_search.py]
+FAILED tests/test_rag_offline.py::test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py]
+FAILED tests/test_rag_offline.py::test_preparacao_do_cache_fora_dos_pontos_de_entrada
+10 failed, 4 passed, 13 warnings in 295.53s (0:04:55)

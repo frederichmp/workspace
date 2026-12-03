@@ -1,0 +1,40 @@
+# controle M_IDX_MODEL_NAME_HUB: 'HuggingFaceEmbeddings(model_name=_caminho_modelo_local())' -> 'HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_REPO)'
+# 1 substituição; alvo src/tools/rag_indexer.py com 0 CRLF e 148 LF só
+
+........F.....                                                           [100%]
+================================== FAILURES ===================================
+_______ test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py] ________
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/controle_mutacao_39bfaan_/copia/IA/PERSONAL_AGENT/src/tools/rag_indexer.py')
+
+    @pytest.mark.parametrize("arquivo", [RAG_SEARCH, RAG_INDEXER], ids=lambda p: p.name)
+    def test_revisao_fixa_cache_local_e_sem_telemetria(arquivo):
+        arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+        constantes = {n.targets[0].id: n.value.value for n in arvore.body if isinstance(n, ast.Assign)
+                      and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+        assert constantes.get("EMBEDDING_MODEL_REPO") == REPO
+        assert constantes.get("EMBEDDING_MODEL_REVISAO") == REVISAO
+        assert constantes.get("TEXTO_CACHE_EMBEDDINGS_AUSENTE") == TEXTO_FIXO
+        assert "EMBEDDING_MODEL_NAME" not in constantes
+    
+        (snap,) = _chamadas(arvore, "snapshot_download")
+        kw = _kw(snap)
+        assert ast.unparse(kw["repo_id"]) == "EMBEDDING_MODEL_REPO"
+        assert ast.unparse(kw["revision"]) == "EMBEDDING_MODEL_REVISAO"
+        assert isinstance(kw["local_files_only"], ast.Constant) and kw["local_files_only"].value is True
+    
+        embeddings = _chamadas(arvore, "HuggingFaceEmbeddings")
+>       assert embeddings and all(ast.unparse(_kw(c).get("model_name")) == "_caminho_modelo_local()" for c in embeddings)
+E       AssertionError: assert ([Call(func=Name(id='HuggingFaceEmbeddings', ctx=Load()), args=[], keywords=[keyword(arg='model_name', value=Name(id='EMBEDDING_MODEL_REPO', ctx=Load(...)))])] and False)
+E        +  where False = all(<generator object test_revisao_fixa_cache_local_e_sem_telemetria.<locals>.<genexpr> at 0x000001FED20A34C0>)
+
+tests\test_rag_offline.py:314: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rag_offline.py::test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py]
+1 failed, 13 passed, 13 warnings in 36.72s

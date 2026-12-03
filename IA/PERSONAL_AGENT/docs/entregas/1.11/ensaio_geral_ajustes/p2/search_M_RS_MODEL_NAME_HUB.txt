@@ -1,0 +1,78 @@
+# controle M_RS_MODEL_NAME_HUB: 'HuggingFaceEmbeddings(model_name=_caminho_modelo_local())' -> 'HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_REPO)'
+# 1 substituição; alvo src/tools/rag_search.py com 189 CRLF e 0 LF só
+
+..FF...F......                                                           [100%]
+================================== FAILURES ===================================
+____________ test_cache_ausente_da_excecao_fixa_sem_download[cli] _____________
+
+modo = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2675/test_cache_ausente_da_excecao_0')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_cache_ausente_da_excecao_fixa_sem_download(modo, tmp_path):
+        dados, sc = _rodar(modo, "vazio", tmp_path)
+        _conferir_comum(dados, sc)
+        assert dados["excecao"] == [["CacheEmbeddingsAusente", TEXTO_FIXO]] * 2, dados["excecao"]
+>       assert dados["busca"] == ["erro", None, "Erro CacheEmbeddingsAusente."], dados["busca"]
+E       AssertionError: ['erro', None, 'Erro OSError.']
+E       assert ['erro', None...rro OSError.'] == ['erro', None...ingsAusente.']
+E         
+E         At index 2 diff: 'Erro OSError.' != 'Erro CacheEmbeddingsAusente.'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:251: AssertionError
+____________ test_cache_ausente_da_excecao_fixa_sem_download[web] _____________
+
+modo = 'web'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2675/test_cache_ausente_da_excecao_1')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_cache_ausente_da_excecao_fixa_sem_download(modo, tmp_path):
+        dados, sc = _rodar(modo, "vazio", tmp_path)
+        _conferir_comum(dados, sc)
+        assert dados["excecao"] == [["CacheEmbeddingsAusente", TEXTO_FIXO]] * 2, dados["excecao"]
+>       assert dados["busca"] == ["erro", None, "Erro CacheEmbeddingsAusente."], dados["busca"]
+E       AssertionError: ['erro', None, 'Erro OSError.']
+E       assert ['erro', None...rro OSError.'] == ['erro', None...ingsAusente.']
+E         
+E         At index 2 diff: 'Erro OSError.' != 'Erro CacheEmbeddingsAusente.'
+E         Use -v to get more diff
+
+tests\test_rag_offline.py:251: AssertionError
+________ test_revisao_fixa_cache_local_e_sem_telemetria[rag_search.py] ________
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/controle_mutacao_mbars2n_/copia/IA/PERSONAL_AGENT/src/tools/rag_search.py')
+
+    @pytest.mark.parametrize("arquivo", [RAG_SEARCH, RAG_INDEXER], ids=lambda p: p.name)
+    def test_revisao_fixa_cache_local_e_sem_telemetria(arquivo):
+        arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+        constantes = {n.targets[0].id: n.value.value for n in arvore.body if isinstance(n, ast.Assign)
+                      and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+        assert constantes.get("EMBEDDING_MODEL_REPO") == REPO
+        assert constantes.get("EMBEDDING_MODEL_REVISAO") == REVISAO
+        assert constantes.get("TEXTO_CACHE_EMBEDDINGS_AUSENTE") == TEXTO_FIXO
+        assert "EMBEDDING_MODEL_NAME" not in constantes
+    
+        (snap,) = _chamadas(arvore, "snapshot_download")
+        kw = _kw(snap)
+        assert ast.unparse(kw["repo_id"]) == "EMBEDDING_MODEL_REPO"
+        assert ast.unparse(kw["revision"]) == "EMBEDDING_MODEL_REVISAO"
+        assert isinstance(kw["local_files_only"], ast.Constant) and kw["local_files_only"].value is True
+    
+        embeddings = _chamadas(arvore, "HuggingFaceEmbeddings")
+>       assert embeddings and all(ast.unparse(_kw(c).get("model_name")) == "_caminho_modelo_local()" for c in embeddings)
+E       AssertionError: assert ([Call(func=Name(id='HuggingFaceEmbeddings', ctx=Load()), args=[], keywords=[keyword(arg='model_name', value=Name(id='EMBEDDING_MODEL_REPO', ctx=Load(...)))])] and False)
+E        +  where False = all(<generator object test_revisao_fixa_cache_local_e_sem_telemetria.<locals>.<genexpr> at 0x000001C5FFF54C70>)
+
+tests\test_rag_offline.py:314: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[cli]
+FAILED tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+FAILED tests/test_rag_offline.py::test_revisao_fixa_cache_local_e_sem_telemetria[rag_search.py]
+3 failed, 11 passed, 13 warnings in 53.47s

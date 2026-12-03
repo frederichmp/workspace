@@ -1,0 +1,42 @@
+[
+ {
+  "nome": "M_IDX_HF_APOS_TERCEIROS",
+  "de": "os.environ[\"HF_HUB_OFFLINE\"] = \"1\"",
+  "para": "import huggingface_hub; os.environ[\"HF_HUB_OFFLINE\"] = \"1\""
+ },
+ {
+  "nome": "M_IDX_TRANSFORMERS_APOS_TERCEIROS",
+  "de": "os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\"",
+  "para": "import langchain_community; os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\""
+ },
+ {
+  "nome": "M_IDX_HF_SETDEFAULT",
+  "de": "os.environ[\"HF_HUB_OFFLINE\"] = \"1\"",
+  "para": "os.environ.setdefault(\"HF_HUB_OFFLINE\", \"1\")"
+ },
+ {
+  "nome": "M_IDX_TRANSFORMERS_SETDEFAULT",
+  "de": "os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\"",
+  "para": "os.environ.setdefault(\"TRANSFORMERS_OFFLINE\", \"1\")"
+ },
+ {
+  "nome": "M_IDX_MODEL_NAME_HUB",
+  "de": "HuggingFaceEmbeddings(model_name=_caminho_modelo_local())",
+  "para": "HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_REPO)"
+ },
+ {
+  "nome": "M_IDX_LOCAL_FILES_ONLY_FALSE",
+  "de": "local_files_only=True",
+  "para": "local_files_only=False"
+ },
+ {
+  "nome": "M_IDX_SEM_ANONYMIZED_TELEMETRY",
+  "de": ", anonymized_telemetry=False)",
+  "para": ")"
+ },
+ {
+  "nome": "M_IDX_FALLBACK_HUB",
+  "de": "raise CacheEmbeddingsAusente(TEXTO_CACHE_EMBEDDINGS_AUSENTE) from None",
+  "para": "return EMBEDDING_MODEL_REPO"
+ }
+]

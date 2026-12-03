@@ -17,7 +17,28 @@ from langchain_community.vectorstores import Chroma
 SRC_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = SRC_DIR.parent
 CHROMA_DB_DIR = PROJECT_ROOT / "chroma_db"
-EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
+
+# AJ10: o modelo de embeddings é fixado por revisão e lido só do cache local (huggingface_hub, sem rede). A preparação
+# do cache é um passo explícito, fora da execução (docs/OPERACAO.md §5). Sem o snapshot: exceção fixa, sem download.
+EMBEDDING_MODEL_REPO = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_MODEL_REVISAO = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+TEXTO_CACHE_EMBEDDINGS_AUSENTE = "cache do modelo de embeddings ausente; rode a preparação offline"
+
+
+class CacheEmbeddingsAusente(RuntimeError):
+    """O snapshot da revisão fixa não está no cache local. A mensagem é fixa (sem caminho)."""
+
+
+def _caminho_modelo_local() -> str:
+    """Caminho do snapshot local da revisão fixa, montado na execução (HF_HOME ou o padrão do pacote)."""
+    from huggingface_hub import snapshot_download
+
+    try:
+        return snapshot_download(
+            repo_id=EMBEDDING_MODEL_REPO, revision=EMBEDDING_MODEL_REVISAO, local_files_only=True
+        )
+    except Exception:
+        raise CacheEmbeddingsAusente(TEXTO_CACHE_EMBEDDINGS_AUSENTE) from None
 
 # R1 ampliada fase 2, K3 (fase2/decisao_c1.md §8.3): o retorno não leva o caminho da base (perfil do Windows) nem o
 # texto da exceção; o detalhe vai ao log local. O RAG é SO_LOCAL desde o K2.
@@ -33,7 +54,7 @@ def _obter_vectorstore() -> Chroma:
     """Inicializa e mantém em cache a conexão com o ChromaDB local e o modelo de embeddings."""
     global _EMBEDDINGS_INSTANCE, _VECTORSTORE_INSTANCE
     if _EMBEDDINGS_INSTANCE is None:
-        _EMBEDDINGS_INSTANCE = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
+        _EMBEDDINGS_INSTANCE = HuggingFaceEmbeddings(model_name=_caminho_modelo_local())
     if _VECTORSTORE_INSTANCE is None:
         # Isolamento do .env (fase 4, Achado 4): sem client_settings o Chroma cria Settings() que lê cwd/.env
         # fora da carga-env. O argumento do pydantic-settings é `_env_file` (com sublinhado); a forma sem sublinhado
@@ -45,7 +66,7 @@ def _obter_vectorstore() -> Chroma:
         _VECTORSTORE_INSTANCE = Chroma(
             persist_directory=str(CHROMA_DB_DIR),
             embedding_function=_EMBEDDINGS_INSTANCE,
-            client_settings=chromadb.config.Settings(is_persistent=True, _env_file=None),
+            client_settings=chromadb.config.Settings(is_persistent=True, _env_file=None, anonymized_telemetry=False),
         )
     return _VECTORSTORE_INSTANCE
 

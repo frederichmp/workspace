@@ -41,6 +41,7 @@ def ambiente(tmp_path, monkeypatch):
 
     monkeypatch.setattr(chromadb, "Client", _cliente)
     monkeypatch.setattr(rag_search, "HuggingFaceEmbeddings", lambda **k: object())
+    monkeypatch.setattr(rag_search, "_caminho_modelo_local", lambda: "modelo-falso")  # AJ10: sem cache real
     monkeypatch.setattr(rag_search, "CHROMA_DB_DIR", tmp_path / "chroma_db")
     monkeypatch.setattr(rag_search, "_EMBEDDINGS_INSTANCE", None)
     monkeypatch.setattr(rag_search, "_VECTORSTORE_INSTANCE", None)

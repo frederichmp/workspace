@@ -1,0 +1,30 @@
+# controle M_APP_HF_APOS_TERCEIROS: 'os.environ["HF_HUB_OFFLINE"] = "1"' -> 'import huggingface_hub; os.environ["HF_HUB_OFFLINE"] = "1"'
+# 1 substituição; alvo app.py com 974 CRLF e 0 LF só
+
+....F.........                                                           [100%]
+================================== FAILURES ===================================
+_____ test_offline_forcado_antes_do_primeiro_import_de_terceiros[app.py] ______
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/controle_mutacao_o2sft571/copia/IA/PERSONAL_AGENT/app.py')
+
+    @pytest.mark.parametrize("arquivo", [APP, MAIN, RAG_INDEXER], ids=lambda p: p.name)
+    def test_offline_forcado_antes_do_primeiro_import_de_terceiros(arquivo):
+        corpo = ast.parse(arquivo.read_text(encoding="utf-8")).body
+        primeiro_terceiro = next(i for i, no in enumerate(corpo) if _e_terceiros(no))
+        for chave in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+            posicoes = [i for i, no in enumerate(corpo) if _atribuicao_forcada(no, chave)]
+            assert len(posicoes) == 1, f"{arquivo.name}: {chave} sem a atribuição forçada única no módulo"
+>           assert posicoes[0] < primeiro_terceiro, f"{arquivo.name}: {chave} depois de um import de terceiros"
+E           AssertionError: app.py: HF_HUB_OFFLINE depois de um import de terceiros
+E           assert 12 < 11
+
+tests\test_rag_offline.py:284: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rag_offline.py::test_offline_forcado_antes_do_primeiro_import_de_terceiros[app.py]
+1 failed, 13 passed, 13 warnings in 37.30s

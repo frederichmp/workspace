@@ -55,3 +55,24 @@ não vê é para onde a porta 11434 leva. Por isso:
 - `STREAMLIT_SERVER_ADDRESS` não pode estar definida no shell, em User nem em Machine.
 - Conferência: `Get-NetTCPConnection -State Listen -LocalPort 8501` mostra exatamente um listener, em `127.0.0.1`
   (vazio, mais de um, `0.0.0.0` ou `::` é falha), e a saída do Streamlit não traz "Network URL".
+
+## 5. Modelo de embeddings da RAG (só do cache local, plano `1.11-ensaio-geral-ajustes`, AJ10)
+
+- A RAG usa `sentence-transformers/all-MiniLM-L6-v2` na revisão fixa `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`,
+  lida só do cache local do `huggingface_hub` (`HF_HOME` ou o padrão do pacote). A CLI, a Web e o indexador forçam
+  `HF_HUB_OFFLINE=1` e `TRANSFORMERS_OFFLINE=1` no topo, antes de qualquer import de terceiros; um `0` no ambiente
+  ou no `.env` não muda isso. Sem o snapshot, a busca falha com "cache do modelo de embeddings ausente; rode a
+  preparação offline" e nada é baixado.
+- **Preparação** (uma vez por estação, com rede, fora da execução da CLI e da Web): num `pwsh` próprio, fechado ao
+  fim, só com o download e nenhum ponto de entrada do projeto:
+
+  ```powershell
+  $env:HF_HUB_OFFLINE = "0"
+  python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2', revision='1110a243fdf4706b3f48f1d95db1a4f5529b4d41')"
+  exit
+  ```
+
+  O `HF_HUB_OFFLINE=0` vale só nesse processo. Equivalente pela linha de comando do pacote:
+  `hf download sentence-transformers/all-MiniLM-L6-v2 --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
+- A revisão só muda por plano próprio: a constante `EMBEDDING_MODEL_REVISAO` e esta seção mudam juntas, e a base
+  vetorial é reindexada depois da nova preparação.

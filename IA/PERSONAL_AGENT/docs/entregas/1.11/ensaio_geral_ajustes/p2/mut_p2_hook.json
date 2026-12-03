@@ -1,0 +1,27 @@
+[
+ {
+  "nome": "M_HOOK_NADA_TROCADO",
+  "de": "socket.socket.connect = _connect_vigiado",
+  "para": "_connect_vigiado, _connect_ex_vigiado, _create_connection_vigiado = _connect, _connect_ex, _create_connection; socket.socket.connect = _connect_vigiado"
+ },
+ {
+  "nome": "M_HOOK_SEM_CONNECT",
+  "de": "socket.socket.connect = _connect_vigiado",
+  "para": "socket.socket.connect = _connect"
+ },
+ {
+  "nome": "M_HOOK_FILHO_COM_S",
+  "de": "[sys.executable, \"-c\", _FILHO",
+  "para": "[sys.executable, \"-S\", \"-c\", _FILHO"
+ },
+ {
+  "nome": "M_HOOK_FILHO_COM_I",
+  "de": "[sys.executable, \"-c\", _FILHO",
+  "para": "[sys.executable, \"-I\", \"-c\", _FILHO"
+ },
+ {
+  "nome": "M_HOOK_FORA_DO_PYTHONPATH",
+  "de": "env[\"PYTHONPATH\"] = str(sc)",
+  "para": "env[\"PYTHONPATH\"] = str(tmp_path)"
+ }
+]

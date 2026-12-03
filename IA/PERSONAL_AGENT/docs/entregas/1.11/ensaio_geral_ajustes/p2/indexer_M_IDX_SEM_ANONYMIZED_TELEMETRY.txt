@@ -1,0 +1,90 @@
+# controle M_IDX_SEM_ANONYMIZED_TELEMETRY: ', anonymized_telemetry=False)' -> ')'
+# 1 substituição; alvo src/tools/rag_indexer.py com 0 CRLF e 148 LF só
+
+FF......F.....                                                           [100%]
+================================== FAILURES ===================================
+_____________________ test_busca_com_cache_sem_rede[cli] ______________________
+
+modo = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2672/test_busca_com_cache_sem_rede_0')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_busca_com_cache_sem_rede(modo, tmp_path):
+        if not _cache_presente():
+            pytest.skip(f"snapshot de {REPO} na revisão {REVISAO} ausente no cache local (preparação: docs/OPERACAO.md §5)")
+        dados, sc = _rodar(modo, "cache", tmp_path)
+        _conferir_comum(dados, sc)
+        assert dados["chunks"] >= 1
+>       assert dados["busca"][0] == "sucesso" and dados["busca"][1] >= 1, dados["busca"]
+E       AssertionError: ['erro', None, 'Erro ValueError.']
+E       assert ('erro' == 'sucesso'
+E         
+E         - sucesso
+E         + erro)
+
+tests\test_rag_offline.py:242: AssertionError
+_____________________ test_busca_com_cache_sem_rede[web] ______________________
+
+modo = 'web'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2672/test_busca_com_cache_sem_rede_1')
+
+    @pytest.mark.parametrize("modo", ["cli", "web"])
+    def test_busca_com_cache_sem_rede(modo, tmp_path):
+        if not _cache_presente():
+            pytest.skip(f"snapshot de {REPO} na revisão {REVISAO} ausente no cache local (preparação: docs/OPERACAO.md §5)")
+        dados, sc = _rodar(modo, "cache", tmp_path)
+        _conferir_comum(dados, sc)
+        assert dados["chunks"] >= 1
+>       assert dados["busca"][0] == "sucesso" and dados["busca"][1] >= 1, dados["busca"]
+E       AssertionError: ['erro', None, 'Erro ValueError.']
+E       assert ('erro' == 'sucesso'
+E         
+E         - sucesso
+E         + erro)
+
+tests\test_rag_offline.py:242: AssertionError
+_______ test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py] ________
+
+arquivo = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/controle_mutacao_39bfaan_/copia/IA/PERSONAL_AGENT/src/tools/rag_indexer.py')
+
+    @pytest.mark.parametrize("arquivo", [RAG_SEARCH, RAG_INDEXER], ids=lambda p: p.name)
+    def test_revisao_fixa_cache_local_e_sem_telemetria(arquivo):
+        arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+        constantes = {n.targets[0].id: n.value.value for n in arvore.body if isinstance(n, ast.Assign)
+                      and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+        assert constantes.get("EMBEDDING_MODEL_REPO") == REPO
+        assert constantes.get("EMBEDDING_MODEL_REVISAO") == REVISAO
+        assert constantes.get("TEXTO_CACHE_EMBEDDINGS_AUSENTE") == TEXTO_FIXO
+        assert "EMBEDDING_MODEL_NAME" not in constantes
+    
+        (snap,) = _chamadas(arvore, "snapshot_download")
+        kw = _kw(snap)
+        assert ast.unparse(kw["repo_id"]) == "EMBEDDING_MODEL_REPO"
+        assert ast.unparse(kw["revision"]) == "EMBEDDING_MODEL_REVISAO"
+        assert isinstance(kw["local_files_only"], ast.Constant) and kw["local_files_only"].value is True
+    
+        embeddings = _chamadas(arvore, "HuggingFaceEmbeddings")
+        assert embeddings and all(ast.unparse(_kw(c).get("model_name")) == "_caminho_modelo_local()" for c in embeddings)
+    
+        settings = _chamadas(arvore, "Settings")
+        assert settings, f"{arquivo.name}: nenhum Settings do Chroma"
+        for chamada in settings:
+            valor = _kw(chamada).get("anonymized_telemetry")
+>           assert isinstance(valor, ast.Constant) and valor.value is False, f"{arquivo.name}:{chamada.lineno}"
+E           AssertionError: rag_indexer.py:138
+E           assert (False)
+E            +  where False = isinstance(None, <class 'ast.Constant'>)
+E            +    where <class 'ast.Constant'> = ast.Constant
+
+tests\test_rag_offline.py:320: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli] - Assert...
+FAILED tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web] - Assert...
+FAILED tests/test_rag_offline.py::test_revisao_fixa_cache_local_e_sem_telemetria[rag_indexer.py]
+3 failed, 11 passed, 13 warnings in 38.43s

@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "M_RS_MODEL_NAME_HUB",
+  "de": "HuggingFaceEmbeddings(model_name=_caminho_modelo_local())",
+  "para": "HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_REPO)"
+ },
+ {
+  "nome": "M_RS_MODEL_NAME_ORIGINAL",
+  "de": "HuggingFaceEmbeddings(model_name=_caminho_modelo_local())",
+  "para": "HuggingFaceEmbeddings(model_name=\"all-MiniLM-L6-v2\")"
+ },
+ {
+  "nome": "M_RS_LOCAL_FILES_ONLY_FALSE",
+  "de": "local_files_only=True",
+  "para": "local_files_only=False"
+ },
+ {
+  "nome": "M_RS_SEM_ANONYMIZED_TELEMETRY",
+  "de": ", anonymized_telemetry=False)",
+  "para": ")"
+ },
+ {
+  "nome": "M_RS_TELEMETRY_TRUE",
+  "de": ", anonymized_telemetry=False)",
+  "para": ", anonymized_telemetry=True)"
+ },
+ {
+  "nome": "M_RS_REVISAO_MAIN",
+  "de": "revision=EMBEDDING_MODEL_REVISAO, local_files_only=True",
+  "para": "revision=\"main\", local_files_only=True"
+ },
+ {
+  "nome": "M_RS_FALLBACK_HUB",
+  "de": "raise CacheEmbeddingsAusente(TEXTO_CACHE_EMBEDDINGS_AUSENTE) from None",
+  "para": "return EMBEDDING_MODEL_REPO"
+ }
+]

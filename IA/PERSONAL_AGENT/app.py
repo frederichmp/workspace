@@ -17,6 +17,12 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, Generator, List
 
+# Plano 1.11-ensaio-geral-ajustes, AJ10: embeddings só do cache local, sem download. O huggingface_hub e o
+# transformers leem estas variáveis no import; por isso elas vêm antes de qualquer import de terceiros. O valor é
+# forçado (não setdefault): um "0" do ambiente ou do .env não reabre o download.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
 import pandas as pd
 import streamlit as st
 from dotenv import dotenv_values, load_dotenv

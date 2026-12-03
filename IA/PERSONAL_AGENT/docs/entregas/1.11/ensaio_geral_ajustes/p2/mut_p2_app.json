@@ -1,0 +1,22 @@
+[
+ {
+  "nome": "M_APP_HF_APOS_TERCEIROS",
+  "de": "os.environ[\"HF_HUB_OFFLINE\"] = \"1\"",
+  "para": "import huggingface_hub; os.environ[\"HF_HUB_OFFLINE\"] = \"1\""
+ },
+ {
+  "nome": "M_APP_TRANSFORMERS_APOS_TERCEIROS",
+  "de": "os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\"",
+  "para": "import pandas; os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\""
+ },
+ {
+  "nome": "M_APP_HF_SETDEFAULT",
+  "de": "os.environ[\"HF_HUB_OFFLINE\"] = \"1\"",
+  "para": "os.environ.setdefault(\"HF_HUB_OFFLINE\", \"1\")"
+ },
+ {
+  "nome": "M_APP_TRANSFORMERS_SETDEFAULT",
+  "de": "os.environ[\"TRANSFORMERS_OFFLINE\"] = \"1\"",
+  "para": "os.environ.setdefault(\"TRANSFORMERS_OFFLINE\", \"1\")"
+ }
+]
