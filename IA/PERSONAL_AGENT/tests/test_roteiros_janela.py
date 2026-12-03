@@ -824,3 +824,39 @@ def test_g7_c_audita_carrega_e_exibe_os_valores_antes_das_consultas():
     assert linhas[j:j + 4] == exibe and j > i + 5
     primeiro_select = next(n for n, l in enumerate(linhas) if l.upper().startswith("SELECT"))
     assert j + 4 <= primeiro_select
+
+
+# --- Plano 1.11-janela-gemini, G8 (J-09 da revisão do Gemini): conclusão do R-S3 exata ---
+def test_g8_r_s3_filtro_da_ref_nas_duas_consultas_da_auditoria():
+    """G8 (J-09; M_J11): o filtro pela ref aparece nas DUAS consultas da auditoria (a lista e a da conclusão)."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_r_s3.sql")))
+    assert normal.count("WHERE ref_aprovacao = '&ref'") == 2
+    assert normal.upper().count("FROM OPS_OWNER.OPS_KILL_AUDIT") == 2
+
+
+def test_g8_r_s3_conclusao_exata_e_na_ordem():
+    """G8 (J-09; M_J11, M_J12): a consulta da conclusão é exata. Ordem dos WHEN: unicidade, sem registro, ENCERRADA e
+    MARCADA, ERRO_ORACLE e só depois a sessão viva (ERRO_ORACLE com sessão viva não vira recusa). O status da sessão é
+    exibido sem entrar na classificação."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_r_s3.sql")))
+    conclusao = (
+        "SELECT a.linhas AS linhas_auditoria, a.status AS status_auditoria, s.presente AS sessao_presente, "
+        "s.status AS status_sessao, CASE "
+        "WHEN a.linhas > 1 THEN 'MAIS DE UMA LINHA PARA A REF: investigar' "
+        "WHEN a.linhas = 0 AND s.presente = 1 THEN 'SEM REGISTRO, SESSAO VIVA: tratar como NAO ENCERRADA e investigar' "
+        "WHEN a.linhas = 0 AND s.presente = 0 THEN 'SEM REGISTRO, SESSAO AUSENTE: investigar (saiu por outro caminho?)' "
+        "WHEN a.status IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.presente = 0 THEN 'ENCERRADA' "
+        "WHEN a.status IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.presente = 1 "
+        "THEN 'MARCADA, AINDA PRESENTE: repetir em 1 minuto' "
+        "WHEN a.status = 'ERRO_ORACLE' THEN 'ERRO_ORACLE: ler a mensagem da auditoria; decisao do operador' "
+        "WHEN s.presente = 1 THEN 'NAO ENCERRADA (recusa do pacote, sessao viva)' "
+        "ELSE 'NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho' END AS conclusao "
+        "FROM (SELECT COUNT(*) AS linhas, MAX(status_codigo) AS status "
+        "FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref') a, "
+        "(SELECT COUNT(*) AS presente, MAX(status) AS status FROM gv$session "
+        "WHERE inst_id = &inst_id AND sid = &sid AND serial# = &serial) s;")
+    assert normal.count(conclusao) == 1, "consulta da conclusão do R-S3 alterada"
+    caso = normal[normal.index("CASE WHEN a.linhas > 1"):normal.index("END AS conclusao")]
+    assert "s.status" not in caso and "KILLED" not in caso
+    colunas = [l for l in _linhas_sql(_R_S3 / "conferencia_r_s3.sql") if re.match(r"COL(U(M(N)?)?)?\s", l, re.I)]
+    assert colunas == ["COLUMN status_sessao FORMAT A13"], colunas

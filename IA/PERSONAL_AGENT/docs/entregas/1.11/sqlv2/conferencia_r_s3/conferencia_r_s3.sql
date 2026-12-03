@@ -38,7 +38,10 @@ SELECT inst_id, sid, serial#, status, username FROM gv$session
  WHERE inst_id = &inst_id AND sid = &sid AND serial# = &serial;
 
 PROMPT 3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+-- status_sessao (G8 do plano 1.11-janela-gemini, J-09): KILLED ou outro, so exibido; a conclusao nao muda.
+COLUMN status_sessao FORMAT A13
 SELECT a.linhas AS linhas_auditoria, a.status AS status_auditoria, s.presente AS sessao_presente,
+       s.status AS status_sessao,
        CASE
          WHEN a.linhas > 1 THEN 'MAIS DE UMA LINHA PARA A REF: investigar'
          WHEN a.linhas = 0 AND s.presente = 1 THEN 'SEM REGISTRO, SESSAO VIVA: tratar como NAO ENCERRADA e investigar'
@@ -51,5 +54,5 @@ SELECT a.linhas AS linhas_auditoria, a.status AS status_auditoria, s.presente AS
        END AS conclusao
   FROM (SELECT COUNT(*) AS linhas, MAX(status_codigo) AS status
           FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref') a,
-       (SELECT COUNT(*) AS presente FROM gv$session
+       (SELECT COUNT(*) AS presente, MAX(status) AS status FROM gv$session
          WHERE inst_id = &inst_id AND sid = &sid AND serial# = &serial) s;

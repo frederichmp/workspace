@@ -1,0 +1,32 @@
+# G8 (1.11-janela-gemini): ensaio so leitura no MODELO (2026-12-03; conexao por script fora do repo, nao lido; porta 1521 testada).
+# conferencia_r_s3.sql com ref ficticia (32 'c'): k1 trio inexistente; k2 trio da propria sessao, gravado por SPOOL na mesma sessao.
+# Evidencia so com o resumo e o bloco da conclusao (consulta 3, sem sid nem serial); as consultas 1 e 2 ficam fora (L57).
+
+## Resumo (rc do SQL*Plus; FIM = o wrapper chegou ao PROMPT final)
+k1_trio_inexistente | rc=0 | FIM: True | erros:  | 'SEM REGISTRO, SESSAO AUSENTE' na saida: True | esperado: SEM REGISTRO, SESSAO AUSENTE; status_sessao vazio; FIM
+k2_propria_sessao | rc=0 | FIM: True | erros:  | 'SEM REGISTRO, SESSAO VIVA' na saida: True | esperado: SEM REGISTRO, SESSAO VIVA; status_sessao ACTIVE; FIM
+
+## k1_trio_inexistente: bloco da conclusao
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+
+LINHAS_AUDITORIA STATUS_AUDITORIA			  SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO
+---------------- ---------------------------------------- --------------- ------------- -----------------------------------------------------------------------
+	       0							0		SEM REGISTRO, SESSAO AUSENTE: investigar (saiu por outro caminho?)
+
+FIM_DO_WRAPPER
+
+## k2_propria_sessao: bloco da conclusao
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+
+LINHAS_AUDITORIA STATUS_AUDITORIA			  SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO
+---------------- ---------------------------------------- --------------- ------------- -----------------------------------------------------------------------
+	       0							1 ACTIVE	SEM REGISTRO, SESSAO VIVA: tratar como NAO ENCERRADA e investigar
+
+1 row selected.
+
+FIM_DO_WRAPPER
+
+## Leitura (sessao principal, claude-opus-5-5)
+- k1: sem linha de auditoria e sem a sessao: SEM REGISTRO, SESSAO AUSENTE; status_sessao vazio.
+- k2: sem linha de auditoria e com a sessao viva: SEM REGISTRO, SESSAO VIVA; status_sessao ACTIVE, exibido com o cabecalho inteiro (COLUMN A13).
+- A classificacao nao usa o status (teste do G8); nao ensaiado: sessao KILLED (exige um kill real).
