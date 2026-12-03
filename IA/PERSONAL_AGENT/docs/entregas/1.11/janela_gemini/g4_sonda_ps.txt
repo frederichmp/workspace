@@ -1,0 +1,12 @@
+# G4 (1.11-janela-gemini): sonda local da sintaxe dos passos 6 e 9 (2026-12-03). Variavel ficticia G4_SONDA_VAR definida so
+# no processo filho; OPS_KILL_PKG_VERSAO e ORACLE_SANDBOX so LIDAS no perfil (User/Machine), nunca definidas. Sem banco.
+
+PS 5 | python ve a variavel da janela: 2
+PS 5 | perfil User da variavel ficticia: []
+PS 5 | OPS_KILL_PKG_VERSAO no perfil User: [] Machine: []
+PS 5 | ORACLE_SANDBOX no perfil User: [] Machine: []
+PS 7 | python ve a variavel da janela: 2
+PS 7 | perfil User da variavel ficticia: []
+PS 7 | OPS_KILL_PKG_VERSAO no perfil User: [] Machine: []
+PS 7 | ORACLE_SANDBOX no perfil User: [] Machine: []
+depois dos filhos, no processo pai: G4_SONDA_VAR = []; perfil User = []

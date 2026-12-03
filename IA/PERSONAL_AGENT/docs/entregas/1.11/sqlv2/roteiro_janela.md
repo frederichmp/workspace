@@ -50,9 +50,11 @@ O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo t
 1. **Janela A**, conectada como STARTUP_DIAG (a sessão alvo descartável): `@A_gera_defs.sql`. O script grava `defs.sql` com os 7 valores lidos da própria sessão, sem digitação. Deixar a janela aberta.
 2. **Janela B**, conectada como STARTUP_KILL: `@B_chama.sql`. Nesta ordem:
    - sentinelas e `@defs.sql`;
+   - **conta-alvo:** se o `defs.sql` não for de uma sessão STARTUP_DIAG, ou estiver vazio, `ORA-20005`, e o script sai sem chamar o pacote;
    - **prova da versão** (9 argumentos; se não forem, `ORA-20002`, e o script sai sem chamar o pacote);
    - **ponto de parada:** listar os 7 valores e digitar `SIM` (qualquer outra resposta: `ORA-20003`, sai sem chamar);
-   - chamada, com esperado `p_status=ENCERRADA`. O script grava a `ref` em `ref.sql`.
+   - grava a `ref` em `ref.sql` e relê o arquivo (se não conferir, `ORA-20004`, sai sem chamar);
+   - chamada, com esperado `p_status=ENCERRADA`. As linhas `old`/`new` da tela mostram os valores usados na chamada.
 3. **Janela A:** `SELECT 1 FROM dual;` tem de dar ORA-03113.
 4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`. **Conferir que a `ref` exibida pela C é a mesma da linha `DEFINE ref = …` mostrada na tela da janela B.** Se for diferente, o `ref.sql` é de outra rodada (R1 do C7 de `1.11-janela-ajustes`): usar a `conferencia_janela.sql`.
 5. **Se a chamada der erro** ou o resultado não for claro, rodar a janela C mesmo assim: o `ref.sql` é gravado **antes** da chamada (correção do C7, F1). Se a C mostrar `NAO_DEFINIDO`, rodar `conferencia_r_s3/conferencia_janela.sql`, que só lê e não pede nada digitado.
@@ -89,10 +91,12 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma subida mostra o aviso "HABILITADO". Não fazer kill de prova: com o PKG ainda v1 e o gate ligado por engano, a chamada daria PLS-00306 e resultado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |
 | ▶ | **Início da janela:** `SPOOL` e depois `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | | não | `j4_parte2.txt` |
 | 4–5 | Spec e body v2; bloco S1; conferências do script | o script **não parou** no bloco S1 (sem `ORA-20001`: spec e body VALID e `KILL_SESSION` com 9 argumentos; se parou, ir ao rollback); `DBA_ERRORS` vazio; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant; `DBA_SOURCE` com 2 linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e 4 linhas com `v_pode_encerrar`. **Falhou alguma?** Ir ao rollback, com o gate ainda desligado | não | (mesma) |
-| 6 | Só a sessão do operador sobe com `OPS_KILL_PKG_VERSAO=2` no shell. **Não usar o kill do agente (CLI ou Web) entre este passo e a conferência do passo 7**: ele usa a mesma conta e viraria a "última tentativa de STARTUP_KILL" da conferência (R2 do C7 de `1.11-janela-ajustes`) | o aviso "HABILITADO" aparece na subida | não, até o passo 7 | `j6_gate_ligado.txt` |
-| 7 | Primeiro kill sandbox v2 com identidade correta: `ORACLE_SANDBOX=1 OPS_KILL_PKG_VERSAO=2 python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | **sim (v2)** | `j7_primeiro_kill.txt` |
-| ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | sim (v2) | `j_veredito.md` |
-| 8 | Demais testes sandbox v2: `-m sandbox_only tests/test_oracle_kill.py` | todos passed | sim (v2) | `j8_demais.txt` |
+| 6 | **Janela própria do pytest** (plano `1.11-janela-gemini`, G4): abrir uma janela **nova** do PowerShell na raiz do projeto e, só nela, `$env:ORACLE_SANDBOX = "1"` e `$env:OPS_KILL_PKG_VERSAO = "2"`. Nunca `setx` nem perfil. A CLI e a Web continuam **sem** `OPS_KILL_PKG_VERSAO` até o passo 9: o kill do agente usa a mesma conta e viraria a "última tentativa de STARTUP_KILL" da conferência (R2 do C7 de `1.11-janela-ajustes`) | nessa janela, `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'User')` e `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'Machine')` vazios (a variável não está no perfil); a CLI e a Web abertas continuam sem o aviso "HABILITADO" | não | `j6_janela_pytest.txt` |
+| 7 | Primeiro kill sandbox v2 com identidade correta, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | só o pytest da janela do passo 6 (v2); agente não | `j7_primeiro_kill.txt` |
+| 7c | **Conferência do passo 7**, numa sessão SQL\*Plus própria como STARTUPADMIN: `SPOOL j7_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF` (seção "Critérios de rollback") | a última tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA | agente não | `j7_conferencia_janela.txt` |
+| ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | agente não | `j_veredito.md` |
+| 8 | Demais testes sandbox v2, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Depois, fechar essa janela (`exit`) | todos passed | só o pytest da janela do passo 6 (v2); agente não | `j8_demais.txt` |
+| 9 | **Só depois do passo 8**, com a janela do passo 6 fechada: a CLI e a Web sobem de novo com `$env:OPS_KILL_PKG_VERSAO = "2"` no shell delas, sem `ORACLE_SANDBOX` | o aviso "HABILITADO" aparece na subida | **sim (v2)** | `j9_gate_ligado.txt` |
 
 ## Critérios de rollback (plano `1.11-janela-lacunas`, L3; P3 e P4)
 
@@ -117,8 +121,8 @@ O rollback só começa com esse arquivo gravado. A redação L57 vale para ele a
 | Passo | Situação | Ação |
 |---|---|---|
 | 4–5 | O script parou no bloco S1 (`ORA-20001`) ou alguma conferência não bateu | **Rollback**, com o gate ainda desligado |
-| 6 | O aviso "HABILITADO" não aparece na subida da sessão do operador | **Parar.** Corrigir o ambiente (variável no shell certo) e repetir o 6. Se não resolver dentro do limite: **rollback** |
-| 7 | `passed` (ENCERRADA) | Fim da janela (passo ■) |
+| 6 | A variável está no perfil (User ou Machine), ou a CLI ou a Web mostra o aviso "HABILITADO" | **Parar.** Tirar a variável do perfil, subir a CLI e a Web sem ela, abrir outra janela própria e repetir o 6. Se não resolver dentro do limite: **rollback** |
+| 7 | `passed` (ENCERRADA) | Conferência do passo 7 (linha 7c); com ela ENCERRADA, Fim da janela (passo ■) |
 | 7 | `skipped` por versão ("instalado é v1") | O pacote não é o v2: **rollback imediato** |
 | 7 | `skipped` por ambiente ("requer OPS_KILL_PKG_VERSAO=2") | O gate não está ligado no shell do pytest: **voltar ao passo 6** e repetir o 7, dentro do limite |
 | 7 | `failed` com "PKG_OPS_KILL não reconhecido" | Versão desconhecida: **rollback imediato** |
@@ -127,13 +131,16 @@ O rollback só começa com esse arquivo gravado. A redação L57 vale para ele a
 | 7 | `failed` com PLS-00306, ORA-04063 ou ORA-06508 (pacote não é o v2 ou está inválido) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20002` (não é o v2) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20003` (ponto de parada não confirmado) | Conferir os valores e rodar `B_chama.sql` de novo. O pacote não foi chamado |
+| 7 (manual, A2) | `B_chama.sql` deu `ORA-20005` (o `defs.sql` não é de uma sessão STARTUP_DIAG ou está vazio) | Reconectar a janela A como STARTUP_DIAG e refazer A e B numa pasta nova e vazia. O pacote não foi chamado |
+| 7 (manual, A2) | `B_chama.sql` deu `ORA-20004` (o `ref.sql` relido não confere) | **Parar.** Refazer A e B numa pasta nova e vazia, local e fora do OneDrive. O pacote não foi chamado |
 | 8 | Algum teste falha | A janela já fechou com o v2 funcionando. **Parar e decidir com o responsável.** Não há rollback automático |
+| 9 | O aviso "HABILITADO" não aparece na subida da CLI ou da Web | A janela já fechou. Corrigir o ambiente (variável no shell certo) e subir de novo. Sem rollback |
 
 Rollback: seguir a seção abaixo, sempre com o gate desligado antes.
 
 ## Rollback (implantacao.md §4)
 
-1. **Desligar o gate:** parar a CLI e a Web e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
+1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
 2. **Conferência da janela salva** em `j7_conferencia_janela.txt` (seção "Critérios de rollback"), já com o gate desligado. Sem esse arquivo, o passo 3 não começa, porque depois dele as tentativas da janela somem da conferência. Com o gate desligado, o kill fica indisponível enquanto isso; não há prazo crítico.
 3. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
 4. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.

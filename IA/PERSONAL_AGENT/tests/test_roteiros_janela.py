@@ -363,8 +363,12 @@ def test_c7aj_textos_dos_residuais_r1_r2():
     do agente até a conferência do passo 7."""
     texto = _ROTEIRO.read_bytes().decode("utf-8")
     assert "**Conferir que a `ref` exibida pela C é a mesma da linha `DEFINE ref = …` mostrada na tela da janela B.**" in texto
-    linha6 = [l for l in texto.split("\n") if l.startswith("| 6 | Só a sessão do operador")]
-    assert len(linha6) == 1 and "**Não usar o kill do agente (CLI ou Web) entre este passo e a conferência do passo 7**" in linha6[0]
+    # G4 de 1.11-janela-gemini (J-01): expectativa alterada de propósito. O passo 6 deixa de subir a sessão do operador
+    # com o gate; vira a janela própria do pytest, e a CLI e a Web só ganham o gate no passo 9. O motivo do R2 continua.
+    linha6 = [l for l in texto.split("\n") if l.startswith("| 6 | **Janela própria do pytest**")]
+    assert len(linha6) == 1
+    assert ("A CLI e a Web continuam **sem** `OPS_KILL_PKG_VERSAO` até o passo 9: o kill do agente usa a mesma conta e "
+            "viraria a \"última tentativa de STARTUP_KILL\" da conferência (R2 do C7 de `1.11-janela-ajustes`)") in linha6[0]
 
 
 def test_c7_f2_f3_roteiro_separa_janela_e_agente():
@@ -508,3 +512,108 @@ def test_g3_b_verify_ligado_so_no_bloco_da_chamada():
     assert linhas[i_on + 1] == "DECLARE" and "OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(" in linhas[i_on + 4]
     i_off = len(linhas) - 1 - linhas[::-1].index("SET VERIFY OFF")
     assert linhas[i_off - 1] == "/" and linhas[i_off - 2] == "END;" and i_off > i_on
+
+
+# --- Plano 1.11-janela-gemini, G4 (J-01 da revisão do Gemini): o gate só na janela do pytest até o passo 9 ---
+def _passos():
+    """Células das linhas da tabela de ## Passos do roteiro, na ordem."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    ini = texto.index("\n## Passos\n")
+    secao = texto[ini:texto.index("\n## ", ini + 3)]
+    linhas = [l for l in secao.split("\n") if l.startswith("| ") and not l.startswith("| # |")]
+    celulas = [[c.strip() for c in l.strip().strip("|").split("|")] for l in linhas]
+    assert all(len(c) == 5 for c in celulas), [len(c) for c in celulas]
+    return celulas
+
+
+def test_g4_ordem_dos_passos():
+    """G4 (J-01): o pytest (6, 7) e a conferência (7c) vêm antes do fim da janela, e a CLI e a Web só ganham o gate no
+    passo 9, depois do 8."""
+    assert [c[0] for c in _passos()] == ["0–2", "—", "3", "▶", "4–5", "6", "7", "7c", "■", "8", "9"]
+
+
+def test_g4_coluna_kill_disponivel_coerente_com_a_ordem():
+    """G4 (J-01): até o passo 9, o kill do agente (CLI ou Web) não está disponível; só o pytest da janela própria."""
+    esperado = {"0–2": "sim (v1)", "—": "sim (v1)", "3": "**não** (gate desligado)", "▶": "não", "4–5": "não",
+                "6": "não", "7": "só o pytest da janela do passo 6 (v2); agente não", "7c": "agente não",
+                "■": "agente não", "8": "só o pytest da janela do passo 6 (v2); agente não", "9": "**sim (v2)**"}
+    assert {c[0]: c[3] for c in _passos()} == esperado
+
+
+def test_g4_gate_so_na_janela_do_pytest_e_no_passo_9():
+    """G4 (J-01; mutante M_J14): o passo 3 é sem a variável; só o 6 (janela própria, sem perfil) e o 9 a ligam; o
+    ORACLE_SANDBOX só no 6; o 9 é depois do 8, com a janela do pytest fechada."""
+    passos = {c[0]: c for c in _passos()}
+    assert "**sem** `OPS_KILL_PKG_VERSAO` no shell" in passos["3"][1]
+    ligam = [r for r, c in passos.items() if re.search(r"OPS_KILL_PKG_VERSAO\s*=\s*\"?2", c[1])]
+    assert ligam == ["6", "9"], ligam
+    sandbox = [r for r, c in passos.items() if re.search(r"ORACLE_SANDBOX\s*=\s*\"?1", c[1])]
+    assert sandbox == ["6"], sandbox
+    assert '$env:ORACLE_SANDBOX = "1"' in passos["6"][1] and '$env:OPS_KILL_PKG_VERSAO = "2"' in passos["6"][1]
+    assert "abrir uma janela **nova** do PowerShell" in passos["6"][1] and "Nunca `setx` nem perfil" in passos["6"][1]
+    for escopo in ("'User'", "'Machine'"):
+        assert f"[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', {escopo})" in passos["6"][2]
+    assert passos["9"][1].startswith("**Só depois do passo 8**, com a janela do passo 6 fechada:")
+    assert '$env:OPS_KILL_PKG_VERSAO = "2"' in passos["9"][1] and "sem `ORACLE_SANDBOX`" in passos["9"][1]
+    assert "HABILITADO" in passos["9"][2]
+
+
+def test_g4_comandos_dos_passos_7_e_8_em_powershell():
+    """G4 (J-01): nenhum comando com prefixo POSIX (VAR=valor python); os passos 7 e 8 rodam na janela do passo 6,
+    que fecha ao fim do 8; o teste e o marcador citados existem."""
+    passos = {c[0]: c for c in _passos()}
+    assert not re.search(r"\b[A-Z_]+=\S+\s+python\b", " ".join(" ".join(c) for c in passos.values()))
+    cmds = {r: re.findall(r"`(python [^`]+)`", passos[r][1]) for r in ("7", "8")}
+    assert cmds == {
+        "7": ["python -m pytest -q -rs -p no:cacheprovider "
+              "tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada"],
+        "8": ["python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py"]}, cmds
+    assert "**na janela do passo 6**" in passos["7"][1] and "**na janela do passo 6**" in passos["8"][1]
+    assert "fechar essa janela (`exit`)" in passos["8"][1]
+    fonte = (_RAIZ / "tests" / "test_oracle_kill.py").read_text(encoding="utf-8")
+    assert "def test_sandbox_kill_sessao_valida_encerrada(" in fonte and "sandbox_only" in fonte
+
+
+def test_g4_conferencia_7c_salva_e_encerrada():
+    """G4 (J-01): a conferência do passo 7 é uma linha própria, em sessão SQL*Plus própria, salva em arquivo."""
+    c7 = {c[0]: c for c in _passos()}["7c"]
+    pos = [c7[1].index(t) for t in ("`SPOOL j7_conferencia_janela.txt`", "`@conferencia_janela.sql`", "`SPOOL OFF`")]
+    assert pos == sorted(pos), pos
+    assert r"numa sessão SQL\*Plus própria como STARTUPADMIN" in c7[1]
+    assert c7[2] == "a última tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA"
+    assert c7[4] == "`j7_conferencia_janela.txt`"
+
+
+def test_g4_criterios_dos_passos_6_e_9_e_dos_codigos_novos_do_b():
+    """G4: critérios do novo passo 6 e do 9, o passed que passa pela 7c, os códigos -20004 (G1) e -20005 (G3) do B e
+    o passo 1 do rollback fechando a janela do pytest."""
+    linhas = _secao_criterios().split("\n")
+
+    def uma(trecho):
+        achadas = [x for x in linhas if trecho in x]
+        assert len(achadas) == 1, (trecho, achadas)
+        return achadas[0]
+
+    assert "**rollback**" in uma("| 6 | A variável está no perfil (User ou Machine)")
+    assert uma("| 9 | O aviso \"HABILITADO\" não aparece").endswith("Sem rollback |")
+    assert "Conferência do passo 7 (linha 7c); com ela ENCERRADA, Fim da janela" in uma("`passed` (ENCERRADA)")
+    for cod in ("`ORA-20004`", "`ORA-20005`"):
+        linha = uma(f"`B_chama.sql` deu {cod}")
+        assert linha.startswith("| 7 (manual, A2) |") and linha.endswith("O pacote não foi chamado |"), linha
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+    assert "1. **Desligar o gate:** fechar a janela do pytest (passo 6)." in rollback
+
+
+def test_g4_lista_da_janela_b_na_ordem_do_script():
+    """G4: a lista da janela B no roteiro segue a ordem real do B_chama.sql (conta, versão, parada, ref, chamada)."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    ini = texto.index("2. **Janela B**, conectada como STARTUP_KILL")
+    bloco = texto[ini:texto.index("\n3. **Janela A:**", ini)]
+    pos = [bloco.index(m) for m in ("sentinelas e `@defs.sql`", "`ORA-20005`", "`ORA-20002`", "`ORA-20003`",
+                                    "`ORA-20004`", "chamada, com esperado `p_status=ENCERRADA`")]
+    assert pos == sorted(pos), pos
+    b = _sem_comentarios(_ler(_KILL / "B_chama.sql"))
+    pos_b = [b.index(m) for m in ("@defs.sql", "-20005", "-20002", "-20003", "-20004",
+                                  "OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")]
+    assert pos_b == sorted(pos_b), pos_b
