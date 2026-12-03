@@ -3,8 +3,8 @@ Personal Agent DBA - Dashboard Web Interativo (Streamlit)
 Unifica Monitoramento de Hardware Windows, Diagnóstico Oracle Database (Modo Thin + VPN Check),
 Roteamento LLM em Nuvem (Gemini API) e Barreira de Segurança HITL (Human-in-the-Loop) com Alerta SMTP.
 
-Para executar:
-    streamlit run app.py
+Para executar (na raiz do projeto; só loopback, docs/OPERACAO.md seção 4):
+    streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 """
 import io
 import json

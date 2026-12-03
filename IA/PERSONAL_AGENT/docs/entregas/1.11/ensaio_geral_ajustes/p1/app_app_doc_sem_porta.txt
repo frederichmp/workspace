@@ -1,0 +1,54 @@
+# controle app_doc_sem_porta: '--server.address 127.0.0.1 --server.port 8501' -> '--server.address 127.0.0.1'
+# 1 substituição; alvo app.py com 968 CRLF e 0 LF só
+
+..FF.                                                                    [100%]
+================================== FAILURES ===================================
+______________ test_todo_comando_de_subida_traz_loopback_e_porta ______________
+
+    def test_todo_comando_de_subida_traz_loopback_e_porta():
+        for arquivo in (ROTEIRO, APP, OPERACAO):
+            comandos = _comandos(_ler(arquivo))
+            assert comandos, f"nenhum 'streamlit run' em {arquivo.name}"
+            for cmd in comandos:
+                assert _valores(cmd, "server.address") == ["127.0.0.1"], (arquivo.name, cmd)
+>               assert _valores(cmd, "server.port") == ["8501"], (arquivo.name, cmd)
+E               AssertionError: ('app.py', 'streamlit run app.py --server.address 127.0.0.1')
+E               assert [] == ['8501']
+E                 
+E                 Right contains one more item: '8501'
+E                 Use -v to get more diff
+
+tests\test_web_loopback.py:61: AssertionError
+_____________ test_comando_nos_lugares_do_roteiro_e_da_docstring ______________
+
+    def test_comando_nos_lugares_do_roteiro_e_da_docstring():
+        texto = _ler(ROTEIRO)
+        passos = texto[texto.index("## Passos\n"):]
+        passos = passos[:passos.index("\n## ", 1)]
+        achadas = [(m.group(1), m.group(0)) for m in re.finditer(r"^\| (3|9) \|.*$", passos, re.MULTILINE)]
+        linhas = dict(achadas)
+        assert len(achadas) == 2 and set(linhas) == {"3", "9"}, [n for n, _ in achadas]
+        for passo, linha in linhas.items():
+            assert CMD in linha, f"passo {passo} sem o comando de loopback"
+        rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+        passo1 = rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
+        assert CMD in passo1
+>       assert CMD in ast.get_docstring(ast.parse(_ler(APP)))
+E       assert 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' in 'Personal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoramento de Hardware Windows, Diagnóstico Ora...utar (na raiz do projeto; só loopback, docs/OPERACAO.md seção 4):\n    streamlit run app.py --server.address 127.0.0.1'
+E        +  where 'Personal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoramento de Hardware Windows, Diagnóstico Ora...utar (na raiz do projeto; só loopback, docs/OPERACAO.md seção 4):\n    streamlit run app.py --server.address 127.0.0.1' = <function get_docstring at 0x00000261F19164B0>(Module(body=[Expr(value=Constant(value='\nPersonal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoram...l(...)), ..., If(test=BoolOp(...), body=[Expr(...), ..., Expr(...)], orelse=[])], type_comment=None)], type_ignores=[]))
+E        +    where <function get_docstring at 0x00000261F19164B0> = ast.get_docstring
+E        +    and   Module(body=[Expr(value=Constant(value='\nPersonal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoram...l(...)), ..., If(test=BoolOp(...), body=[Expr(...), ..., Expr(...)], orelse=[])], type_comment=None)], type_ignores=[]) = <function parse at 0x00000261F1915C70>('"""\nPersonal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoramento de Hardware Windows, Diagnóstic...           status_box.update(label="Processamento concluído!", state="complete", expanded=False)\n        st.rerun()\n')
+E        +      where <function parse at 0x00000261F1915C70> = ast.parse
+E        +      and   '"""\nPersonal Agent DBA - Dashboard Web Interativo (Streamlit)\nUnifica Monitoramento de Hardware Windows, Diagnóstic...           status_box.update(label="Processamento concluído!", state="complete", expanded=False)\n        st.rerun()\n' = _ler(WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/controle_mutacao_ml1i4gaa/copia/IA/PERSONAL_AGENT/app.py'))
+
+tests\test_web_loopback.py:76: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_todo_comando_de_subida_traz_loopback_e_porta
+FAILED tests/test_web_loopback.py::test_comando_nos_lugares_do_roteiro_e_da_docstring
+2 failed, 3 passed, 13 warnings in 0.71s

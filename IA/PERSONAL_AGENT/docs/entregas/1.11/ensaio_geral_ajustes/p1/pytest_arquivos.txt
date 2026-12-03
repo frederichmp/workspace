@@ -1,0 +1,24 @@
+...F.................................................................... [ 51%]
+.....................................................................    [100%]
+================================== FAILURES ===================================
+_____________ test_comando_nos_lugares_do_roteiro_e_da_docstring ______________
+
+    def test_comando_nos_lugares_do_roteiro_e_da_docstring():
+        texto = _ler(ROTEIRO)
+        linhas = {m.group(1): m.group(0) for m in re.finditer(r"^\| (3|9) \|.*$", texto, re.MULTILINE)}
+        assert set(linhas) == {"3", "9"}, sorted(linhas)
+        for passo, linha in linhas.items():
+>           assert CMD in linha, f"passo {passo} sem o comando de loopback"
+E           AssertionError: passo 9 sem o comando de loopback
+E           assert 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' in '| 9 | O aviso "HABILITADO" não aparece na subida da CLI ou da Web | A janela já fechou. Corrigir o ambiente (variável no shell certo) e subir de novo. Sem rollback |'
+
+tests\test_web_loopback.py:69: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_comando_nos_lugares_do_roteiro_e_da_docstring
+1 failed, 140 passed, 13 warnings in 175.67s (0:02:55)

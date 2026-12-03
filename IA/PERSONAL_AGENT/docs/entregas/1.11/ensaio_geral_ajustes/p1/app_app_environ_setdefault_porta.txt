@@ -1,0 +1,33 @@
+# controle app_environ_setdefault_porta: 'st.set_page_config(' -> 'os.environ.setdefault("STREAMLIT_SERVER_PORT", "8502")\nst.set_page_config('
+# 1 substituição; alvo app.py com 968 CRLF e 0 LF só
+
+....F                                                                    [100%]
+================================== FAILURES ===================================
+___________________ test_codigo_nao_sobrescreve_o_endereco ____________________
+
+    def test_codigo_nao_sobrescreve_o_endereco():
+        arquivos = [APP] + sorted((RAIZ / "src").rglob("*.py"))
+        for arquivo in arquivos:
+            for no in _sem_docstring(ast.parse(_ler(arquivo))):
+                if isinstance(no, ast.Call):
+                    nome = getattr(no.func, "attr", None) or getattr(no.func, "id", None)
+                    assert nome != "set_option", f"{arquivo.name}:{no.lineno} chama set_option"
+                if isinstance(no, ast.Constant) and isinstance(no.value, str):
+                    for proibido in _PROIBIDOS:
+>                       assert proibido not in no.value, f"{arquivo.name}:{no.lineno} cita {proibido}"
+E                       AssertionError: app.py:671 cita STREAMLIT_SERVER
+E                       assert 'STREAMLIT_SERVER' not in 'STREAMLIT_SERVER_PORT'
+E                         
+E                         'STREAMLIT_SERVER' is contained here:
+E                           STREAMLIT_SERVER_PORT
+
+tests\test_web_loopback.py:99: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_codigo_nao_sobrescreve_o_endereco - A...
+1 failed, 4 passed, 13 warnings in 0.72s

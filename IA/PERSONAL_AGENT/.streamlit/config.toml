@@ -1,0 +1,10 @@
+# Plano 1.11-ensaio-geral-ajustes, AJ8: a Web escuta só em loopback.
+# O Streamlit lê este arquivo da pasta de início (e, no 1.67, também da pasta do app.py); o comando de subida
+# também traz --server.address 127.0.0.1 --server.port 8501 (docs/OPERACAO.md, seção 4).
+[server]
+address = "127.0.0.1"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false

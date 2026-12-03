@@ -1,0 +1,57 @@
+[
+ {
+  "nome": "cfg_address_0000",
+  "de": "address = \"127.0.0.1\"",
+  "para": "address = \"0.0.0.0\""
+ },
+ {
+  "nome": "cfg_address_ipv6_todas",
+  "de": "address = \"127.0.0.1\"",
+  "para": "address = \"::\""
+ },
+ {
+  "nome": "cfg_address_vazio",
+  "de": "address = \"127.0.0.1\"",
+  "para": "address = \"\""
+ },
+ {
+  "nome": "cfg_address_lan",
+  "de": "address = \"127.0.0.1\"",
+  "para": "address = \"192.168.0.10\""
+ },
+ {
+  "nome": "cfg_address_apagada",
+  "de": "address = \"127.0.0.1\"",
+  "para": ""
+ },
+ {
+  "nome": "cfg_secao_server_renomeada",
+  "de": "[server]",
+  "para": "[servidor]"
+ },
+ {
+  "nome": "cfg_porta_8502",
+  "de": "port = 8501",
+  "para": "port = 8502"
+ },
+ {
+  "nome": "cfg_porta_apagada",
+  "de": "port = 8501",
+  "para": ""
+ },
+ {
+  "nome": "cfg_headless_falso",
+  "de": "headless = true",
+  "para": "headless = false"
+ },
+ {
+  "nome": "cfg_telemetria_ligada",
+  "de": "gatherUsageStats = false",
+  "para": "gatherUsageStats = true"
+ },
+ {
+  "nome": "cfg_secao_browser_renomeada",
+  "de": "[browser]",
+  "para": "[client]"
+ }
+]

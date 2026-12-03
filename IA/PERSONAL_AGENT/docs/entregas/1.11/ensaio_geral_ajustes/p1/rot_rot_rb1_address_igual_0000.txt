@@ -1,0 +1,47 @@
+# controle rot_rb1_address_igual_0000: '(a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`)' -> '(a Web com `streamlit run app.py --server.address=0.0.0.0 --server.port 8501`)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 157 LF só
+
+..FF.                                                                    [100%]
+================================== FAILURES ===================================
+______________ test_todo_comando_de_subida_traz_loopback_e_porta ______________
+
+    def test_todo_comando_de_subida_traz_loopback_e_porta():
+        for arquivo in (ROTEIRO, APP, OPERACAO):
+            comandos = _comandos(_ler(arquivo))
+            assert comandos, f"nenhum 'streamlit run' em {arquivo.name}"
+            for cmd in comandos:
+>               assert _valores(cmd, "server.address") == ["127.0.0.1"], (arquivo.name, cmd)
+E               AssertionError: ('roteiro_janela.md', 'streamlit run app.py --server.address=0.0.0.0 --server.port 8501')
+E               assert ['0.0.0.0'] == ['127.0.0.1']
+E                 
+E                 At index 0 diff: '0.0.0.0' != '127.0.0.1'
+E                 Use -v to get more diff
+
+tests\test_web_loopback.py:60: AssertionError
+_____________ test_comando_nos_lugares_do_roteiro_e_da_docstring ______________
+
+    def test_comando_nos_lugares_do_roteiro_e_da_docstring():
+        texto = _ler(ROTEIRO)
+        passos = texto[texto.index("## Passos\n"):]
+        passos = passos[:passos.index("\n## ", 1)]
+        achadas = [(m.group(1), m.group(0)) for m in re.finditer(r"^\| (3|9) \|.*$", passos, re.MULTILINE)]
+        linhas = dict(achadas)
+        assert len(achadas) == 2 and set(linhas) == {"3", "9"}, [n for n, _ in achadas]
+        for passo, linha in linhas.items():
+            assert CMD in linha, f"passo {passo} sem o comando de loopback"
+        rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+        passo1 = rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
+>       assert CMD in passo1
+E       AssertionError: assert 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' in '1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e su...sso 3**. Com o PKG v1 e o gate ligado em algum processo, um kill do agente daria PLS-00306 e resultado desconhecido.\n'
+
+tests\test_web_loopback.py:75: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_todo_comando_de_subida_traz_loopback_e_porta
+FAILED tests/test_web_loopback.py::test_comando_nos_lugares_do_roteiro_e_da_docstring
+2 failed, 3 passed, 13 warnings in 0.70s

@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "app_doc_sem_flags",
+  "de": "streamlit run app.py --server.address 127.0.0.1 --server.port 8501",
+  "para": "streamlit run app.py"
+ },
+ {
+  "nome": "app_doc_sem_porta",
+  "de": "--server.address 127.0.0.1 --server.port 8501",
+  "para": "--server.address 127.0.0.1"
+ },
+ {
+  "nome": "app_doc_address_0000",
+  "de": "--server.address 127.0.0.1",
+  "para": "--server.address 0.0.0.0"
+ },
+ {
+  "nome": "app_set_option_address",
+  "de": "st.set_page_config(",
+  "para": "st.set_option(\"server.address\", \"0.0.0.0\")\nst.set_page_config("
+ },
+ {
+  "nome": "app_config_set_option_porta",
+  "de": "st.set_page_config(",
+  "para": "from streamlit import config as _st_cfg\n_st_cfg.set_option(\"server.port\", 8502)\nst.set_page_config("
+ },
+ {
+  "nome": "app_environ_address",
+  "de": "st.set_page_config(",
+  "para": "os.environ[\"STREAMLIT_SERVER_ADDRESS\"] = \"0.0.0.0\"\nst.set_page_config("
+ },
+ {
+  "nome": "app_environ_setdefault_porta",
+  "de": "st.set_page_config(",
+  "para": "os.environ.setdefault(\"STREAMLIT_SERVER_PORT\", \"8502\")\nst.set_page_config("
+ }
+]

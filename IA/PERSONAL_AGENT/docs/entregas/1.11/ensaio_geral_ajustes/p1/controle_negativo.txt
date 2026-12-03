@@ -1,0 +1,106 @@
+FFFF.                                                                    [100%]
+================================== FAILURES ===================================
+____________________ test_config_toml_endereco_de_loopback ____________________
+
+    def test_config_toml_endereco_de_loopback():
+>       server = _config().get("server", {})
+                 ^^^^^^^^^
+
+tests\test_web_loopback.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_web_loopback.py:30: in _config
+    return tomllib.loads(_ler(CONFIG))
+                         ^^^^^^^^^^^^
+tests\test_web_loopback.py:26: in _ler
+    return p.read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:986: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p1/neg_copia/IA/PERSONAL_AGENT/.streamlit/config.toml')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\db29872ef7336ab6\\46703f06-bbc2-4508-af41-06791141e4fc\\scratchpad\\neg_aj_p1\\neg_copia\\IA\\PERSONAL_AGENT\\.streamlit\\config.toml'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+______________ test_config_toml_porta_headless_e_sem_telemetria _______________
+
+    def test_config_toml_porta_headless_e_sem_telemetria():
+>       cfg = _config()
+              ^^^^^^^^^
+
+tests\test_web_loopback.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_web_loopback.py:30: in _config
+    return tomllib.loads(_ler(CONFIG))
+                         ^^^^^^^^^^^^
+tests\test_web_loopback.py:26: in _ler
+    return p.read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:986: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p1/neg_copia/IA/PERSONAL_AGENT/.streamlit/config.toml')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\db29872ef7336ab6\\46703f06-bbc2-4508-af41-06791141e4fc\\scratchpad\\neg_aj_p1\\neg_copia\\IA\\PERSONAL_AGENT\\.streamlit\\config.toml'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+______________ test_todo_comando_de_subida_traz_loopback_e_porta ______________
+
+    def test_todo_comando_de_subida_traz_loopback_e_porta():
+        for arquivo in (ROTEIRO, APP, OPERACAO):
+            comandos = _comandos(_ler(arquivo))
+>           assert comandos, f"nenhum 'streamlit run' em {arquivo.name}"
+E           AssertionError: nenhum 'streamlit run' em roteiro_janela.md
+E           assert []
+
+tests\test_web_loopback.py:58: AssertionError
+_____________ test_comando_nos_lugares_do_roteiro_e_da_docstring ______________
+
+    def test_comando_nos_lugares_do_roteiro_e_da_docstring():
+        texto = _ler(ROTEIRO)
+        linhas = {m.group(1): m.group(0) for m in re.finditer(r"^\| (3|9) \|.*$", texto, re.MULTILINE)}
+        assert set(linhas) == {"3", "9"}, sorted(linhas)
+        for passo, linha in linhas.items():
+>           assert CMD in linha, f"passo {passo} sem o comando de loopback"
+E           AssertionError: passo 3 sem o comando de loopback
+E           assert 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' in '| 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma sub...tado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |'
+
+tests\test_web_loopback.py:69: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_config_toml_endereco_de_loopback - Fi...
+FAILED tests/test_web_loopback.py::test_config_toml_porta_headless_e_sem_telemetria
+FAILED tests/test_web_loopback.py::test_todo_comando_de_subida_traz_loopback_e_porta
+FAILED tests/test_web_loopback.py::test_comando_nos_lugares_do_roteiro_e_da_docstring
+4 failed, 1 passed, 13 warnings in 1.09s

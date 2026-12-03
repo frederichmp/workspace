@@ -1,0 +1,57 @@
+[
+ {
+  "nome": "rot_p3_sem_porta",
+  "de": "`streamlit run app.py --server.address 127.0.0.1 --server.port 8501` (só loopback",
+  "para": "`streamlit run app.py --server.address 127.0.0.1` (só loopback"
+ },
+ {
+  "nome": "rot_p3_address_0000",
+  "de": "`streamlit run app.py --server.address 127.0.0.1 --server.port 8501` (só loopback",
+  "para": "`streamlit run app.py --server.address 0.0.0.0 --server.port 8501` (só loopback"
+ },
+ {
+  "nome": "rot_p3_sem_comando",
+  "de": ". A Web sobe, na raiz do projeto, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` (só loopback; `docs/OPERACAO.md` §4)",
+  "para": ""
+ },
+ {
+  "nome": "rot_p9_sem_address",
+  "de": "A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`",
+  "para": "A Web, com `streamlit run app.py --server.port 8501`"
+ },
+ {
+  "nome": "rot_p9_porta_8502",
+  "de": "A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`",
+  "para": "A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8502`"
+ },
+ {
+  "nome": "rot_p9_address_repetido_0000",
+  "de": "A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`",
+  "para": "A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.address 0.0.0.0`"
+ },
+ {
+  "nome": "rot_p9_sem_comando",
+  "de": ". A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`",
+  "para": ""
+ },
+ {
+  "nome": "rot_rb1_sem_flags",
+  "de": "(a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`)",
+  "para": "(a Web com `streamlit run app.py`)"
+ },
+ {
+  "nome": "rot_rb1_address_igual_0000",
+  "de": "(a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`)",
+  "para": "(a Web com `streamlit run app.py --server.address=0.0.0.0 --server.port 8501`)"
+ },
+ {
+  "nome": "rot_rb1_sem_comando",
+  "de": " (a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`)",
+  "para": ""
+ },
+ {
+  "nome": "rot_linha_9b_sem_flags",
+  "de": "| **sim (v2)** | `j9_gate_ligado.txt` |",
+  "para": "| **sim (v2)** | `j9_gate_ligado.txt` |\n| 9b | Kill de prova: a Web sobe com `streamlit run app.py` | | | |"
+ }
+]

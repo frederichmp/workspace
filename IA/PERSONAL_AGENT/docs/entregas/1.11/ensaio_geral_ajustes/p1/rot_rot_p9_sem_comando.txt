@@ -1,0 +1,29 @@
+# controle rot_p9_sem_comando: '. A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 157 LF só
+
+...F.                                                                    [100%]
+================================== FAILURES ===================================
+_____________ test_comando_nos_lugares_do_roteiro_e_da_docstring ______________
+
+    def test_comando_nos_lugares_do_roteiro_e_da_docstring():
+        texto = _ler(ROTEIRO)
+        passos = texto[texto.index("## Passos\n"):]
+        passos = passos[:passos.index("\n## ", 1)]
+        achadas = [(m.group(1), m.group(0)) for m in re.finditer(r"^\| (3|9) \|.*$", passos, re.MULTILINE)]
+        linhas = dict(achadas)
+        assert len(achadas) == 2 and set(linhas) == {"3", "9"}, [n for n, _ in achadas]
+        for passo, linha in linhas.items():
+>           assert CMD in linha, f"passo {passo} sem o comando de loopback"
+E           AssertionError: passo 9 sem o comando de loopback
+E           assert 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' in '| 9 | **Só depois do passo 8**, com a janela do passo 6 fechada: a CLI e a Web sobem de novo com `$env:OPS_KILL_PKG_V... no shell delas, sem `ORACLE_SANDBOX` | o aviso "HABILITADO" aparece na subida | **sim (v2)** | `j9_gate_ligado.txt` |'
+
+tests\test_web_loopback.py:72: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_comando_nos_lugares_do_roteiro_e_da_docstring
+1 failed, 4 passed, 13 warnings in 0.72s

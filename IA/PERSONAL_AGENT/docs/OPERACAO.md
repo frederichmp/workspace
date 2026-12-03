@@ -44,3 +44,14 @@ não vê é para onde a porta 11434 leva. Por isso:
   existência ou não do caminho; o texto e o caminho vão só ao log local (K3). O disco só aceita raiz de unidade local
   (D3); uma letra mapeada para rede pelo próprio usuário ainda é consultada.
 - **R-d:** a seção 1 deste documento.
+
+## 4. Subida da Web (só loopback, plano `1.11-ensaio-geral-ajustes`, AJ8)
+
+- Comando, na raiz do projeto: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`. Abrir `http://127.0.0.1:8501` no navegador da própria estação.
+- O `.streamlit/config.toml` versionado repete o endereço, a porta, `headless = true` e `gatherUsageStats = false`.
+  O Streamlit lê esse arquivo da pasta onde o processo começa e, no 1.67, também da pasta do `app.py`; versões
+  anteriores podem ler só o da pasta de início. A opção na linha de comando vale de qualquer forma e tem precedência
+  sobre o arquivo e sobre `STREAMLIT_SERVER_ADDRESS`.
+- `STREAMLIT_SERVER_ADDRESS` não pode estar definida no shell, em User nem em Machine.
+- Conferência: `Get-NetTCPConnection -State Listen -LocalPort 8501` mostra exatamente um listener, em `127.0.0.1`
+  (vazio, mais de um, `0.0.0.0` ou `::` é falha), e a saída do Streamlit não traz "Network URL".

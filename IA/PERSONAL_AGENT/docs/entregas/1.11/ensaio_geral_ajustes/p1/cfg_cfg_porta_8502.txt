@@ -1,0 +1,24 @@
+# controle cfg_porta_8502: 'port = 8501' -> 'port = 8502'
+# 1 substituição; alvo .streamlit/config.toml com 0 CRLF e 10 LF só
+
+.F...                                                                    [100%]
+================================== FAILURES ===================================
+______________ test_config_toml_porta_headless_e_sem_telemetria _______________
+
+    def test_config_toml_porta_headless_e_sem_telemetria():
+        cfg = _config()
+>       assert cfg["server"].get("port") == 8501
+E       AssertionError: assert 8502 == 8501
+E        +  where 8502 = <built-in method get of dict object at 0x00000193FED20380>('port')
+E        +    where <built-in method get of dict object at 0x00000193FED20380> = {'address': '127.0.0.1', 'port': 8502, 'headless': True}.get
+
+tests\test_web_loopback.py:41: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_config_toml_porta_headless_e_sem_telemetria
+1 failed, 4 passed, 13 warnings in 0.66s
