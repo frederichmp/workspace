@@ -1,0 +1,37 @@
+# G0 do plano 1.11-janela-gemini: residuo da revisao Gemini (so leitura, 2026-12-02 22:58)
+== HEAD local / origin/main
+8203763
+8203763
+== git worktree list
+<workspace> 8203763 [main]
+== git stash list (linhas)
+0
+== git status sem filtro (Workspace inteiro): total de linhas
+3893
+== fora do projeto
+?? IA/ARCANA_REALM
+?? IA/MAHJONG_GAME
+== projeto: novos desde o c8_final_git_status.txt (1.11-janela-ajustes)
+?? docs/entregas/1.11/janela_ajustes/c8_final.md
+?? docs/entregas/1.11/janela_ajustes/c8_final_git_status.txt
+?? docs/entregas/1.11/janela_ajustes/c8_final_greps.txt
+?? docs/entregas/1.11/janela_ajustes/c8_final_perfil.txt
+?? docs/entregas/1.11/janela_ajustes/c8_final_pytest.txt
+?? docs/entregas/1.11/janela_ajustes/hash_fiacao_depois_c8.txt
+?? docs/entregas/1.11/janela_ajustes/revisao_adversarial_gemini.md
+?? docs/plans/1.11-janela-gemini.md
+== projeto: presentes no C8 e ausentes agora
+== copias fora do repo (so nomes de pasta): rev_adv_janela_* e *8203763*
+  (fim da busca)
+== referencia: commit 8203763 em 2026-12-02 20:11:34
+== kill_approval.log (mtime e linhas; conteudo nao lido)
+  data/logs/kill_approval.log : mtime 2026-11-17 12:39:39, 1 linhas, depois do 8203763: False
+  <padrao C:\AgentDBA\logs> : nao existe
+== historico do PowerShell (<perfil>\...\ConsoleHost_history.txt): mtime 2026-12-01 16:49:56, 427 linhas
+  linhas que citam ORACLE_SANDBOX ou OPS_KILL_PKG_VERSAO (so posicao): 146, 150, 157, 187, 298, 301, 302, 303, 304, 305, 306, 313, 354, 357, 358, 360, 368, 369, 371, 376, 377, 379, 382, 383, 385, 401, 403, 406, 408, 410, 412
+== saidas de pytest sandbox novas (j7_/p6_/*sandbox* com mtime depois do 8203763) no repo
+  0 arquivo(s)
+== conclusao
+  Unico residuo da revisao Gemini no repo: docs/entregas/1.11/janela_ajustes/revisao_adversarial_gemini.md (movido para janela_gemini/, P3).
+  Sem worktree extra, sem stash, sem copia rev_adv_janela_* em disco.
+  Nada indica execucao com ORACLE_SANDBOX=1 depois do 8203763: historico do PowerShell sem escrita desde 2026-12-01 16:49 (as posicoes acima sao todas anteriores), kill_approval.log de 2026-11-17, nenhuma saida de pytest sandbox nova. Banco nao consultado.
