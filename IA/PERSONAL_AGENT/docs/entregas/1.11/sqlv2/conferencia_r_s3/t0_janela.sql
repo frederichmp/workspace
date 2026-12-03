@@ -6,10 +6,14 @@
 -- SPOOL t0.sql CREATE recusa sobrescrever um t0.sql que ja exista: o t0 de uma rodada nao e regravado depois da tentativa.
 -- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
 -- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+-- Tela ligada e sem eco (R3 do C7 de 1.11-janela-gemini): um login.sql com SET TERMOUT OFF
+-- esconderia os valores e o ponto de parada.
 WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET DEFINE ON
 SET ESCAPE OFF
+SET TERMOUT ON
+SET ECHO OFF
 SET FEEDBACK OFF
 SET HEADING OFF
 SET PAGESIZE 0

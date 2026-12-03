@@ -407,7 +407,11 @@ def test_l1_janela_b_nao_tem_comando_direto_de_encerramento():
 
 
 # --- Plano 1.11-janela-gemini, G1 (J-04 e J-05(3) da revisão do Gemini) ---
-_CABECALHO = ["WHENEVER OSERROR EXIT FAILURE", "WHENEVER SQLERROR EXIT FAILURE ROLLBACK", "SET DEFINE ON", "SET ESCAPE OFF"]
+# R3 do C7 de 1.11-janela-gemini (decisão do responsável, 2026-12-03, "aplica"): expectativa alterada de propósito.
+# O cabeçalho ganha SET TERMOUT ON e SET ECHO OFF: um login.sql com SET TERMOUT OFF escondia os valores e o ponto de
+# parada (c7_r3_ensaio.txt).
+_CABECALHO = ["WHENEVER OSERROR EXIT FAILURE", "WHENEVER SQLERROR EXIT FAILURE ROLLBACK", "SET DEFINE ON", "SET ESCAPE OFF",
+              "SET TERMOUT ON", "SET ECHO OFF"]
 _SCRIPTS_JANELA = [_KILL / "A_gera_defs.sql", _KILL / "B_chama.sql", _KILL / "C_audita.sql",
                    _R_S3 / "conferencia_janela.sql", _R_S3 / "conferencia_r_s3.sql", _R_S3 / "t0_janela.sql"]
 
@@ -417,7 +421,9 @@ def test_g1_cabecalho_comum_no_topo_e_sem_contorno(caminho):
     """G1 (J-04, J-05(3); M_J6a, M_J6b): os 4 primeiros comandos são o cabeçalho comum, nesta ordem; há um só WHENEVER
     de cada tipo e nenhum outro SET de DEFINE, SCAN ou ESCAPE no arquivo (abreviações incluídas)."""
     linhas = [l.strip() for l in _sem_comentarios(_ler(caminho)).split("\n") if l.strip()]
-    assert linhas[:4] == _CABECALHO, linhas[:4]
+    assert linhas[:6] == _CABECALHO, linhas[:6]
+    tela = [l for l in linhas if re.match(r"SET\s+(TERM(O(U(T)?)?)?|ECHO)\b", l, re.I)]
+    assert tela == ["SET TERMOUT ON", "SET ECHO OFF"], tela
     oserror = [l for l in linhas if re.match(r"WHENEVER\s+OSERROR\b", l, re.I)]
     if caminho.name == "conferencia_janela.sql":
         # G6 de 1.11-janela-gemini (B3): expectativa alterada de propósito. Só aqui, e só para o @t0.sql, a trinca
@@ -611,7 +617,9 @@ def test_g4_conferencia_7c_salva_e_encerrada():
     assert c7[2] == ("`referencia` = `T0 (t0.sql)` e `inicio_da_lista` igual ao t0 anotado no `j_veredito.md`; a última "
                      "tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA. Com outra `referencia` ou outro "
                      "início, a lista pode trazer tentativas de antes da janela: refazer a 7c na pasta da rodada, sem "
-                     "valer a decisão 1 (C7 de `1.11-janela-gemini`, F3)"), c7[2]
+                     "valer a decisão 1 (C7 de `1.11-janela-gemini`, F3). No pytest, a sessão alvo some de qualquer "
+                     "jeito, porque o teste a fecha no `finally`: a prova do kill é o `status_codigo` ENCERRADA gravado "
+                     "pelo pacote, não a ausência da sessão (F4, decisão (a) do responsável)"), c7[2]
     assert "**na pasta da rodada**" in c7[1]
     assert c7[4] == "`j7_conferencia_janela.txt`"
 

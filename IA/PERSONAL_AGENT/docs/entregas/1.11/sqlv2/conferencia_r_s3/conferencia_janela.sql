@@ -7,10 +7,14 @@
 -- Conectar como STARTUPADMIN, na pasta da rodada.
 -- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
 -- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+-- Tela ligada e sem eco (R3 do C7 de 1.11-janela-gemini): um login.sql com SET TERMOUT OFF
+-- esconderia os valores e o ponto de parada.
 WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET DEFINE ON
 SET ESCAPE OFF
+SET TERMOUT ON
+SET ECHO OFF
 SET PAGESIZE 100
 SET LINESIZE 400
 -- t0 da rodada (plano 1.11-janela-gemini, G6): sem t0.sql na pasta, o @ falha; o erro de SO e ignorado SO nessa linha

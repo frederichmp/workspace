@@ -1,0 +1,14 @@
+# R3 aplicado (decisao do responsavel, 2026-12-03 ~10:30 -03:00, "aplica"): ensaio sem banco (sqlplus -S -L /nolog),
+# sessao principal. Para cada um dos 6 scripts, os 6 primeiros comandos reais do arquivo (o cabecalho comum, ja com
+# SET TERMOUT ON e SET ECHO OFF) + DEFINE sid = 123 / DEFINE sid / UNDEFINE confirma / ACCEPT confirma CHAR PROMPT
+# 'Confirma (SIM)? ' / PROMPT confirma=[&confirma] / EXIT, com o login.sql hostil (SET TERMOUT OFF / SET ECHO ON) via
+# SQLPATH so do processo e "SIM" pelo stdin. Antes da mudanca, o mesmo login.sql deixava a tela vazia (c7_r3_ensaio.txt).
+
+[A_gera_defs.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+[B_chama.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+[C_audita.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+[conferencia_janela.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+[conferencia_r_s3.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+[t0_janela.sql] rc=0 | tela: DEFINE SID	       = "123" (CHAR) || Confirma (SIM)? confirma=[SIM]
+
+Conclusao: com o cabecalho novo, o login.sql hostil nao esconde mais a lista de valores nem o prompt do ponto de parada.
