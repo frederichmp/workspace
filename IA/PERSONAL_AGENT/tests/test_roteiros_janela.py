@@ -626,7 +626,13 @@ def test_g4_criterios_dos_passos_6_e_9_e_dos_codigos_novos_do_b():
         assert len(achadas) == 1, (trecho, achadas)
         return achadas[0]
 
-    assert "**rollback**" in uma("| 6 | A variável está no perfil (User ou Machine)")
+    linha6 = uma("| 6 | A variável está no perfil (User ou Machine)")
+    assert "**rollback**" in linha6
+    # C7 restrita de 1.11-janela-gemini (A1): as conferências novas do passo 6 têm ação.
+    for trecho in ["ou a conferência de processos mostra processo que não é do passo 3",
+                   "algum `settings.json` cita a variável", "o `Select-String` dá erro",
+                   "`Stop-Process -Id <ProcessId>`", "erro do `Select-String`: seguir o passo 1 da seção Rollback"]:
+        assert trecho in linha6, trecho
     assert uma("| 9 | O aviso \"HABILITADO\" não aparece").endswith("Sem rollback |")
     assert "Conferência do passo 7 (linha 7c); com ela ENCERRADA, Fim da janela" in uma("`passed` (ENCERRADA)")
     for cod in ("`ORA-20004`", "`ORA-20005`"):
@@ -980,6 +986,9 @@ def test_c7_f2_passo6_confere_processos_e_vscode_como_o_rollback():
     for caminho in [r'"$env:APPDATA\Code\User\settings.json"', r'".vscode\settings.json"',
                     r'"..\..\.vscode\settings.json"']:
         assert caminho in sel[0], caminho
+    # C7 restrita (A2): saída escrita para arquivo que não existe de fato, só com o diretório certo provado.
+    assert (r"Se o erro se repetir com `Test-Path src\main.py` True (diretório certo), o caminho cujo `Test-Path` der "
+            "False não existe e não injeta a variável: tirá-lo do `-Path`, repetir e anotar no `j_veredito.md`") in corpo
 
 
 def test_c7_f5_textos_atualizados_depois_do_g1_e_do_g6():
