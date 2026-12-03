@@ -794,3 +794,33 @@ def test_g6_roteiro_t0_no_inicio_e_leitura_da_conferencia():
     assert len(passed) == 1
     assert ("O pytest também dá `passed` com `MARCADA_PARA_KILL` (decisão P2 do plano `1.11-janela-gemini`): se a 7c "
             "mostrar `MARCADA, AINDA PRESENTE`, seguir a linha do `failed` desconhecido") in passed[0]
+
+
+# --- Plano 1.11-janela-gemini, G7 (J-08 da revisão do Gemini): consultas da janela C exatas ---
+def test_g7_c_audita_consultas_exatas():
+    """G7 (J-08; M_J7): a auditoria filtra pela ref com '=', e a GV$SESSION pelo trio completo com '=' e AND; cada
+    consulta exata e uma vez, e só essas duas."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_KILL / "C_audita.sql")))
+    auditoria = ("SELECT status_codigo, campos_divergentes, alvo_username, "
+                 "TO_CHAR(alvo_logon_time, 'YYYY-MM-DD HH24:MI:SS') AS alvo_logon "
+                 "FROM ops_owner.ops_kill_audit WHERE ref_aprovacao = '&ref';")
+    sessao = "SELECT inst_id, sid, serial#, status FROM gv$session WHERE inst_id = &inst_id AND sid = &sid AND serial# = &serial;"
+    assert normal.count(auditoria) == 1, "consulta da auditoria alterada"
+    assert normal.count(sessao) == 1, "consulta da GV$SESSION alterada"
+    assert len(re.findall(r"\bSELECT\b", normal, re.I)) == 2
+    assert normal.index(auditoria) < normal.index(sessao)
+
+
+def test_g7_c_audita_carrega_e_exibe_os_valores_antes_das_consultas():
+    """G7 (J-08): sentinelas, @defs.sql, @ref.sql e a exibição dos 4 valores vêm antes das consultas, nesta ordem."""
+    linhas = _linhas_sql(_KILL / "C_audita.sql")
+    assert [l for l in linhas if l.startswith("@")] == ["@defs.sql", "@ref.sql"]
+    seq = ["DEFINE ref = NAO_DEFINIDO", "DEFINE inst_id = NAO_DEFINIDO", "DEFINE sid = NAO_DEFINIDO",
+           "DEFINE serial = NAO_DEFINIDO", "@defs.sql", "@ref.sql"]
+    i = linhas.index(seq[0])
+    assert linhas[i:i + 6] == seq, linhas[i:i + 6]
+    exibe = ["DEFINE ref", "DEFINE inst_id", "DEFINE sid", "DEFINE serial"]
+    j = linhas.index("DEFINE ref")
+    assert linhas[j:j + 4] == exibe and j > i + 5
+    primeiro_select = next(n for n, l in enumerate(linhas) if l.upper().startswith("SELECT"))
+    assert j + 4 <= primeiro_select
