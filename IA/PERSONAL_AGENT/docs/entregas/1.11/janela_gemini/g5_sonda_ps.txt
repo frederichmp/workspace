@@ -1,0 +1,10 @@
+# G5 (1.11-janela-gemini): sonda local, so leitura, dos comandos do passo 1 do rollback (2026-12-03). So contagens;
+# nenhuma linha de comando nem caminho gravado. Nada foi parado nem alterado. Sem banco.
+
+PS 5 | Get-CimInstance + Where-Object roda sem erro; processos da CLI/Web agora: 0
+PS 5 | perfil User: [] Machine: []
+PS 5 | Select-String nos 2 settings.json (existem: usuario=True, workspace=True): 0 ocorrencia(s)
+PS 7 | Get-CimInstance + Where-Object roda sem erro; processos da CLI/Web agora: 0
+PS 7 | perfil User: [] Machine: []
+PS 7 | Select-String nos 2 settings.json (existem: usuario=True, workspace=True): 0 ocorrencia(s)
+controle positivo (PS 7): processo ficticio 'python -c sleep app.py' achado pelo filtro: True; total listado: 2; encerrado em seguida; repeticao: o processo iniciado e 1, filho dele com a mesma linha de comando 1 (lancador do Python); os dois encerrados, restam 0

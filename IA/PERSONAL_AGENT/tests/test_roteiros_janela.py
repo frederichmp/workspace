@@ -134,8 +134,13 @@ def test_l2_gerador_so_le_o_log_e_valida_a_entrada():
 _ROTEIRO = _SQLV2 / "roteiro_janela.md"
 
 
+def _ler_roteiro():
+    """Roteiro com LF: no checkout com core.autocrlf=true (e no git archive) ele vem com CRLF (G5 de 1.11-janela-gemini)."""
+    return _ROTEIRO.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
 def _secao_criterios():
-    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    texto = _ler_roteiro()
     ini = texto.index("## Critérios de rollback")
     return texto[ini:texto.index("\n## ", ini + 3)]
 
@@ -517,7 +522,7 @@ def test_g3_b_verify_ligado_so_no_bloco_da_chamada():
 # --- Plano 1.11-janela-gemini, G4 (J-01 da revisão do Gemini): o gate só na janela do pytest até o passo 9 ---
 def _passos():
     """Células das linhas da tabela de ## Passos do roteiro, na ordem."""
-    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    texto = _ler_roteiro()
     ini = texto.index("\n## Passos\n")
     secao = texto[ini:texto.index("\n## ", ini + 3)]
     linhas = [l for l in secao.split("\n") if l.startswith("| ") and not l.startswith("| # |")]
@@ -600,14 +605,14 @@ def test_g4_criterios_dos_passos_6_e_9_e_dos_codigos_novos_do_b():
     for cod in ("`ORA-20004`", "`ORA-20005`"):
         linha = uma(f"`B_chama.sql` deu {cod}")
         assert linha.startswith("| 7 (manual, A2) |") and linha.endswith("O pacote não foi chamado |"), linha
-    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    texto = _ler_roteiro()
     rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
     assert "1. **Desligar o gate:** fechar a janela do pytest (passo 6)." in rollback
 
 
 def test_g4_lista_da_janela_b_na_ordem_do_script():
     """G4: a lista da janela B no roteiro segue a ordem real do B_chama.sql (conta, versão, parada, ref, chamada)."""
-    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    texto = _ler_roteiro()
     ini = texto.index("2. **Janela B**, conectada como STARTUP_KILL")
     bloco = texto[ini:texto.index("\n3. **Janela A:**", ini)]
     pos = [bloco.index(m) for m in ("sentinelas e `@defs.sql`", "`ORA-20005`", "`ORA-20002`", "`ORA-20003`",
@@ -617,3 +622,52 @@ def test_g4_lista_da_janela_b_na_ordem_do_script():
     pos_b = [b.index(m) for m in ("@defs.sql", "-20005", "-20002", "-20003", "-20004",
                                   "OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")]
     assert pos_b == sorted(pos_b), pos_b
+
+
+# --- Plano 1.11-janela-gemini, G5 (J-03 da revisão do Gemini; decisão 1 da triagem): passo 7 e rollback ---
+def test_g5_passo7_desconhecido_conferencia_e_acao_por_conclusao():
+    """G5 (J-03 (1)(2)(4); decisão 1): no failed desconhecido, a conferência salva vem primeiro; ENCERRADA com a
+    sessão ausente fecha como sucesso sem repetir o kill; MARCADA repete só a conferência, no máximo 3 vezes; o resto
+    vai ao rollback, na ordem da seção."""
+    linhas = [l for l in _secao_criterios().split("\n") if "resultado desconhecido ou ERRO_ORACLE" in l]
+    assert len(linhas) == 1
+    linha = linhas[0]
+    marcos = ["**Primeiro a conferência da janela**", "**com a saída salva em `j7_conferencia_janela.txt`** (linha 7c)",
+              "Nada roda na janela do pytest enquanto isso",
+              "**ENCERRADA**, com a sessão ausente da `GV$SESSION`: **fecha como sucesso, sem repetir o kill**",
+              "**`MARCADA, AINDA PRESENTE`**: repetir só a conferência a cada 1 minuto, **no máximo 3 repetições**",
+              "**qualquer outra conclusão, ou ainda MARCADA depois da 3ª repetição**: **rollback** pela seção Rollback, "
+              "na ordem dela"]
+    pos = [linha.index(m) for m in marcos]
+    assert pos == sorted(pos), pos
+    assert "anotado no `j_veredito.md` (decisão 1 da triagem do plano `1.11-janela-gemini`)" in linha
+    assert "`j7_conferencia_janela_r2.txt`, `_r3` e `_r4`, dentro do limite" in linha
+    assert re.findall(r"no máximo (\d+) repetições", linha) == ["3"] and linha.count("1 minuto") == 1
+
+
+def test_g5_rollback_imediato_tambem_segue_1_2_3():
+    """G5 (J-03 (1)): toda linha de rollback da tabela, inclusive a "imediata", segue a seção na ordem 1 → 2 → 3."""
+    secao = _secao_criterios()
+    assert ("Rollback, em toda linha acima, inclusive \"rollback imediato\": seguir a seção abaixo **na ordem 1 → 2 → 3** "
+            "(gate desligado e conferido, conferência salva, script). \"Imediato\" quer dizer sem nova tentativa do passo 7, "
+            "não pular o passo 1 nem o 2.") in secao
+    assert "Rollback: seguir a seção abaixo, sempre com o gate desligado antes." not in secao
+
+
+def test_g5_rollback_passo1_corpo_desliga_e_confere_antes_do_3():
+    """G5 (J-03 (3); mutante M_J15): o corpo do passo 1 do rollback, não só o título, fecha a janela do pytest, sobe a
+    CLI e a Web sem a variável e confere processos antigos, perfil User e Machine e o terminal do VS Code antes do 3."""
+    texto = _ler_roteiro()
+    rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+    corpo = rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
+    for trecho in ["fechar a janela do pytest (passo 6)", "pará-las e subir sem `OPS_KILL_PKG_VERSAO`",
+                   "**Antes do passo 3, conferir no PowerShell**",
+                   "`Get-CimInstance Win32_Process -Filter \"Name = 'python.exe' OR Name = 'streamlit.exe'\"`",
+                   r"`Where-Object { $_.CommandLine -match 'src\.main|app\.py' }`", "`Select-Object ProcessId, CreationDate`",
+                   "`Stop-Process -Id <ProcessId>`", "A linha de comando completa não vai para a evidência (L57)",
+                   "`[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'User')`",
+                   "`[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'Machine')`",
+                   r'''`Select-String -Path "$env:APPDATA\Code\User\settings.json", ".vscode\settings.json" -Pattern 'OPS_KILL_PKG_VERSAO'`''',
+                   "`terminal.integrated.env.windows`", "**sem começar o passo 3**"]:
+        assert trecho in corpo, trecho
+    assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=\s*\"?2|manter a CLI", corpo)

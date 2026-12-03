@@ -127,7 +127,7 @@ O rollback só começa com esse arquivo gravado. A redação L57 vale para ele a
 | 7 | `skipped` por ambiente ("requer OPS_KILL_PKG_VERSAO=2") | O gate não está ligado no shell do pytest: **voltar ao passo 6** e repetir o 7, dentro do limite |
 | 7 | `failed` com "PKG_OPS_KILL não reconhecido" | Versão desconhecida: **rollback imediato** |
 | 7 | `failed` com código de recusa (ALVO_DIVERGENTE, PARAM_INVALIDO, NAO_USUARIO, USUARIO_PROTEGIDO, PROPRIA_SESSAO, ALVO_NAO_ENCONTRADO, ALVO_AUSENTE_NO_KILL, ERRO_PRE_KILL) | **Parar.** Diagnosticar pela auditoria (`OPS_KILL_AUDIT`) e repetir o 7. Sem explicação dentro do limite: **rollback** |
-| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`, só leitura, sem digitação; seção R-S3), **com a saída salva em `j7_conferencia_janela.txt`**. Ver a conclusão da última tentativa de STARTUP_KILL. Se for `MARCADA, AINDA PRESENTE`, repetir em 1 minuto. Se não for ENCERRADA: **rollback** |
+| 7 | `failed` com resultado desconhecido ou ERRO_ORACLE | **Primeiro a conferência da janela** (`conferencia_r_s3/conferencia_janela.sql`, só leitura, sem digitação; seção R-S3), **com a saída salva em `j7_conferencia_janela.txt`** (linha 7c). Nada roda na janela do pytest enquanto isso, e a CLI e a Web estão sem o gate desde o passo 3. Pela conclusão da última tentativa de STARTUP_KILL: **ENCERRADA**, com a sessão ausente da `GV$SESSION`: **fecha como sucesso, sem repetir o kill**, com o motivo anotado no `j_veredito.md` (decisão 1 da triagem do plano `1.11-janela-gemini`), e segue para o ■; **`MARCADA, AINDA PRESENTE`**: repetir só a conferência a cada 1 minuto, **no máximo 3 repetições**, cada uma salva em `j7_conferencia_janela_r2.txt`, `_r3` e `_r4`, dentro do limite; **qualquer outra conclusão, ou ainda MARCADA depois da 3ª repetição**: **rollback** pela seção Rollback, na ordem dela (o `j7_conferencia_janela.txt` já salvo vale para o passo 2) |
 | 7 | `failed` com PLS-00306, ORA-04063 ou ORA-06508 (pacote não é o v2 ou está inválido) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20002` (não é o v2) | **Rollback imediato** |
 | 7 (manual, A2) | `B_chama.sql` deu `ORA-20003` (ponto de parada não confirmado) | Conferir os valores e rodar `B_chama.sql` de novo. O pacote não foi chamado |
@@ -136,11 +136,16 @@ O rollback só começa com esse arquivo gravado. A redação L57 vale para ele a
 | 8 | Algum teste falha | A janela já fechou com o v2 funcionando. **Parar e decidir com o responsável.** Não há rollback automático |
 | 9 | O aviso "HABILITADO" não aparece na subida da CLI ou da Web | A janela já fechou. Corrigir o ambiente (variável no shell certo) e subir de novo. Sem rollback |
 
-Rollback: seguir a seção abaixo, sempre com o gate desligado antes.
+Rollback, em toda linha acima, inclusive "rollback imediato": seguir a seção abaixo **na ordem 1 → 2 → 3** (gate desligado e conferido, conferência salva, script). "Imediato" quer dizer sem nova tentativa do passo 7, não pular o passo 1 nem o 2.
 
 ## Rollback (implantacao.md §4)
 
-1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer.
+1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e subir sem `OPS_KILL_PKG_VERSAO`. O aviso "HABILITADO" não pode aparecer. **Antes do passo 3, conferir no PowerShell** (plano `1.11-janela-gemini`, G5):
+   - **nenhum processo antigo da CLI ou da Web:** `Get-CimInstance Win32_Process -Filter "Name = 'python.exe' OR Name = 'streamlit.exe'"` com `Where-Object { $_.CommandLine -match 'src\.main|app\.py' }` e `Select-Object ProcessId, CreationDate` só mostra os processos que acabaram de subir sem a variável (cada um pode aparecer duas vezes, o lançador do Python e o processo filho dele, com a mesma linha de comando). Outro processo: pará-lo (`Stop-Process -Id <ProcessId>`) e conferir de novo. A linha de comando completa não vai para a evidência (L57);
+   - **nada no perfil:** `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'User')` e `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'Machine')` vazios;
+   - **nada no terminal do VS Code:** `Select-String -Path "$env:APPDATA\Code\User\settings.json", ".vscode\settings.json" -Pattern 'OPS_KILL_PKG_VERSAO'` sem resultado (o `terminal.integrated.env.windows` passa a variável a todo terminal novo).
+
+   Algum item falhou: corrigir e conferir de novo, **sem começar o passo 3**. Com o PKG v1 e o gate ligado em algum processo, um kill do agente daria PLS-00306 e resultado desconhecido.
 2. **Conferência da janela salva** em `j7_conferencia_janela.txt` (seção "Critérios de rollback"), já com o gate desligado. Sem esse arquivo, o passo 3 não começa, porque depois dele as tentativas da janela somem da conferência. Com o gate desligado, o kill fica indisponível enquanto isso; não há prazo crítico.
 3. `SPOOL` e depois `@rollback_ops_kill_v1.sql`. O script não pode parar no bloco S1 (`ORA-20001` quer dizer que o v1 não ficou VALID com 4 argumentos; nesse caso, PARAR e acionar o responsável). Conferir `DBA_ERRORS` vazio, VALID, `DBA_ARGUMENTS` com 4 linhas e o grant (consultas do `roteiro_ensaio_4_1.md`, passo 5).
 4. **Sem `git revert`:** o Python v2 com o gate desligado não chama o PKG. O kill fica indisponível até nova decisão.
