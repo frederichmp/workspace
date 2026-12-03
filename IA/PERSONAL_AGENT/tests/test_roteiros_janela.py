@@ -860,3 +860,76 @@ def test_g8_r_s3_conclusao_exata_e_na_ordem():
     assert "s.status" not in caso and "KILLED" not in caso
     colunas = [l for l in _linhas_sql(_R_S3 / "conferencia_r_s3.sql") if re.match(r"COL(U(M(N)?)?)?\s", l, re.I)]
     assert colunas == ["COLUMN status_sessao FORMAT A13"], colunas
+
+
+# --- Plano 1.11-janela-gemini, G9 (J-07 da revisão do Gemini): gerador do R-S3 ---
+def _codigo_ps1():
+    ps1 = _ler(_R_S3 / "gera_defs_r_s3.ps1")
+    return [l.strip() for l in ps1.split("\n") if l.strip() and not l.lstrip().startswith("#")]
+
+
+def test_g9_gerador_padrao_pega_a_ultima_desconhecida():
+    """G9 (M_J13): sem -IdIntervencao, o ramo else escolhe a ÚLTIMA RESULTADO desconhecida; nenhum -First no gerador."""
+    linhas = _codigo_ps1()
+    i = linhas.index("} else {")
+    assert linhas[i - 1] == "}" and linhas[i + 2] == "}"
+    assert linhas[i + 1] == ("$alvo = $resultados | Where-Object { $_.resultado_desconhecido -eq $true } "
+                             "| Select-Object -Last 1"), linhas[i + 1]
+    assert not any(re.search(r"-First\b", l) for l in linhas)
+
+
+def test_g9_gerador_com_id_aceita_resultado_e_depois_so_a_intencao():
+    """G9 (J-07 (1)): com -IdIntervencao, a última RESULTADO da ref; sem ela, só a INTENCAO da mesma ref (nunca outra
+    fase, como a RECUSA_PRE_HITL, que tem id de evento)."""
+    linhas = _codigo_ps1()
+    i = linhas.index("if ($IdIntervencao) {")
+    assert linhas[i:i + 6] == [
+        "if ($IdIntervencao) {",
+        "$alvo = $resultados | Where-Object { $_.id_intervencao -eq $IdIntervencao } | Select-Object -Last 1",
+        "if ($null -eq $alvo) {",
+        "$alvo = $registros | Where-Object { $_.fase -eq \"INTENCAO\" -and $_.id_intervencao -eq $IdIntervencao } "
+        "| Select-Object -Last 1",
+        "}",
+        "} else {"], linhas[i:i + 6]
+    assert "$resultados = @($registros | Where-Object { $_.fase -eq \"RESULTADO\" })" in linhas
+    assert not any("RECUSA_PRE_HITL" in l for l in linhas)
+    j = linhas.index("if ($alvo.fase -eq \"INTENCAO\") {")
+    assert linhas[j + 1] == ("Write-Warning \"Sem linha RESULTADO desta intervencao no log (queda ou falha de registro): o "
+                             "resultado so se sabe pela auditoria (conferencia_r_s3.sql).\""), linhas[j + 1]
+
+
+def test_g9_linha_invalida_ignorada_com_aviso_e_numero():
+    """G9 (J-07 (2)): cada linha é convertida isoladamente; a inválida é ignorada e avisada com o número da linha,
+    sem derrubar o gerador; o modo padrão avisa que a desconhecida mais recente pode ser a ignorada."""
+    linhas = _codigo_ps1()
+    assert "try { $reg = $texto | ConvertFrom-Json } catch { $ignoradas += $n; continue }" in linhas
+    assert not any("ForEach-Object { $_ | ConvertFrom-Json }" in l for l in linhas)
+    assert ('Write-Warning "Linha $i do log ignorada: JSON invalido ou truncado. Se for a intervencao procurada, rodar '
+            'com -IdIntervencao <ref>."') in linhas
+    j = linhas.index("if ($ignoradas.Count -gt 0 -and -not $IdIntervencao) {")
+    assert linhas[j + 1] == ("Write-Warning \"Com linha ignorada, a desconhecida mais recente pode ser ela: conferir a hora "
+                             "local contra a tela ou o e-mail e, se nao bater, usar -IdIntervencao.\""), linhas[j + 1]
+    k = linhas.index("foreach ($i in $ignoradas) {")
+    assert linhas[k + 1].startswith("Write-Warning \"Linha $i do log ignorada:") and linhas[k + 2] == "}"
+    assert "$ErrorActionPreference = \"Stop\"" in linhas
+
+
+def test_g9_hora_local_calculada_do_texto_bruto():
+    """G9 (J-07 (3)): o timestamp sai do texto bruto da linha (não do objeto, que o PowerShell 7 converte), em UTC e em
+    hora local, igual no 5.1 e no 7."""
+    linhas = _codigo_ps1()
+    assert "if ($alvo._texto -match '\"timestamp\"\\s*:\\s*\"([^\"]+)\"') { $bruto = $Matches[1] }" in linhas
+    assert ("if ($bruto) { $local = [DateTimeOffset]::Parse($bruto, [Globalization.CultureInfo]::InvariantCulture)"
+            ".ToLocalTime().ToString(\"yyyy-MM-dd HH:mm:ss zzz\") }") in linhas
+    saida = [l for l in linhas if l.startswith('"r_s3_defs.sql gerado a partir de:')]
+    assert len(saida) == 1 and "timestamp (log, UTC)=$bruto, hora local=$local" in saida[0]
+    assert not any("$alvo.timestamp" in l for l in linhas)
+
+
+def test_g9_roteiro_hora_local_linha_ignorada_e_intencao():
+    """G9: o passo 1 do R-S3 manda comparar pela hora local e usar -IdIntervencao com linha ignorada ou sem RESULTADO."""
+    texto = _ler_roteiro()
+    secao = texto[texto.index("## Resultado desconhecido (R-S3)"):texto.index("## Parte 1 já aplicada")]
+    for trecho in ["a comparação é pela **hora local**", "Se o gerador avisar **linha ignorada**",
+                   "o gerador usa a INTENCAO da mesma intervenção e avisa: o resultado vem só da auditoria"]:
+        assert trecho in secao, trecho
