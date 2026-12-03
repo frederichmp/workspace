@@ -1,6 +1,6 @@
 -- Kill manual de fechamento da janela, JANELA B (plano 1.11-janela-lacunas, L1; A2 do ensaio 4.1).
 -- Conectar como STARTUP_KILL, na MESMA pasta da janela A, depois de rodar A_gera_defs.sql la.
--- Ordem: sentinelas -> defs.sql -> prova da versao (9 argumentos) -> PONTO DE PARADA (digitar SIM) ->
+-- Ordem: sentinelas -> defs.sql -> conta-alvo STARTUP_DIAG -> prova da versao (9 argumentos) -> PONTO DE PARADA (digitar SIM) ->
 -- ref.sql para a janela C -> releitura do ref.sql -> chamada (esperado ENCERRADA). Erro antes da chamada encerra o SQL*Plus sem chamar o pacote.
 -- Usar uma pasta NOVA e vazia por rodada: defs.sql e ref.sql de rodada anterior nao podem estar la.
 -- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
@@ -22,6 +22,15 @@ DEFINE machine = NAO_DEFINIDO
 DEFINE logon_time = NAO_DEFINIDO
 DEFINE ref = NAO_DEFINIDO
 @defs.sql
+
+-- Conta-alvo (G3 do plano 1.11-janela-gemini, decisao 3): a sessao alvo e sempre STARTUP_DIAG. defs.sql de outra
+-- conta, vazio ou editado a mao: PARAR antes da prova da versao, do ponto de parada e da chamada.
+BEGIN
+  IF NVL('&username', '-') <> 'STARTUP_DIAG' THEN
+    RAISE_APPLICATION_ERROR(-20005, 'A sessao alvo nao e STARTUP_DIAG. PARAR: o pacote nao foi chamado.');
+  END IF;
+END;
+/
 
 -- Prova da versao instalada: KILL_SESSION com 9 argumentos (v2), sem sobrecarga e sem DEFAULT.
 -- Qualquer outra coisa: ORA-20002 e o SQL*Plus encerra antes do ponto de parada e da chamada.
@@ -86,7 +95,9 @@ BEGIN
 END;
 /
 
--- Chamada. Esperado: p_status = ENCERRADA.
+-- Chamada. Esperado: p_status = ENCERRADA. SET VERIFY ON so aqui (G3, J-05(4)): a tela mostra os valores
+-- efetivamente substituidos no bloco (linhas old/new).
+SET VERIFY ON
 DECLARE
   v_status VARCHAR2(128);
 BEGIN
@@ -104,4 +115,5 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('ref=' || :v_ref || ' p_status=' || v_status);
 END;
 /
+SET VERIFY OFF
 PROMPT Na janela A: SELECT 1 FROM dual; deve dar ORA-03113 (sessao encerrada). Depois, janela C: @C_audita.sql

@@ -423,7 +423,8 @@ def test_g1_a_spool_do_defs_envolve_so_o_select():
     ini = sql.index("SPOOL defs.sql\n")
     trecho = sql[ini:sql.index("SPOOL OFF", ini)]
     assert re.fullmatch(r"SPOOL defs\.sql\nSELECT 'DEFINE inst_id = '[^;]*;\n", trecho), trecho
-    assert trecho.rstrip().endswith("INSTR(username || program || machine, '''') = 0;")
+    # G3 de 1.11-janela-gemini (decisão 3): expectativa alterada de propósito; o WHERE agora termina na trava de conta.
+    assert trecho.rstrip().endswith("AND username = 'STARTUP_DIAG';")
 
 
 def test_g1_roteiro_conferencia_em_sessao_propria_e_aborto():
@@ -466,3 +467,44 @@ def test_g2_b_nenhum_column_depois_do_defs_e_undefine_antes_do_accept():
     i = [n for n, l in enumerate(linhas) if l.upper().startswith("ACCEPT ")][0]
     assert linhas[i - 1] == "UNDEFINE confirma", linhas[i - 1]
     assert sum(1 for l in linhas if re.match(r"UNDEF(I(N(E)?)?)?\s", l, re.I)) == 1
+
+
+# --- Plano 1.11-janela-gemini, G3 (J-05 (1)(2)(4) da revisão do Gemini; decisão 3 da triagem) ---
+def test_g3_a_so_gera_defs_para_startup_diag_e_sem_caracteres_perigosos():
+    """G3 (J-05 (1)(2)): o WHERE do A recusa aspas, & (por CHR(38), sem & literal no código), CR e LF nos valores e
+    qualquer conta que não seja STARTUP_DIAG; fora disso o defs.sql sai vazio."""
+    sql = _ler(_KILL / "A_gera_defs.sql")
+    normal = re.sub(r"\s+", " ", _sem_comentarios(sql))
+    where = ("WHERE inst_id = SYS_CONTEXT('USERENV', 'INSTANCE') AND sid = SYS_CONTEXT('USERENV', 'SID') "
+             "AND INSTR(username || program || machine, '\"') = 0 AND INSTR(username || program || machine, '''') = 0 "
+             "AND INSTR(username || program || machine, CHR(38)) = 0 AND INSTR(username || program || machine, CHR(10)) = 0 "
+             "AND INSTR(username || program || machine, CHR(13)) = 0 AND username = 'STARTUP_DIAG';")
+    assert normal.count(where) == 1, "WHERE do A alterado"
+    assert "&" not in _sem_comentarios(sql)
+
+
+def test_g3_b_trava_de_conta_logo_depois_do_defs():
+    """G3 (decisão 3): logo depois do @defs.sql, antes da prova da versão, o B para (-20005) se a conta-alvo não for
+    STARTUP_DIAG (defs.sql de outra conta, vazio ou editado à mão)."""
+    sql = _ler(_KILL / "B_chama.sql")
+    pos_defs = sql.index("@defs.sql")
+    pos_conta = sql.index("  IF NVL('&username', '-') <> 'STARTUP_DIAG' THEN")
+    pos_raise = sql.index("RAISE_APPLICATION_ERROR(-20005", pos_conta)
+    pos_versao = sql.index("IF v_args <> 9 OR v_args_ok <> 9 THEN")
+    assert pos_defs < pos_conta < pos_raise < pos_versao
+    entre = _sem_comentarios(sql[pos_defs + len("@defs.sql"):pos_conta]).split()
+    assert entre == ["BEGIN"], entre
+    assert sql.count("'STARTUP_DIAG'") == 1 and sql.count("RAISE_APPLICATION_ERROR(-20005") == 1
+
+
+def test_g3_b_verify_ligado_so_no_bloco_da_chamada():
+    """G3 (J-05(4)): SET VERIFY OFF no início, ON imediatamente antes do DECLARE da chamada e OFF logo depois do '/'
+    dela; a tela mostra os valores efetivamente substituídos só nesse bloco."""
+    sql = _sem_comentarios(_ler(_KILL / "B_chama.sql"))
+    linhas = [l.strip() for l in sql.split("\n") if l.strip()]
+    verify = [l for l in linhas if re.match(r"SET\s+VER(I(F(Y)?)?)?\b", l, re.I)]
+    assert verify == ["SET VERIFY OFF", "SET VERIFY ON", "SET VERIFY OFF"], verify
+    i_on = linhas.index("SET VERIFY ON")
+    assert linhas[i_on + 1] == "DECLARE" and "OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(" in linhas[i_on + 4]
+    i_off = len(linhas) - 1 - linhas[::-1].index("SET VERIFY OFF")
+    assert linhas[i_off - 1] == "/" and linhas[i_off - 2] == "END;" and i_off > i_on

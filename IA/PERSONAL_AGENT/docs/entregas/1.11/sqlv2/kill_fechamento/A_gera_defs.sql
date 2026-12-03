@@ -3,8 +3,9 @@
 -- Conectar como STARTUP_DIAG. Esta sessao e o ALVO DESCARTAVEL: deixar aberta ate o fim.
 -- Abrir as janelas A, B e C do SQL*Plus na MESMA pasta: o defs.sql gerado aqui e lido por B e C.
 -- SO LEITURA: le a propria linha em GV$SESSION e grava os 7 DEFINE em defs.sql, sem digitacao (P1-a).
--- Valor com aspas simples ou duplas nao e suportado: nesse caso a consulta nao devolve linha, o defs.sql
--- sai vazio e a janela B para nas sentinelas (o bloco nao compila).
+-- Valor com aspas simples ou duplas, & (CHR(38)) ou quebra de linha (CHR(10), CHR(13)) nao e suportado, e a conta
+-- tem de ser STARTUP_DIAG (G3 do plano 1.11-janela-gemini, decisao 3): fora disso a consulta nao devolve linha, o
+-- defs.sql sai vazio e a janela B para na trava de conta (-20005).
 -- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
 -- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
 WHENEVER OSERROR EXIT FAILURE
@@ -30,7 +31,11 @@ SELECT 'DEFINE inst_id = ' || inst_id || CHR(10)
  WHERE inst_id = SYS_CONTEXT('USERENV', 'INSTANCE')
    AND sid = SYS_CONTEXT('USERENV', 'SID')
    AND INSTR(username || program || machine, '"') = 0
-   AND INSTR(username || program || machine, '''') = 0;
+   AND INSTR(username || program || machine, '''') = 0
+   AND INSTR(username || program || machine, CHR(38)) = 0
+   AND INSTR(username || program || machine, CHR(10)) = 0
+   AND INSTR(username || program || machine, CHR(13)) = 0
+   AND username = 'STARTUP_DIAG';
 SPOOL OFF
 SET HEADING ON
 SET FEEDBACK ON

@@ -1,0 +1,60 @@
+# G3 (1.11-janela-gemini): ensaio so leitura no MODELO, opcao (b) (2026-12-02; conexao por script fora do repo, nao lido; a conta dele NAO e STARTUP_DIAG).
+# O wrapper NAO define WHENEVER: o comportamento e o do cabecalho comum dos scripts. Instant Client 23.
+# Casos: f1 A com outra conta; f2 A + B com outra conta; f3 trava de conta isolada (bloco copiado do B) com a conta certa e errada;
+# f4 SET VERIFY ON num bloco inofensivo (linhas old/new).
+
+## Resumo (rc do SQL*Plus; FIM = o wrapper chegou ao PROMPT final)
+f1_a_outra_conta | rc=0 | FIM: True | erros:  | esperado: rc=0, defs.sql vazio (a conta nao e STARTUP_DIAG), FIM
+f1_a_outra_conta | tamanho do defs.sql gerado: 0 bytes (esperado: so espacos/quebras, nenhum DEFINE)
+f2_a_e_b | rc=1 | FIM: False | erros: ORA-20005,ORA-06512 | 'ORA-20002' na saida: False | esperado: B para em ORA-20005 (antes da prova da versao), rc<>0, sem FIM
+f3a_conta_certa | rc=0 | FIM: True | erros:  | 'TRAVA_OK' na saida: True | esperado: TRAVA_OK e FIM, rc=0
+f3b_conta_errada | rc=1 | FIM: False | erros: ORA-20005,ORA-06512 | 'TRAVA_OK' na saida: False | esperado: ORA-20005, rc<>0, sem FIM
+f4_verify_on | rc=0 | FIM: True | erros:  | 'new' na saida: True | esperado: linhas old/new visiveis, FIM
+
+## f1_a_outra_conta: saida
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+
+FIM_DO_WRAPPER
+### f1_a_outra_conta/defs.sql
+
+
+## f2_a_e_b: saida
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+
+BEGIN
+*
+ERROR at line 1:
+ORA-20005: A sessao alvo nao e STARTUP_DIAG. PARAR: o pacote nao foi chamado.
+ORA-06512: at line 3
+### f2_a_e_b/defs.sql
+
+
+## f3a_conta_certa: saida
+PL/SQL procedure successfully completed.
+
+TRAVA_OK
+FIM_DO_WRAPPER
+
+## f3b_conta_errada: saida
+BEGIN
+*
+ERROR at line 1:
+ORA-20005: A sessao alvo nao e STARTUP_DIAG. PARAR: o pacote nao foi chamado.
+ORA-06512: at line 3
+
+## f4_verify_on: saida
+old   1: BEGIN DBMS_OUTPUT.PUT_LINE('sid=' || &sid); END;
+new   1: BEGIN DBMS_OUTPUT.PUT_LINE('sid=' || 123); END;
+sid=123
+
+PL/SQL procedure successfully completed.
+
+FIM_DO_WRAPPER
+
+## Leitura (sessao principal, claude-opus-5-5)
+- f1: conectado com uma conta que nao e STARTUP_DIAG, o A grava defs.sql de 0 bytes (o WHERE nao devolve linha) e termina com rc=0.
+- f2: com esse defs.sql vazio, o B para na trava de conta (ORA-20005) logo depois do @defs.sql, ANTES da prova da
+  versao (o ORA-20002 do v1 nem aparece), do ponto de parada e da chamada.
+- f3: a trava isolada deixa passar username = STARTUP_DIAG e para (ORA-20005) com outra conta.
+- f4: SET VERIFY ON mostra as linhas old/new do bloco com os valores substituidos.
+- Nao ensaiado: o A gerando defs.sql com uma sessao STARTUP_DIAG real (sem script de conexao dessa conta; opcao (a) do G3).
