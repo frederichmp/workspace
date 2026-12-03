@@ -22,6 +22,8 @@ Origem de diff não commitado (etapa 0): reflog, stash e as transcrições em `~
 
 Tarefa só de leitura (revisão, diagnóstico, levantamento) pula as etapas 1, 6 e 7: saída curta no chat, longa em `docs/entregas/<tarefa>/` (não rastreada). Qualquer outra gravação no repositório volta ao `/plan`.
 
+Revisão do coordenador (etapa 1): plano que altera o MODELO vai ao coordenador **antes** da aprovação; os demais, ele revisa depois da execução. Regra em `docs/PROTOCOLO.md`.
+
 ## 2. Mapa de código de segurança
 
 Produção nestas áreas só é escrita por Opus (sessão principal), que confere o próprio modelo antes de começar. O `mecanico` só a edita com a autorização literal do responsável citada no pedido. A exceção é a fiação do guarda (`.claude/**`, `tools/guarda_agentes.py`): nenhum subagente a grava, nem com autorização literal. O guarda bloqueia essa gravação (R5, §3), conforme a decisão do responsável de 2026-11-19 (`docs/plans/guarda-r4-r5.md`). Testes dessas áreas podem ser do `mecanico`, com revisão da sessão principal.
