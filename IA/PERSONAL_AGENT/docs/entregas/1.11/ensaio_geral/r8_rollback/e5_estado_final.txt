@@ -1,0 +1,22 @@
+== E5 estado final 2026-12-03T15:18:59.9381962-03:00
+processos da app (CLI/Web): 0
+janelas A do ensaio vivas: 0
+OPS_KILL_PKG_VERSAO User=[] Machine=[] shell=[]
+ORACLE_SANDBOX User=[] Machine=[] shell=[]
+OBJECT_TYPE		STATUS	LAST_DDL
+----------------------- ------- -------------------
+PACKAGE 		VALID	2026-12-03 15:18:41
+PACKAGE BODY		VALID	2026-12-03 15:18:41
+ARGUMENTOS_KILL_SESSION
+-----------------------
+		      4
+DBA_ERRORS
+----------
+	 0
+GRANTEE 															 PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+STARTUP_KILL															 EXECUTE
+SESSOES_STARTUP_DIAG
+--------------------
+		   0
+sqlplus rc=0

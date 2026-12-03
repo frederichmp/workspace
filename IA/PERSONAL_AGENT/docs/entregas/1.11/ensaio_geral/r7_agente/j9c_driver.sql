@@ -1,0 +1,10 @@
+SET ECHO OFF
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+@C:\app\oracle\conn_startupadmin.sql
+SET LINESIZE 400 PAGESIZE 200
+SPOOL j9_conferencia_janela.txt
+SELECT USER AS conta, SYSTIMESTAMP AS hora FROM dual;
+@conferencia_janela.sql
+SPOOL OFF
+EXIT

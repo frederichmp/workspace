@@ -1,0 +1,7 @@
+== rollback passo 1 2026-12-03T15:18:23.4845563-03:00
+parados (gate ligado): 2
+processo 75968 streamlit.exe 12/03/2026 15:18:11 novo=True
+processo 46100 python.exe 12/03/2026 15:18:11 novo=True
+perfil User=[] Machine=[]
+Select-String: 0 ocorrencias
+HABILITADO desde a nova subida: 0

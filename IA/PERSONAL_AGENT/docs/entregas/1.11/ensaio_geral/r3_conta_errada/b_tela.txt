@@ -1,0 +1,12 @@
+
+CONTA
+------------------------------
+STARTUP_KILL
+
+BEGIN
+*
+ERROR at line 1:
+ORA-20005: A sessao alvo nao e STARTUP_DIAG. PARAR: o pacote nao foi chamado.
+ORA-06512: at line 3
+
+

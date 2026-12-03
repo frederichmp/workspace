@@ -1,0 +1,91 @@
+
+Session altered.
+
+
+Package created.
+
+
+Package body created.
+
+No errors.
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+
+OBJECT_TYPE             STATUS                                                  
+----------------------- -------                                                 
+PACKAGE BODY            VALID                                                   
+PACKAGE                 VALID                                                   
+
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         1                                                                      
+P_INST_ID                                                                       
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         2                                                                      
+P_SID                                                                           
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         3                                                                      
+P_SERIAL                                                                        
+NUMBER                         IN                                               
+                                         N                                      
+                                                                                
+
+  POSITION                                                                      
+----------                                                                      
+ARGUMENT_NAME                                                                   
+--------------------------------------------------------------------------------
+DATA_TYPE                      IN_OUT                                           
+------------------------------ ---------                                        
+OVERLOAD                                 D                                      
+---------------------------------------- -                                      
+         4                                                                      
+P_STATUS                                                                        
+VARCHAR2                       OUT                                              
+                                         N                                      
+                                                                                
+
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+PRIVILEGE                                                                       
+----------------------------------------                                        
+STARTUP_KILL                                                                    
+EXECUTE                                                                         
+                                                                                
+

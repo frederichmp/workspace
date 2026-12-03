@@ -1,0 +1,26 @@
+
+CONTA
+------------------------------
+STARTUP_KILL
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+Valores que vao para KILL_SESSION (conferir contra a janela A):
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = <sid> (CHAR)
+DEFINE SERIAL	       = <serial> (CHAR)
+DEFINE USERNAME        = "STARTUP_DIAG" (CHAR)
+DEFINE PROGRAM	       = "<program>" (CHAR)
+DEFINE MACHINE	       = "<machine>" (CHAR)
+DEFINE LOGON_TIME      = "<logon_time>" (CHAR)
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: BEGIN
+*
+ERROR at line 1:
+ORA-20003: Ponto de parada nao confirmado. PARAR: o pacote nao foi chamado.
+ORA-06512: at line 3
+
+

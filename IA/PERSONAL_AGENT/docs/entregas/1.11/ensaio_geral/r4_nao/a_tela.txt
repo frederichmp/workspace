@@ -1,0 +1,23 @@
+
+CONTA
+------------------------------
+STARTUP_DIAG
+
+DEFINE inst_id = 1
+DEFINE sid = <sid>
+DEFINE serial = <serial>
+DEFINE username = "STARTUP_DIAG"
+DEFINE program = "<program>"
+DEFINE machine = "<machine>"
+DEFINE logon_time = "<logon_time>"
+
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+DEFINE inst_id = 1
+DEFINE sid = <sid>
+DEFINE serial = <serial>
+DEFINE username = "STARTUP_DIAG"
+DEFINE program = "<program>"
+DEFINE machine = "<machine>"
+DEFINE logon_time = "<logon_time>"
+
+

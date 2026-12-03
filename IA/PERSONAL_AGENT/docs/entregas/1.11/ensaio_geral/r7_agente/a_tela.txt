@@ -1,0 +1,37 @@
+
+CONTA
+------------------------------
+STARTUP_DIAG
+
+DEFINE inst_id = 1
+DEFINE sid = <sid>
+DEFINE serial = <serial>
+DEFINE username = "STARTUP_DIAG"
+DEFINE program = "<program>"
+DEFINE machine = "<machine>"
+DEFINE logon_time = "<logon_time>"
+
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+DEFINE inst_id = 1
+DEFINE sid = <sid>
+DEFINE serial = <serial>
+DEFINE username = "STARTUP_DIAG"
+DEFINE program = "<program>"
+DEFINE machine = "<machine>"
+DEFINE logon_time = "<logon_time>"
+
+
+SELECT 1 FROM dual
+*
+ERROR at line 1:
+ORA-03113: end-of-file on communication channel
+Process ID: 59640
+Session ID: <sid> Serial number: <serial>
+Help: https://docs.oracle.com/error-help/db/ora-03113/
+
+
+ERROR:
+ORA-03114: not connected to ORACLE
+Help: https://docs.oracle.com/error-help/db/ora-03114/
+
+

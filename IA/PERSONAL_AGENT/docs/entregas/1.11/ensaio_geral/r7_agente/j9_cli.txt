@@ -1,0 +1,10 @@
+[Sistema]: AVISO: Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional.
+Iniciando Agente Híbrido (Windows + Oracle + Gemini Cloud + HITL + RAG Local)...
+
+[Usuário]: Busque na nossa base de conhecimento interna um script SQL homologado para identificar bloqueios de linha (locks) mostrando o ROWID bloqueado.
+[Sistema]: O Agente decidiu executar 'buscar_script_interno'...
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1228.39it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+rc=-1

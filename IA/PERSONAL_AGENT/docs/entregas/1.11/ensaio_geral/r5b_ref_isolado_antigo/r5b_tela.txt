@@ -1,0 +1,16 @@
+
+CONTA
+------------------------------
+STARTUP_KILL
+
+
+PL/SQL procedure successfully completed.
+
+BEGIN
+*
+ERROR at line 1:
+ORA-20004: ref.sql nao confere com a ref gerada. PARAR: o pacote nao foi
+chamado.
+ORA-06512: at line 3
+
+

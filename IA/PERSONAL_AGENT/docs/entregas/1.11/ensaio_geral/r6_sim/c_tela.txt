@@ -1,0 +1,24 @@
+
+CONTA
+------------------------------
+STARTUPADMIN
+
+Valores usados (ref, inst_id, sid, serial; NAO_DEFINIDO: parar e usar conferencia_r_s3/conferencia_janela.sql):
+DEFINE REF	       = "61bf967236bde156e06310140a0a1007" (CHAR)
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = <sid> (CHAR)
+DEFINE SERIAL	       = <serial> (CHAR)
+Auditoria da chamada (esperado: 1 linha, ENCERRADA, campos_divergentes nulo):
+
+STATUS_CODIGO				 CAMPOS_DIVERGENTES
+---------------------------------------- ----------------------------------------------------------------
+ALVO_USERNAME															 ALVO_LOGON
+-------------------------------------------------------------------------------------------------------------------------------- -------------------
+ENCERRADA
+STARTUP_DIAG															 <logon_time>
+
+
+Sessao alvo em GV$SESSION (esperado: no rows selected):
+
+no rows selected
+

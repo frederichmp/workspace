@@ -1,0 +1,7 @@
+
+CONTA
+------------------------------
+STARTUPADMIN
+
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+

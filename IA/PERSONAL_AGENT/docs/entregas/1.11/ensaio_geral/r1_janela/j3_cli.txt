@@ -1,0 +1,90 @@
+Iniciando Agente Híbrido (Windows + Oracle + Gemini Cloud + HITL + RAG Local)...
+
+[Usuário]: Busque na nossa base de conhecimento interna um script SQL homologado para identificar bloqueios de linha (locks) mostrando o ROWID bloqueado.
+[Sistema]: O Agente decidiu executar 'buscar_script_interno'...
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1493.61it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+[Agente Coordenador]:
+Aqui estão os scripts SQL homologados encontrados na nossa base de conhecimento interna para identificar bloqueios de linha (locks) e mostrar o ROWID bloqueado:
+
+1. **Script 1: `mostrar_linha_bloqueada_rowid_por_sid.sql`**
+   - **Descrição**: Este script identifica a tabela e a linha física (ROWID) que estão sendo disputadas por uma sessão em espera de lock. Ele utiliza a package `DBMS_ROWID` para gerar uma query que pode ser executada para visualizar os dados da linha bloqueada.
+   - **Como executar**:
+     1. Substitua `NUMERO_SID` na cláusula `WHERE` pelo SID da sessão que está aguardando o bloqueio de linha.
+     2. Execute a consulta conectado à instância onde a sessão bloqueada se encontra (usa `V$SESSION`).
+     3. Copie e execute o comando gerado na coluna `TABLE_SELECT` para ver os dados da linha bloqueada.
+
+   **Exemplo de Execução**:
+   ```sql
+   -- Substitua NUMERO_SID pelo SID correto
+   SELECT
+       OWNER,
+       OBJECT_NAME,
+       ROW_WAIT_OBJ,
+       ROW_WAIT_FILE,
+       ROW_WAIT_BLOCK,
+       ROW_WAIT_ROW,
+       ROWID_SELECT,
+       ( 'SELECT * FROM '||OWNER||'.'||OBJECT_NAME||' WHERE ROWID = '''||ROWID_SELECT||''';' ) TABLE_SELECT
+   FROM
+       (
+           SELECT
+               O.OWNER OWNER,
+               O.OBJECT_NAME OBJECT_NAME,
+               S.ROW_WAIT_OBJ# ROW_WAIT_OBJ,
+               S.ROW_WAIT_FILE# ROW_WAIT_FILE,
+               S.ROW_WAIT_BLOCK# ROW_WAIT_BLOCK,
+               S.ROW_WAIT_ROW# ROW_WAIT_ROW,
+               DBMS_ROWID.ROWID_CREATE(1, S.ROW_WAIT_OBJ#, S.ROW_WAIT_FILE#, S.ROW_WAIT_BLOCK#, S.ROW_WAIT_ROW#) AS "ROWID_SELECT"
+           FROM
+               V$SESSION S,
+               DBA_OBJECTS O
+           WHERE
+               S.SID = NUMERO_SID
+               AND S.ROW_WAIT_OBJ# = O.OBJECT_ID
+       );
+   ```
+
+2. **Script 2: `sessoes_bloqueadas_atual.sql`**
+   - **Descrição**: Este script lista rapidamente todas as sessões de usuários que estão sofrendo bloqueio no momento.
+   - **Como executar**:
+     1. Conecte-se ao banco Oracle (11g ou superior) com permissão de leitura em `GV$SESSION`.
+     2. Execute a consulta diretamente sem necessidade de parâmetros.
+     3. Verifique a coluna `SID_RESPONSAVEL_BLOQUEIO` e `FINAL_BLOCKING_SESSION` para localizar a sessão causadora.
+
+   **Exemplo de Execução**:
+   ```sql
+   SET SERVEROUTPUT ON;
+   SET TIMING ON;
+   ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS';
+
+   SELECT 
+       INST_ID, SID, SERIAL#, USERNAME, MACHINE, OSUSER, MODULE, CLIENT_INFO, STATUS, BLOCKING_SESSION SID_RESPONSAVEL_BLOQUEIO, FINAL_BLOCKING_SESSION_STATUS, FINAL_BLOCKING_INSTANCE, FINAL_BLOCKING_SESSION, EVENT, SQL_ID, 'ALTER SYSTEM KILL SESSION '''||SID||','||SERIAL#||',@'||INST_ID||''' IMMEDIATE;' KILL 
+   FROM GV$SESSION 
+   WHERE BLOCKING_SESSION IS NOT NULL;
+   ```
+
+3. **Script 3: `holder_waiter_gv_lock.sql`**
+   - **Descrição**: Este script exibe de forma rápida e direta na view `GV$LOCK` quais sessões detêm o bloqueio ('Holder: <SID>`) e quais estão na fila aguardando ('Waiter: <SID>') para um mesmo recurso (ID1, ID2, TYPE).
+   - **Como executar**:
+     1. Conecte-se ao banco Oracle com acesso à view `GV$LOCK`.
+     2. Execute a consulta diretamente sem necessidade de parâmetros.
+
+   **Exemplo de Execução**:
+   ```sql
+   SET SERVEROUTPUT ON;
+   SET TIMING ON;
+   ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS';
+
+   SELECT decode(request,0,'Holder: ','Waiter: ')||sid sess,
+          id1, id2, lmode, request, type
+   FROM gv$lock
+   WHERE (id1, id2, type) in
+         (select id1, id2, type from gv$lock where request>0)
+   ORDER BY id1, request;
+   ```
+
+Escolha o script que melhor atende às suas necessidades e siga os passos de execução indicados.

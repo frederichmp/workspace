@@ -1,0 +1,48 @@
+
+CONTA
+------------------------------
+STARTUP_KILL
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+Valores que vao para KILL_SESSION (conferir contra a janela A):
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = <sid> (CHAR)
+DEFINE SERIAL	       = <serial> (CHAR)
+DEFINE USERNAME        = "STARTUP_DIAG" (CHAR)
+DEFINE PROGRAM	       = "<program>" (CHAR)
+DEFINE MACHINE	       = "<machine>" (CHAR)
+DEFINE LOGON_TIME      = "<logon_time>" (CHAR)
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+DEFINE ref = 61bf967236bde156e06310140a0a1007
+
+PL/SQL procedure successfully completed.
+
+old   5:     p_inst_id		   => &inst_id,
+new   5:     p_inst_id		   => 1,
+old   6:     p_sid		   => &sid,
+new   6:     p_sid		   => <sid>,
+old   7:     p_serial		   => &serial,
+new   7:     p_serial		   => <serial>,
+old   8:     p_username_esperado   => '&username',
+new   8:     p_username_esperado   => 'STARTUP_DIAG',
+old   9:     p_program_esperado    => '<program>',
+new   9:     p_program_esperado    => '<program>',
+old  10:     p_machine_esperado    => '&machine',
+new  10:     p_machine_esperado    => '<machine>',
+old  11:     p_logon_time_esperado => TO_DATE('&logon_time', 'YYYY-MM-DD HH24:MI:SS'),
+new  11:     p_logon_time_esperado => TO_DATE('<logon_time>', 'YYYY-MM-DD HH24:MI:SS'),
+ref=61bf967236bde156e06310140a0a1007 p_status=ENCERRADA
+
+PL/SQL procedure successfully completed.
+
+Na janela A: SELECT 1 FROM dual; deve dar ORA-03113 (sessao encerrada). Depois, janela C: @C_audita.sql

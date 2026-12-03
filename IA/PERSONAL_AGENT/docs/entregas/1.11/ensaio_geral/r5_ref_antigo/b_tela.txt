@@ -1,0 +1,28 @@
+
+CONTA
+------------------------------
+STARTUP_KILL
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+Valores que vao para KILL_SESSION (conferir contra a janela A):
+DEFINE INST_ID	       = "1" (CHAR)
+DEFINE SID	       = <sid> (CHAR)
+DEFINE SERIAL	       = <serial> (CHAR)
+DEFINE USERNAME        = "STARTUP_DIAG" (CHAR)
+DEFINE PROGRAM	       = "<program>" (CHAR)
+DEFINE MACHINE	       = "<machine>" (CHAR)
+DEFINE LOGON_TIME      = "<logon_time>" (CHAR)
+Os 7 valores batem com a janela A (sessao alvo descartavel)? Digite SIM para chamar: 
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+SP2-0606: Cannot create SPOOL file "ref.sql"
+Help: https://docs.oracle.com/error-help/db/sp2-0606/
+O/S Message: No such file or directory

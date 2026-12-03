@@ -1,0 +1,8 @@
+== passo 6 2026-12-03T14:54:19.4594975-03:00
+perfil User=[] Machine=[]
+processo 80140 streamlit.exe 12/03/2026 14:47:33 passo3=True
+processo 94580 python.exe 12/03/2026 14:47:33 passo3=True
+Test-Path settings.json [0]: True
+Test-Path settings.json [1]: True
+Test-Path settings.json [2]: True
+Select-String: 0 ocorrencias
