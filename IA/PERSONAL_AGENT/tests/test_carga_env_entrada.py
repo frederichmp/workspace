@@ -745,9 +745,17 @@ TEXTO_KILL_HABILITADO = (
 )
 
 
+_CANAL = {"cli": "CLI", "web": "WEB"}
+
+
 def _contagem_aviso_k6(dados, entrada, texto):
-    """(no log local, na saída da entrada): stderr da CLI com o prefixo, ou st.warning da Web em cada run."""
-    no_log = dados["avisos"].count(texto)
+    """(no log local, na saída da entrada): stderr da CLI com o prefixo, ou st.warning da Web em cada run.
+    AJ9 (plano 1.11-ensaio-geral-ajustes, expectativa alterada de propósito com autorização do responsável): no log,
+    o aviso de habilitado leva o canal da entrada; a saída (stderr e tela) continua com o texto puro."""
+    texto_log = texto
+    if texto == TEXTO_KILL_HABILITADO:
+        texto_log = texto + " Canal: " + _CANAL[entrada]
+    no_log = dados["avisos"].count(texto_log)
     if entrada == "cli":
         na_saida = dados["stderr"].count(f"[Sistema]: AVISO: {texto}")
     else:
@@ -797,4 +805,24 @@ def test_k6_t4_web_aviso_de_habilitado_em_todo_rerun(tmp_path):
     """K6-T4, P4 na Web: o aviso de subida habilitada aparece em todo rerun da sessão (como os da carga, C3)."""
     dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, env_extra={"OPS_KILL_PKG_VERSAO": "2"})
     assert [run["warning_tela"].count(TEXTO_KILL_HABILITADO) for run in dados["por_run"]] == [1, 1]
-    assert dados["avisos"].count(TEXTO_KILL_HABILITADO) == 1  # no log, uma vez por processo
+    assert dados["avisos"].count(TEXTO_KILL_HABILITADO + " Canal: WEB") == 1  # no log, uma vez por processo (AJ9)
+
+
+# --- Plano 1.11-ensaio-geral-ajustes, passo 3 (AJ9): o canal no log do aviso de kill habilitado ---------------------
+
+
+@pytest.mark.parametrize("entrada", ["cli", "web"])
+def test_aj9_canal_certo_no_log_do_aviso_de_habilitado(entrada, tmp_path):
+    """AJ9: a linha do log do aviso de subida habilitada traz o canal da entrada (" Canal: CLI" ou " Canal: WEB"),
+    uma vez por processo e sem outra variante; o texto da tela e o do stderr não mudam (a constante é a mesma)."""
+    dados = _rodar_k6(entrada, tmp_path, "aj9", "SENTINELA_FASE2=1\n", shell="2")
+    assert dados["ops_kill_pkg_versao"] == "2", dados["avisos"]
+    esperado = TEXTO_KILL_HABILITADO + " Canal: " + _CANAL[entrada]
+    variantes = [a for a in dados["avisos"] if a.startswith(TEXTO_KILL_HABILITADO)]
+    assert variantes == [esperado], variantes
+    if entrada == "cli":
+        assert dados["stderr"].count(f"[Sistema]: AVISO: {TEXTO_KILL_HABILITADO}\n") == 1
+        assert "Canal:" not in dados["stderr"]
+    else:
+        assert [run["warning_tela"].count(TEXTO_KILL_HABILITADO) for run in dados["por_run"]] == [1]
+        assert not any("Canal:" in w for run in dados["por_run"] for w in run["warning_tela"])

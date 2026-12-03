@@ -1,0 +1,79 @@
+# controle M_AJ9_MAIN_CANAL_DUPLICADO: '_AVISO_KILL_HABILITADO + " Canal: CLI")' -> '_AVISO_KILL_HABILITADO + " Canal: CLI Canal: CLI")'
+# 1 substituição; alvo src/main.py com 527 CRLF e 0 LF só
+
+F.F....F..                                                               [100%]
+================================== FAILURES ===================================
+______ test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-cli] ______
+
+entrada = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2698/test_k6_t4_aviso_de_subida_com0')
+conteudo_env = 'OPS_KILL_PKG_VERSAO=\n'
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    @pytest.mark.parametrize("conteudo_env", ["OPS_KILL_PKG_VERSAO=\n", "SENTINELA_FASE2=1\n"], ids=["env_declara", "env_sem_chave"])
+    def test_k6_t4_aviso_de_subida_com_o_kill_habilitado(entrada, tmp_path, conteudo_env):
+        """K6-T4, D1 e P4 (assinatura de produção, nas duas entradas; mata M_K6_SEM_AVISO_* e M_K6_ENV_HABILITA): com o
+        shell em "2", o kill sobe habilitado e há um aviso fixo de subida (no log e na saída da entrada), declare o .env
+        a chave ou não (a variável esquecida no perfil do Windows); nenhum aviso de descarte."""
+        dados = _rodar_k6(entrada, tmp_path, "shell_dois", conteudo_env, shell="2")
+        assert dados["ops_kill_pkg_versao"] == "2", dados["avisos"]
+>       assert _contagem_aviso_k6(dados, entrada, TEXTO_KILL_HABILITADO) == (1, 1)
+E       assert (0, 1) == (1, 1)
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:800: AssertionError
+_____ test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_sem_chave-cli] _____
+
+entrada = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2698/test_k6_t4_aviso_de_subida_com2')
+conteudo_env = 'SENTINELA_FASE2=1\n'
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    @pytest.mark.parametrize("conteudo_env", ["OPS_KILL_PKG_VERSAO=\n", "SENTINELA_FASE2=1\n"], ids=["env_declara", "env_sem_chave"])
+    def test_k6_t4_aviso_de_subida_com_o_kill_habilitado(entrada, tmp_path, conteudo_env):
+        """K6-T4, D1 e P4 (assinatura de produção, nas duas entradas; mata M_K6_SEM_AVISO_* e M_K6_ENV_HABILITA): com o
+        shell em "2", o kill sobe habilitado e há um aviso fixo de subida (no log e na saída da entrada), declare o .env
+        a chave ou não (a variável esquecida no perfil do Windows); nenhum aviso de descarte."""
+        dados = _rodar_k6(entrada, tmp_path, "shell_dois", conteudo_env, shell="2")
+        assert dados["ops_kill_pkg_versao"] == "2", dados["avisos"]
+>       assert _contagem_aviso_k6(dados, entrada, TEXTO_KILL_HABILITADO) == (1, 1)
+E       assert (0, 1) == (1, 1)
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:800: AssertionError
+___________ test_aj9_canal_certo_no_log_do_aviso_de_habilitado[cli] ___________
+
+entrada = 'cli'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2698/test_aj9_canal_certo_no_log_do0')
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    def test_aj9_canal_certo_no_log_do_aviso_de_habilitado(entrada, tmp_path):
+        """AJ9: a linha do log do aviso de subida habilitada traz o canal da entrada (" Canal: CLI" ou " Canal: WEB"),
+        uma vez por processo e sem outra variante; o texto da tela e o do stderr não mudam (a constante é a mesma)."""
+        dados = _rodar_k6(entrada, tmp_path, "aj9", "SENTINELA_FASE2=1\n", shell="2")
+        assert dados["ops_kill_pkg_versao"] == "2", dados["avisos"]
+        esperado = TEXTO_KILL_HABILITADO + " Canal: " + _CANAL[entrada]
+        variantes = [a for a in dados["avisos"] if a.startswith(TEXTO_KILL_HABILITADO)]
+>       assert variantes == [esperado], variantes
+E       AssertionError: ['Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI Canal: CLI']
+E       assert ['Encerrament...I Canal: CLI'] == ['Encerrament.... Canal: CLI']
+E         
+E         At index 0 diff: 'Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI Canal: CLI' != 'Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI'
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:822: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-cli]
+FAILED tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_sem_chave-cli]
+FAILED tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[cli]
+3 failed, 7 passed, 13 warnings in 47.57s

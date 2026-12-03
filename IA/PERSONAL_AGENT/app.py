@@ -160,7 +160,7 @@ if _CARREGOU_AGORA:  # avisos da carga: uma vez por processo, depois do basicCon
     if _ESTADO_ENV.get("kill_descartada"):  # fase 2, D1
         _log_carga.warning(_AVISO_KILL_DESCARTADA)
     if _ESTADO_ENV.get("kill_habilitado"):  # fase 2, P4: toda subida com o kill habilitado
-        _log_carga.warning(_AVISO_KILL_HABILITADO)
+        _log_carga.warning(_AVISO_KILL_HABILITADO + " Canal: WEB")  # AJ9: só o log ganha o canal
 
 # Importação das Ferramentas do Agente
 from tools.os_tools import (

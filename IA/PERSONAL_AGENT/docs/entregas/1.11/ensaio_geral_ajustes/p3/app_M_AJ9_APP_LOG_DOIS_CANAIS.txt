@@ -1,0 +1,35 @@
+# controle M_AJ9_APP_LOG_DOIS_CANAIS: '_AVISO_KILL_HABILITADO + " Canal: WEB")' -> '_AVISO_KILL_HABILITADO + " Canal: WEB"); _log_carga.warning(_AVISO_KILL_HABILITADO + " Canal: CLI")'
+# 1 substituição; alvo app.py com 974 CRLF e 0 LF só
+
+........F.                                                               [100%]
+================================== FAILURES ===================================
+___________ test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web] ___________
+
+entrada = 'web'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2692/test_aj9_canal_certo_no_log_do1')
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    def test_aj9_canal_certo_no_log_do_aviso_de_habilitado(entrada, tmp_path):
+        """AJ9: a linha do log do aviso de subida habilitada traz o canal da entrada (" Canal: CLI" ou " Canal: WEB"),
+        uma vez por processo e sem outra variante; o texto da tela e o do stderr não mudam (a constante é a mesma)."""
+        dados = _rodar_k6(entrada, tmp_path, "aj9", "SENTINELA_FASE2=1\n", shell="2")
+        assert dados["ops_kill_pkg_versao"] == "2", dados["avisos"]
+        esperado = TEXTO_KILL_HABILITADO + " Canal: " + _CANAL[entrada]
+        variantes = [a for a in dados["avisos"] if a.startswith(TEXTO_KILL_HABILITADO)]
+>       assert variantes == [esperado], variantes
+E       AssertionError: ['Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Con...O nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI']
+E       assert ['Encerrament.... Canal: CLI'] == ['Encerrament.... Canal: WEB']
+E         
+E         Left contains one more item: 'Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI'
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:822: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web]
+1 failed, 9 passed, 13 warnings in 47.78s

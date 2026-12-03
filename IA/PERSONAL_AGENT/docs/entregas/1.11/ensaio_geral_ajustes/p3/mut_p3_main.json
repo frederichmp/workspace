@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "M_AJ9_MAIN_CANAL_TROCADO",
+  "de": "_AVISO_KILL_HABILITADO + \" Canal: CLI\")",
+  "para": "_AVISO_KILL_HABILITADO + \" Canal: WEB\")"
+ },
+ {
+  "nome": "M_AJ9_MAIN_CANAL_REMOVIDO",
+  "de": "_AVISO_KILL_HABILITADO + \" Canal: CLI\")",
+  "para": "_AVISO_KILL_HABILITADO)"
+ },
+ {
+  "nome": "M_AJ9_MAIN_CANAL_DUPLICADO",
+  "de": "_AVISO_KILL_HABILITADO + \" Canal: CLI\")",
+  "para": "_AVISO_KILL_HABILITADO + \" Canal: CLI Canal: CLI\")"
+ },
+ {
+  "nome": "M_AJ9_MAIN_LOG_DUPLICADO_PURO",
+  "de": "_AVISO_KILL_HABILITADO + \" Canal: CLI\")",
+  "para": "_AVISO_KILL_HABILITADO + \" Canal: CLI\"); _log_carga.warning(_AVISO_KILL_HABILITADO)"
+ },
+ {
+  "nome": "M_AJ9_MAIN_LOG_DOIS_CANAIS",
+  "de": "_AVISO_KILL_HABILITADO + \" Canal: CLI\")",
+  "para": "_AVISO_KILL_HABILITADO + \" Canal: CLI\"); _log_carga.warning(_AVISO_KILL_HABILITADO + \" Canal: WEB\")"
+ },
+ {
+  "nome": "M_AJ9_MAIN_CANAL_NO_STDERR",
+  "de": "print(f\"[Sistema]: AVISO: {_AVISO_KILL_HABILITADO}\", file=sys.stderr)",
+  "para": "print(f\"[Sistema]: AVISO: {_AVISO_KILL_HABILITADO} Canal: CLI\", file=sys.stderr)"
+ },
+ {
+  "nome": "M_AJ9_MAIN_CONSTANTE",
+  "de": "\"Windows). Confira se é intencional.\"",
+  "para": "\"Windows). Confira se é intencional. Canal: CLI\""
+ }
+]

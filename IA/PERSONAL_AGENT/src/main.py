@@ -153,7 +153,7 @@ if _CARREGOU_AGORA:  # avisos da carga: uma vez por processo, depois do basicCon
         _log_carga.warning(_AVISO_KILL_DESCARTADA)
         print(f"[Sistema]: AVISO: {_AVISO_KILL_DESCARTADA}", file=sys.stderr)
     if _ESTADO_ENV.get("kill_habilitado"):  # fase 2, P4: toda subida com o kill habilitado
-        _log_carga.warning(_AVISO_KILL_HABILITADO)
+        _log_carga.warning(_AVISO_KILL_HABILITADO + " Canal: CLI")  # AJ9: só o log ganha o canal
         print(f"[Sistema]: AVISO: {_AVISO_KILL_HABILITADO}", file=sys.stderr)
 
 # 1. Importando as Ferramentas de SO
