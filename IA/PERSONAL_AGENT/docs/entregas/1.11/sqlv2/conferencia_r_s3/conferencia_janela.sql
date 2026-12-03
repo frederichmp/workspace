@@ -4,6 +4,12 @@
 -- entao o gerador do R-S3 nao serve. Sem digitacao: lista TODA tentativa registrada em OPS_KILL_AUDIT desde a
 -- instalacao atual do pacote (LAST_DDL_TIME de PKG_OPS_KILL) e cruza cada uma com GV$SESSION pelo trio completo.
 -- Conectar como STARTUPADMIN.
+-- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
+-- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE ON
+SET ESCAPE OFF
 SET PAGESIZE 100
 SET LINESIZE 250
 PROMPT Instalacao atual do pacote (as tentativas listadas sao as registradas depois dela):

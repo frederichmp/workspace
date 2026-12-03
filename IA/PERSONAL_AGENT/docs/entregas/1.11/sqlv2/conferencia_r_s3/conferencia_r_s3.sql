@@ -5,6 +5,12 @@
 -- Sem o log: escrever r_s3_defs.sql a mao com 4 linhas: DEFINE ref = <id_intervencao>, DEFINE inst_id = ...,
 -- DEFINE sid = ..., DEFINE serial = ... (valores da linha RESULTADO ou INTENCAO da intervencao).
 -- Conectar como STARTUPADMIN (le OPS_KILL_AUDIT e GV$SESSION).
+-- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
+-- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE ON
+SET ESCAPE OFF
 SET VERIFY OFF
 SET PAGESIZE 100
 SET LINESIZE 220

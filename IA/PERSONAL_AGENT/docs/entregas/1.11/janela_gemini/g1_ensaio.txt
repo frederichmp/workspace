@@ -1,0 +1,196 @@
+# G1 (1.11-janela-gemini): ensaio so leitura no MODELO (2026-12-02; conexao por script fora do repo, nao lido).
+# O wrapper NAO define WHENEVER: o comportamento e o do cabecalho comum dos scripts. Instant Client 23.
+# Casos: e1 conferencia_janela; e2 C sem defs.sql; e3 R-S3 sem r_s3_defs.sql; e4 A com SPOOL impossivel;
+# e5 pre-condicao v1 + A + B (para na prova da versao); e6 releitura do B isolada (bloco copiado do B_chama.sql).
+
+## Resumo (rc do SQL*Plus; FIM = o wrapper chegou ao PROMPT final)
+e1_conf_janela | rc=0 | chegou ao fim do wrapper: True | erros:  | esperado: rc=0, lista completa, FIM
+e2_c_sem_defs | rc=1 | chegou ao fim do wrapper: False | erros:  | esperado: rc<>0 em SP2-0310, sem FIM
+e3_rs3_sem_defs | rc=1 | chegou ao fim do wrapper: False | erros:  | esperado: rc<>0 em SP2-0310, sem FIM
+e4_a_spool_falha | rc=1 | chegou ao fim do wrapper: False | erros: SP2-0606 | esperado: rc<>0 em SP2-0606, sem 'defs.sql gerado', sem FIM
+e5_pre | rc=0 | chegou ao fim do wrapper: True | erros:  | esperado: ARGS_KILL_SESSION=4 (v1), FIM
+e5_ab | rc=1 | chegou ao fim do wrapper: False | erros: ORA-20002,ORA-06512 | esperado: A gera defs.sql; B para em ORA-20002, rc<>0, sem FIM
+e6a_ref_antigo | rc=1 | chegou ao fim do wrapper: False | erros: ORA-20004,ORA-06512 | esperado: rc<>0 em ORA-20004, sem FIM
+e6b_sem_ref | rc=1 | chegou ao fim do wrapper: False | erros:  | esperado: rc<>0 (SP2-0310 pelo OSERROR, ou ORA-20004), sem FIM
+e6c_ref_certo | rc=0 | chegou ao fim do wrapper: True | erros:  | esperado: RELEITURA_OK e FIM, rc=0
+
+## e1_conf_janela: saida
+Instalacao atual do pacote (as tentativas listadas sao as registradas depois dela):
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Ancora usada no filtro (MAX de LAST_DDL_TIME de PKG_OPS_KILL). DDL no pacote (permissoes, recompilacao manual
+ou automatica) ou rollback DEPOIS da tentativa movem a ancora e a tentativa some da lista (roteiro_janela.md).
+
+ANCORA
+-------------------
+2026-12-01 12:26:11
+
+Tentativas desde a ancora, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+
+ANCORA		    DT_EVENTO		SOLICITANTE															    INST_ID	   SID	SERIAL_NO STATUS_CODIGO
+------------------- ------------------- -------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ---------- ----------------------------------------
+CAMPOS_DIVERGENTES						 REF_APROVACAO							  SESSAO_PRESENTE CONCLUSAO
+---------------------------------------------------------------- ---------------------------------------------------------------- --------------- -----------------------------------------------------------------------
+2026-12-01 12:26:11 2026-12-01 12:40:00 STARTUP_KILL																  <inst> <sid> <serial> ENCERRADA
+																		0 ENCERRADA
+
+2026-12-01 12:26:11 2026-12-01 12:40:01 STARTUP_KILL																  <inst> <sid> <serial> ALVO_NAO_ENCONTRADO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:40:01 STARTUP_KILL																  <inst> <sid> <serial> PROPRIA_SESSAO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:47:07 STARTUP_KILL																  <inst> <sid> <serial> ENCERRADA
+																		0 ENCERRADA
+
+2026-12-01 12:26:11 2026-12-01 12:47:07 STARTUP_KILL																  <inst> <sid> <serial> ALVO_NAO_ENCONTRADO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:47:08 STARTUP_KILL																  <inst> <sid> <serial> PROPRIA_SESSAO
+																		0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+
+6 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+FIM_DO_WRAPPER
+### e1_conf_janela/j7_conferencia_janela.txt
+Instalacao atual do pacote (as tentativas listadas sao as registradas depois dela):
+
+OBJECT_TYPE             STATUS  LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY            VALID   2026-12-01 12:26:11
+PACKAGE                 VALID   2026-12-01 12:26:11
+
+Ancora usada no filtro (MAX de LAST_DDL_TIME de PKG_OPS_KILL). DDL no pacote (permissoes, recompilacao manual
+ou automatica) ou rollback DEPOIS da tentativa movem a ancora e a tentativa some da lista (roteiro_janela.md).
+
+ANCORA
+-------------------
+2026-12-01 12:26:11
+
+Tentativas desde a ancora, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+
+ANCORA              DT_EVENTO           SOLICITANTE                                                                                                                         INST_ID        SID  SERIAL_NO STATUS_CODIGO
+------------------- ------------------- -------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ---------- ----------------------------------------
+CAMPOS_DIVERGENTES                                               REF_APROVACAO                                                    SESSAO_PRESENTE CONCLUSAO
+---------------------------------------------------------------- ---------------------------------------------------------------- --------------- -----------------------------------------------------------------------
+2026-12-01 12:26:11 2026-12-01 12:40:00 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> ENCERRADA
+                                                                                                                                                0 ENCERRADA
+
+2026-12-01 12:26:11 2026-12-01 12:40:01 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> ALVO_NAO_ENCONTRADO
+                                                                                                                                                0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:40:01 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> PROPRIA_SESSAO
+                                                                                                                                                0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:47:07 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> ENCERRADA
+                                                                                                                                                0 ENCERRADA
+
+2026-12-01 12:26:11 2026-12-01 12:47:07 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> ALVO_NAO_ENCONTRADO
+                                                                                                                                                0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+2026-12-01 12:26:11 2026-12-01 12:47:08 STARTUP_KILL                                                                                                                              <inst> <sid> <serial> PROPRIA_SESSAO
+                                                                                                                                                0 NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+
+
+6 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+
+## e2_c_sem_defs: saida
+O/S Message: No such file or directory
+
+## e3_rs3_sem_defs: saida
+O/S Message: No such file or directory
+
+## e4_a_spool_falha: saida
+SP2-0606: Cannot create SPOOL file "defs.sql"
+Help: https://docs.oracle.com/error-help/db/sp2-0606/
+O/S Message: No such file or directory
+
+## e5_ab: saida
+DEFINE inst_id = 1
+DEFINE sid = <redigido>
+DEFINE serial = <redigido>
+DEFINE username = "STARTUPADMIN"
+DEFINE program = <redigido>
+DEFINE machine = <redigido>
+DEFINE logon_time = <redigido>
+
+defs.sql gerado. Conferir o conteudo abaixo e deixar ESTA janela aberta (ela e o alvo).
+DEFINE inst_id = 1
+DEFINE sid = <redigido>
+DEFINE serial = <redigido>
+DEFINE username = "STARTUPADMIN"
+DEFINE program = <redigido>
+DEFINE machine = <redigido>
+DEFINE logon_time = <redigido>
+
+
+DECLARE
+*
+ERROR at line 1:
+ORA-20002: PKG_OPS_KILL nao e o v2 (9 argumentos). PARAR: o pacote nao foi chamado.
+ORA-06512: at line 10
+### e5_ab/defs.sql
+DEFINE inst_id = 1
+DEFINE sid = <redigido>
+DEFINE serial = <redigido>
+DEFINE username = "STARTUPADMIN"
+DEFINE program = <redigido>
+DEFINE machine = <redigido>
+DEFINE logon_time = <redigido>
+
+## e5_pre: saida
+ARGS_KILL_SESSION=4
+FIM_DO_WRAPPER
+
+## e6a_ref_antigo: saida
+PL/SQL procedure successfully completed.
+
+old   2:   IF NVL('&ref', '-') <> :v_ref THEN
+new   2:   IF NVL('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '-') <> :v_ref THEN
+BEGIN
+*
+ERROR at line 1:
+ORA-20004: ref.sql nao confere com a ref gerada. PARAR: o pacote nao foi
+chamado.
+ORA-06512: at line 3
+### e6a_ref_antigo/ref.sql
+DEFINE ref = bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+## e6b_sem_ref: saida
+PL/SQL procedure successfully completed.
+
+O/S Message: No such file or directory
+
+## e6c_ref_certo: saida
+PL/SQL procedure successfully completed.
+
+old   2:   IF NVL('&ref', '-') <> :v_ref THEN
+new   2:   IF NVL('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '-') <> :v_ref THEN
+
+PL/SQL procedure successfully completed.
+
+RELEITURA_OK
+FIM_DO_WRAPPER
+### e6c_ref_certo/ref.sql
+DEFINE ref = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+## Leitura (sessao principal, claude-opus-5-5)
+- e2, e3, e6b: o arquivo do @ ausente encerrou o SQL*Plus com rc=1 pelo WHENEVER OSERROR do cabecalho. Este cliente
+  (Instant Client 23, -S) mostrou so "O/S Message: No such file or directory", sem o codigo SP2-0310. Em e6b o
+  encerramento veio ANTES da comparacao da ref: a chamada nunca seria alcancada.
+- e4: SPOOL impossivel (SP2-0606) encerrou o A antes de "defs.sql gerado" e do HOST type (sem defs.sql antigo exibido).
+- e5: pre-condicao v1 confirmada (4 argumentos); o B com o cabecalho novo leu o defs.sql e parou na prova da versao
+  (ORA-20002), antes do ponto de parada e da chamada.
+- e6a: ref.sql de outra rodada -> ORA-20004 antes da chamada; e6c: ref.sql certo -> segue.
+- e1: a conferencia_janela.sql com o cabecalho roda inteira (rc=0), ancora 2026-12-01 12:26:11 e as 6 tentativas.
+- Conclusao: o WHENEVER OSERROR pega SP2-0606 e o @ ausente neste cliente (o que a triagem marcou como so documentado).

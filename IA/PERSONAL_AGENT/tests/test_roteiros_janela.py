@@ -383,3 +383,54 @@ def test_l1_janela_b_nao_tem_comando_direto_de_encerramento():
     assert "KILL SESSION" not in codigo.replace("KILL_SESSION", "")
     achados = [p for p in _ESCRITA if re.search(rf"\b{p}\b", codigo)]
     assert achados == [], achados
+
+
+# --- Plano 1.11-janela-gemini, G1 (J-04 e J-05(3) da revisão do Gemini) ---
+_CABECALHO = ["WHENEVER OSERROR EXIT FAILURE", "WHENEVER SQLERROR EXIT FAILURE ROLLBACK", "SET DEFINE ON", "SET ESCAPE OFF"]
+_SCRIPTS_JANELA = [_KILL / "A_gera_defs.sql", _KILL / "B_chama.sql", _KILL / "C_audita.sql",
+                   _R_S3 / "conferencia_janela.sql", _R_S3 / "conferencia_r_s3.sql"]
+
+
+@pytest.mark.parametrize("caminho", _SCRIPTS_JANELA, ids=lambda p: p.name)
+def test_g1_cabecalho_comum_no_topo_e_sem_contorno(caminho):
+    """G1 (J-04, J-05(3); M_J6a, M_J6b): os 4 primeiros comandos são o cabeçalho comum, nesta ordem; há um só WHENEVER
+    de cada tipo e nenhum outro SET de DEFINE, SCAN ou ESCAPE no arquivo (abreviações incluídas)."""
+    linhas = [l.strip() for l in _sem_comentarios(_ler(caminho)).split("\n") if l.strip()]
+    assert linhas[:4] == _CABECALHO, linhas[:4]
+    assert len([l for l in linhas if re.match(r"WHENEVER\s+OSERROR\b", l, re.I)]) == 1
+    assert len([l for l in linhas if re.match(r"WHENEVER\s+SQLERROR\b", l, re.I)]) == 1
+    sets = [l for l in linhas if re.match(r"SET\s+(DEF(I(N(E)?)?)?|SCAN|ESC(A(P(E)?)?)?)\b", l, re.I)]
+    assert sets == ["SET DEFINE ON", "SET ESCAPE OFF"], sets
+
+
+def test_g1_b_rele_o_ref_sql_antes_da_chamada():
+    """G1 (J-04): a sentinela da ref vem com as outras, antes do @defs.sql; depois do SPOOL OFF do ref.sql, o B relê o
+    arquivo e para (-20004) se a ref lida não for a gerada, sempre antes da chamada."""
+    sql = _ler(_KILL / "B_chama.sql")
+    assert sql.index("DEFINE ref = NAO_DEFINIDO") < sql.index("@defs.sql")
+    pos_spool_off = sql.index("SPOOL OFF", sql.index("SPOOL ref.sql"))
+    pos_rele = sql.index("\n@ref.sql\n")
+    pos_compara = sql.index("IF NVL('&ref', '-') <> :v_ref THEN")
+    pos_raise = sql.index("RAISE_APPLICATION_ERROR(-20004", pos_compara)
+    pos_chamada = sql.index("OPS_OWNER.PKG_OPS_KILL.KILL_SESSION(")
+    assert pos_spool_off < pos_rele < pos_compara < pos_raise < pos_chamada
+    assert sql.count("@ref.sql") == 1 and sql.count("RAISE_APPLICATION_ERROR(-20004") == 1
+
+
+def test_g1_a_spool_do_defs_envolve_so_o_select():
+    """G1 (M_J5): entre SPOOL defs.sql e o primeiro SPOOL OFF há só o SELECT dos 7 DEFINE, inteiro (até o ';')."""
+    sql = _ler(_KILL / "A_gera_defs.sql")
+    ini = sql.index("SPOOL defs.sql\n")
+    trecho = sql[ini:sql.index("SPOOL OFF", ini)]
+    assert re.fullmatch(r"SPOOL defs\.sql\nSELECT 'DEFINE inst_id = '[^;]*;\n", trecho), trecho
+    assert trecho.rstrip().endswith("INSTR(username || program || machine, '''') = 0;")
+
+
+def test_g1_roteiro_conferencia_em_sessao_propria_e_aborto():
+    """G1 (decisão 2 da triagem): a conferência roda em sessão SQL*Plus própria, e o arquivo com o erro de um aborto
+    conta como gravado para o rollback."""
+    texto = _ROTEIRO.read_bytes().decode("utf-8")
+    paragrafo = texto[texto.index("O rollback só começa com esse arquivo gravado."):]
+    paragrafo = paragrafo[:paragrafo.index("\n")]
+    assert "**sessão SQL\\*Plus própria**" in paragrafo
+    assert "o `j7_conferencia_janela.txt` com o erro conta como gravado" in paragrafo

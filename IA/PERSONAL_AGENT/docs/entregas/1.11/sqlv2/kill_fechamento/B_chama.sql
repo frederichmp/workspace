@@ -1,9 +1,14 @@
 -- Kill manual de fechamento da janela, JANELA B (plano 1.11-janela-lacunas, L1; A2 do ensaio 4.1).
 -- Conectar como STARTUP_KILL, na MESMA pasta da janela A, depois de rodar A_gera_defs.sql la.
 -- Ordem: sentinelas -> defs.sql -> prova da versao (9 argumentos) -> PONTO DE PARADA (digitar SIM) ->
--- ref.sql para a janela C -> chamada (esperado ENCERRADA). Erro antes da chamada encerra o SQL*Plus sem chamar o pacote.
+-- ref.sql para a janela C -> releitura do ref.sql -> chamada (esperado ENCERRADA). Erro antes da chamada encerra o SQL*Plus sem chamar o pacote.
 -- Usar uma pasta NOVA e vazia por rodada: defs.sql e ref.sql de rodada anterior nao podem estar la.
+-- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
+-- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE ON
+SET ESCAPE OFF
 SET SERVEROUTPUT ON
 SET VERIFY OFF
 
@@ -15,6 +20,7 @@ DEFINE username = NAO_DEFINIDO
 DEFINE program = NAO_DEFINIDO
 DEFINE machine = NAO_DEFINIDO
 DEFINE logon_time = NAO_DEFINIDO
+DEFINE ref = NAO_DEFINIDO
 @defs.sql
 
 -- Prova da versao instalada: KILL_SESSION com 9 argumentos (v2), sem sobrecarga e sem DEFAULT.
@@ -67,6 +73,16 @@ SPOOL OFF
 SET HEADING ON
 SET FEEDBACK ON
 SET PAGESIZE 100
+
+-- Releitura (plano 1.11-janela-gemini, G1): o ref.sql gravado tem de devolver a mesma ref. SPOOL que falhou,
+-- arquivo antigo ou ausente: PARAR antes da chamada (o cabecalho encerra em erro de SO; o RAISE cobre o resto).
+@ref.sql
+BEGIN
+  IF NVL('&ref', '-') <> :v_ref THEN
+    RAISE_APPLICATION_ERROR(-20004, 'ref.sql nao confere com a ref gerada. PARAR: o pacote nao foi chamado.');
+  END IF;
+END;
+/
 
 -- Chamada. Esperado: p_status = ENCERRADA.
 DECLARE

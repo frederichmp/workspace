@@ -2,6 +2,12 @@
 -- Conectar como STARTUPADMIN, na MESMA pasta, depois de B_chama.sql (que gravou ref.sql antes da chamada).
 -- Esperado: 1 linha ENCERRADA (campos_divergentes nulo) e a sessao alvo ausente em GV$SESSION.
 -- Sentinelas (C7, F1): sem defs.sql ou ref.sql, as consultas falham ou nao acham linha; nada e perguntado.
+-- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
+-- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE ON
+SET ESCAPE OFF
 SET VERIFY OFF
 SET PAGESIZE 100
 SET LINESIZE 200

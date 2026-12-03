@@ -112,7 +112,7 @@ Se o pacote ficar INVALID, a saída é o rollback, não a recompilação manual.
 - `@conferencia_janela.sql` (de `docs\entregas\1.11\sqlv2\conferencia_r_s3\`);
 - `SPOOL OFF`.
 
-O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit.
+O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência roda numa **sessão SQL\*Plus própria**: o cabeçalho comum dos scripts da janela (`WHENEVER` e `SET`) continua valendo na sessão depois do `@`. Se a conferência **abortar por erro** (o cabeçalho encerra o SQL\*Plus no primeiro erro, por exemplo de privilégio), o `j7_conferencia_janela.txt` com o erro conta como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).
 
 | Passo | Situação | Ação |
 |---|---|---|

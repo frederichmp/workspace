@@ -5,6 +5,12 @@
 -- SO LEITURA: le a propria linha em GV$SESSION e grava os 7 DEFINE em defs.sql, sem digitacao (P1-a).
 -- Valor com aspas simples ou duplas nao e suportado: nesse caso a consulta nao devolve linha, o defs.sql
 -- sai vazio e a janela B para nas sentinelas (o bloco nao compila).
+-- Cabecalho comum da janela (plano 1.11-janela-gemini, G1): erro de SO (SPOOL ou @ que falha) ou de SQL encerra o
+-- SQL*Plus; substituicao sempre com & e sem caractere de escape, qualquer que seja o login.sql ou a sessao anterior.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE ON
+SET ESCAPE OFF
 SET ECHO OFF
 SET VERIFY OFF
 SET HEADING OFF
