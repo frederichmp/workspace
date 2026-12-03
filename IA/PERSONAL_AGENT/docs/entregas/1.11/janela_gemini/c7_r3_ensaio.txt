@@ -1,0 +1,26 @@
+# C7 de 1.11-janela-gemini, R3: ensaio sem banco (sqlplus -S -L /nolog), 2026-12-03 ~01:05 -03:00, sessao principal.
+# SQL*Plus do Instant Client 23.26. Pasta de rascunho fora do repositorio. Entrada do ACCEPT: "SIM" pelo stdin.
+# login.sql hostil (via SQLPATH so do processo): SET TERMOUT OFF / SET ECHO ON.
+# p.sql = cabecalho comum do G1 (WHENEVER OSERROR EXIT FAILURE; WHENEVER SQLERROR EXIT FAILURE ROLLBACK; SET DEFINE ON;
+#         SET ESCAPE OFF) + DEFINE sid = 123 / DEFINE sid / UNDEFINE confirma / ACCEPT confirma CHAR PROMPT 'Confirma (SIM)? '
+#         / PROMPT confirma=[&confirma] / SPOOL r.sql / PROMPT DEFINE ref = abc / SPOOL OFF / EXIT.
+# Variante b = a mesma, com SET TERMOUT ON e SET ECHO OFF logo depois do cabecalho do G1.
+
+=== a: cabecalho G1, com o login.sql hostil  rc=0
+  tela: (nada: nem a lista do DEFINE, nem o prompt do ACCEPT, nem o PROMPT; o SIM do stdin foi consumido)
+  r.sql: DEFINE ref = abc
+
+=== b: cabecalho G1 + SET TERMOUT ON / SET ECHO OFF, com o login.sql hostil  rc=0
+  tela: DEFINE SID	       = "123" (CHAR)
+  tela: Confirma (SIM)? confirma=[SIM]
+  tela: DEFINE ref = abc
+  r.sql: DEFINE ref = abc
+
+=== a0 (controle): cabecalho G1, sem login.sql (SQLPATH de usuario e de maquina: nao definido)  rc=0
+  tela: DEFINE SID	       = "123" (CHAR)
+  tela: Confirma (SIM)? confirma=[SIM]
+  tela: DEFINE ref = abc
+
+Conclusao: o R3 se confirma para o TERMOUT. Um login.sql com SET TERMOUT OFF esconde a lista dos valores e o prompt do
+ponto de parada do B_chama.sql, sem erro. O ECHO ON nao sujou o r.sql neste ensaio. SET TERMOUT ON e SET ECHO OFF no
+cabecalho neutralizam os dois. A mudanca do cabecalho nos 6 scripts fica PENDENTE de decisao do responsavel.

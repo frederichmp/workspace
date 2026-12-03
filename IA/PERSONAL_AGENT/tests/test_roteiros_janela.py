@@ -606,7 +606,13 @@ def test_g4_conferencia_7c_salva_e_encerrada():
     pos = [c7[1].index(t) for t in ("`SPOOL j7_conferencia_janela.txt`", "`@conferencia_janela.sql`", "`SPOOL OFF`")]
     assert pos == sorted(pos), pos
     assert r"numa sessão SQL\*Plus própria como STARTUPADMIN" in c7[1]
-    assert c7[2] == "a última tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA"
+    # C7 de 1.11-janela-gemini (F3): expectativa alterada de propósito. A 7c só vale com a lista partindo do t0 da
+    # rodada; sem isso, uma ENCERRADA de antes da janela fecharia o passo 7 (e a decisão 1) como sucesso.
+    assert c7[2] == ("`referencia` = `T0 (t0.sql)` e `inicio_da_lista` igual ao t0 anotado no `j_veredito.md`; a última "
+                     "tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA. Com outra `referencia` ou outro "
+                     "início, a lista pode trazer tentativas de antes da janela: refazer a 7c na pasta da rodada, sem "
+                     "valer a decisão 1 (C7 de `1.11-janela-gemini`, F3)"), c7[2]
+    assert "**na pasta da rodada**" in c7[1]
     assert c7[4] == "`j7_conferencia_janela.txt`"
 
 
@@ -655,6 +661,8 @@ def test_g5_passo7_desconhecido_conferencia_e_acao_por_conclusao():
     linha = linhas[0]
     marcos = ["**Primeiro a conferência da janela**", "**com a saída salva em `j7_conferencia_janela.txt`** (linha 7c)",
               "Nada roda na janela do pytest enquanto isso",
+              "**Só vale a conferência com `referencia` = `T0 (t0.sql)` e `inicio_da_lista` igual ao t0 anotado** "
+              "(linha 7c; sem isso, refazê-la na pasta da rodada)",
               "**ENCERRADA**, com a sessão ausente da `GV$SESSION`: **fecha como sucesso, sem repetir o kill**",
               "**`MARCADA, AINDA PRESENTE`**: repetir só a conferência a cada 1 minuto, **no máximo 3 repetições**",
               "**qualquer outra conclusão, ou ainda MARCADA depois da 3ª repetição**: **rollback** pela seção Rollback, "
@@ -684,11 +692,15 @@ def test_g5_rollback_passo1_corpo_desliga_e_confere_antes_do_3():
     for trecho in ["fechar a janela do pytest (passo 6)", "pará-las e subir sem `OPS_KILL_PKG_VERSAO`",
                    "**Antes do passo 3, conferir no PowerShell**",
                    "`Get-CimInstance Win32_Process -Filter \"Name = 'python.exe' OR Name = 'streamlit.exe'\"`",
-                   r"`Where-Object { $_.CommandLine -match 'src\.main|app\.py' }`", "`Select-Object ProcessId, CreationDate`",
+                   # C7 de 1.11-janela-gemini (F1, F2): padrão e Select-String alterados de propósito.
+                   r"`Where-Object { $_.CommandLine -match 'main\.py|src\.main|app\.py' }`",
+                   "`Select-Object ProcessId, CreationDate`",
                    "`Stop-Process -Id <ProcessId>`", "A linha de comando completa não vai para a evidência (L57)",
                    "`[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'User')`",
                    "`[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'Machine')`",
-                   r'''`Select-String -Path "$env:APPDATA\Code\User\settings.json", ".vscode\settings.json" -Pattern 'OPS_KILL_PKG_VERSAO'`''',
+                   "**nada no terminal do VS Code**, **na raiz do projeto:**",
+                   r'''`Select-String -Path "$env:APPDATA\Code\User\settings.json", ".vscode\settings.json", "..\..\.vscode\settings.json" -Pattern 'OPS_KILL_PKG_VERSAO' -ErrorAction Stop`''',
+                   "Erro de arquivo não encontrado é falha da conferência, não \"sem resultado\"",
                    "`terminal.integrated.env.windows`", "**sem começar o passo 3**"]:
         assert trecho in corpo, trecho
     assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=\s*\"?2|manter a CLI", corpo)
@@ -933,3 +945,50 @@ def test_g9_roteiro_hora_local_linha_ignorada_e_intencao():
     for trecho in ["a comparação é pela **hora local**", "Se o gerador avisar **linha ignorada**",
                    "o gerador usa a INTENCAO da mesma intervenção e avisa: o resultado vem só da auditoria"]:
         assert trecho in secao, trecho
+
+
+# --- Plano 1.11-janela-gemini, C7 (F1, F2, F3 e F5 do seguranca): roteiro e textos ---
+def _corpo_rollback_passo1():
+    texto = _ler_roteiro()
+    rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+    return rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
+
+
+def test_c7_f1_filtro_de_processos_acha_todas_as_subidas():
+    """C7 F1 (J-03 (3)): o padrão do filtro de processos acha a CLI subida como módulo ou como arquivo (src/main.py põe
+    a raiz no sys.path) e a Web, e não acha o pytest."""
+    padroes = re.findall(r"\$_\.CommandLine -match '([^']+)'", _corpo_rollback_passo1())
+    assert len(padroes) == 1, padroes
+    rx = re.compile(padroes[0], re.IGNORECASE)
+    for cmd in ["python -m src.main", r"python src\main.py", r'"C:\venv\Scripts\python.exe" c:/proj/src/main.py',
+                "python main.py", "streamlit run app.py", r"python -m streamlit run C:\x\app.py"]:
+        assert rx.search(cmd), cmd
+    assert not rx.search("python -m pytest -q tests/test_oracle_kill.py")
+
+
+def test_c7_f2_passo6_confere_processos_e_vscode_como_o_rollback():
+    """C7 F2 (J-01 (b)): o passo 6 confere também processos antigos e o terminal do VS Code, pelas conferências do
+    passo 1 do rollback, na raiz do projeto; o Select-String falha fechado e cobre a raiz do Workspace."""
+    p6 = {c[0]: c for c in _passos()}["6"]
+    assert ("**na raiz do projeto, também as conferências de processos e do terminal do VS Code do passo 1 da seção "
+            "Rollback**") in p6[2]
+    assert "só aparecem os processos da CLI e da Web subidos no passo 3 (`CreationDate`)" in p6[2]
+    assert "nenhum `settings.json` cita a variável" in p6[2]
+    corpo = _corpo_rollback_passo1()
+    sel = re.findall(r"`Select-String [^`]+`", corpo)
+    assert len(sel) == 1 and sel[0].endswith("-ErrorAction Stop`"), sel
+    for caminho in [r'"$env:APPDATA\Code\User\settings.json"', r'".vscode\settings.json"',
+                    r'"..\..\.vscode\settings.json"']:
+        assert caminho in sel[0], caminho
+
+
+def test_c7_f5_textos_atualizados_depois_do_g1_e_do_g6():
+    """C7 F5: a C sem ref.sql/defs.sql encerra por erro de arquivo (G1); a conferência da janela parte do t0 (G6)."""
+    texto = _ler_roteiro()
+    assert ("Se a C encerrar com erro de arquivo (sem `ref.sql` ou `defs.sql`, pelo cabeçalho comum) ou mostrar "
+            "`NAO_DEFINIDO`") in texto
+    assert "Se a C mostrar `NAO_DEFINIDO`" not in texto
+    assert ("lista toda tentativa registrada desde o t0 da rodada (`t0.sql` da pasta) ou, sem ele, desde a instalação "
+            "do pacote (âncora `LAST_DDL_TIME`)") in texto
+    c = _ler(_KILL / "C_audita.sql")
+    assert "as consultas falham ou nao acham linha" not in c and "o @ falha e o cabecalho comum (G1) encerra" in c
