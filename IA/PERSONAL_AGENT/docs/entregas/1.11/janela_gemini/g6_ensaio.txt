@@ -1,0 +1,193 @@
+# G6 (1.11-janela-gemini): ensaio so leitura no MODELO (2026-12-03; conexao por script fora do repo, nao lido;
+# porta 1521 testada antes). Wrapper sem WHENEVER: vale o cabecalho dos scripts. Instant Client 23.
+# Casos: h1 t0_janela.sql em pasta vazia; h2 o mesmo com t0.sql ja existente (SPOOL CREATE); h3 conferencia sem
+# t0.sql; h4 com o t0.sql do h1; h4b com um t0 antigo (2026-11-01), para ver linhas reais com mensagem e status;
+# h5 @ ausente depois da conferencia (rearme do OSERROR EXIT); h6 t0.sql malformado; h7 t0 contra o relogio.
+
+## Resumo (rc do SQL*Plus; FIM = o wrapper chegou ao PROMPT final)
+h1_t0_pasta_vazia | rc=0 | FIM: True | erros:  | 'DEFINE T0' na saida: True | esperado: rc=0, t0.sql com uma linha DEFINE t0, FIM
+h1_t0_pasta_vazia | t0.sql: 1 linha(s) nao vazia(s); formato DEFINE t0 = "AAAA-MM-DD HH24:MI:SS.FF6": True
+h2_t0_ja_existe | rc=1 | FIM: False | erros: SP2-0771 | esperado: SPOOL CREATE recusa; rc<>0 (OSERROR) e sem FIM; t0.sql inalterado
+h2_t0_ja_existe | t0.sql inalterado (sha256 igual ao do h1): True
+h3_conf_sem_t0 | rc=0 | FIM: True | erros: SP2-0310 | 'ANCORA LAST_DDL_TIME (sem t0.sql)' na saida: True | esperado: rc=0, referencia ANCORA LAST_DDL_TIME, FIM
+h4_conf_com_t0 | rc=0 | FIM: True | erros:  | 'T0 (t0.sql)' na saida: True | esperado: rc=0, referencia T0, FIM
+h4b_conf_t0_antigo | rc=0 | FIM: True | erros:  | 'T0 (t0.sql)' na saida: True | esperado: rc=0, referencia T0, lista com as tentativas desde 2026-11-01 (mensagem e status_sessao), FIM
+h5_rearme_oserror | rc=1 | FIM: False | erros: SP2-0310 | 'ANCORA LAST_DDL_TIME (sem t0.sql)' na saida: True | esperado: conferencia ok; o @ ausente depois dela encerra (OSERROR EXIT rearmado): rc<>0, sem FIM
+h6_t0_malformado | rc=1 | FIM: False | erros: ORA-01841 | esperado: TO_TIMESTAMP falha: ORA-01841 ou similar, rc<>0, sem FIM
+h7_t0_vs_relogio | rc=0 | FIM: True | erros:  | 't0<=agora(servidor): SIM; diferenca em segundos < 600: SIM' na saida: True | esperado: SIM e SIM, FIM
+
+## h1_t0_pasta_vazia: saida
+DEFINE t0 = "2026-12-03 00:17:14.206138"
+t0.sql gravado na pasta atual. Anotar o valor abaixo no j_veredito.md:
+DEFINE T0	       = "2026-12-03 00:17:14.206138" (CHAR)
+FIM_DO_WRAPPER
+
+## h2_t0_ja_existe: saida
+SP2-0771: File "t0.sql" already exists.
+Use another name or "SPOOL filename[.ext] REPLACE"
+Help: https://docs.oracle.com/error-help/db/sp2-0771/
+O/S Message: No such file or directory
+
+## h3_conf_sem_t0: saida
+SP2-0310: unable to open file "t0.sql"
+Help: https://docs.oracle.com/error-help/db/sp2-0310/
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN 'NAO_DEFINIDO' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('NAO_DEFINIDO', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA			   INICIO_DA_LISTA	      ANCORA
+---------------------------------- -------------------------- -------------------
+ANCORA LAST_DDL_TIME (sem t0.sql)  2026-12-01 12:26:11.000000 2026-12-01 12:26:11
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+[lista redigida (L57: sid, serial e mensagem); cabecalho com colunas: INICIO_DA_LISTA DT_EVENTO SOLICITANTE INST_ID SID SERIAL_NO STATUS_CODIGO CAMPOS_DIVERGENTES REF_APROVACAO SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO MENSAGEM]
+[linhas de dados: 6; por status_codigo: {'ALVO_NAO_ENCONTRADO': 2, 'ENCERRADA': 2, 'PROPRIA_SESSAO': 2}; por conclusao: {'ENCERRADA': 2, 'NAO ENCERRADA PELO PACOTE (recusa)': 4}]
+6 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+FIM_DO_WRAPPER
+
+## h4_conf_com_t0: saida
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN '2026-12-03 00:17:14.206138' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-12-03 00:17:14.206138', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA			   INICIO_DA_LISTA	      ANCORA
+---------------------------------- -------------------------- -------------------
+T0 (t0.sql)			   2026-12-03 00:17:14.206138 2026-12-01 12:26:11
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+[lista redigida (L57: sid, serial e mensagem); cabecalho com colunas: (sem cabecalho)]
+[linhas de dados: 0; por status_codigo: {}; por conclusao: {}]
+no rows selected
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+FIM_DO_WRAPPER
+
+## h4b_conf_t0_antigo: saida
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN '2026-11-01 00:00:00.000000' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-11-01 00:00:00.000000', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA			   INICIO_DA_LISTA	      ANCORA
+---------------------------------- -------------------------- -------------------
+T0 (t0.sql)			   2026-11-01 00:00:00.000000 2026-12-01 12:26:11
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+[lista redigida (L57: sid, serial e mensagem); cabecalho com colunas: INICIO_DA_LISTA DT_EVENTO SOLICITANTE INST_ID SID SERIAL_NO STATUS_CODIGO CAMPOS_DIVERGENTES REF_APROVACAO SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO MENSAGEM]
+[linhas de dados: 35; por status_codigo: {'ALVO_DIVERGENTE': 5, 'ALVO_NAO_ENCONTRADO': 11, 'ENCERRADA': 8, 'PARAM_INVALIDO': 5, 'PROPRIA_SESSAO': 4, 'USUARIO_PROTEGIDO': 2}; por conclusao: {'ENCERRADA': 8, 'NAO ENCERRADA PELO PACOTE (recusa)': 27}]
+35 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+FIM_DO_WRAPPER
+
+## h5_rearme_oserror: saida
+SP2-0310: unable to open file "t0.sql"
+Help: https://docs.oracle.com/error-help/db/sp2-0310/
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN 'NAO_DEFINIDO' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('NAO_DEFINIDO', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA			   INICIO_DA_LISTA	      ANCORA
+---------------------------------- -------------------------- -------------------
+ANCORA LAST_DDL_TIME (sem t0.sql)  2026-12-01 12:26:11.000000 2026-12-01 12:26:11
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+[lista redigida (L57: sid, serial e mensagem); cabecalho com colunas: INICIO_DA_LISTA DT_EVENTO SOLICITANTE INST_ID SID SERIAL_NO STATUS_CODIGO CAMPOS_DIVERGENTES REF_APROVACAO SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO MENSAGEM]
+[linhas de dados: 6; por status_codigo: {'ALVO_NAO_ENCONTRADO': 2, 'ENCERRADA': 2, 'PROPRIA_SESSAO': 2}; por conclusao: {'ENCERRADA': 2, 'NAO ENCERRADA PELO PACOTE (recusa)': 4}]
+6 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.
+O/S Message: No such file or directory
+
+## h6_t0_malformado: saida
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-01 12:26:11
+PACKAGE 		VALID	2026-12-01 12:26:11
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN 'lixo' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('lixo', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+SELECT CASE WHEN 'lixo' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+*
+ERROR at line 1:
+ORA-01841: (full) year must be between -4713 and +9999, and not be 0
+Help: https://docs.oracle.com/error-help/db/ora-01841/
+
+## h7_t0_vs_relogio: saida
+old   1: SELECT 't0<=agora(servidor): ' || CASE WHEN TO_TIMESTAMP('&t0', 'YYYY-MM-DD HH24:MI:SS.FF6') <= CAST(SYSTIMESTAMP AS TIMESTAMP) THEN 'SIM' ELSE 'NAO' END || '; diferenca em segundos < 600: ' || CASE WHEN CAST(SYSTIMESTAMP AS TIMESTAMP) - TO_TIMESTAMP('&t0', 'YYYY-MM-DD HH24:MI:SS.FF6') < NUMTODSINTERVAL(600, 'SECOND') THEN 'SIM' ELSE 'NAO' END FROM dual
+new   1: SELECT 't0<=agora(servidor): ' || CASE WHEN TO_TIMESTAMP('2026-12-03 00:17:14.206138', 'YYYY-MM-DD HH24:MI:SS.FF6') <= CAST(SYSTIMESTAMP AS TIMESTAMP) THEN 'SIM' ELSE 'NAO' END || '; diferenca em segundos < 600: ' || CASE WHEN CAST(SYSTIMESTAMP AS TIMESTAMP) - TO_TIMESTAMP('2026-12-03 00:17:14.206138', 'YYYY-MM-DD HH24:MI:SS.FF6') < NUMTODSINTERVAL(600, 'SECOND') THEN 'SIM' ELSE 'NAO' END FROM dual
+
+t0<=agora(servidor): SIM; diferenca em segundos < 600: SIM
+
+FIM_DO_WRAPPER
+
+## p1/t0.sql (gravado no h1, inalterado no h2)
+DEFINE t0 = "2026-12-03 00:17:14.206138"
+
+## Leitura (sessao principal, claude-opus-5-5)
+- h1: o t0_janela.sql grava t0.sql com uma linha DEFINE t0 = "AAAA-MM-DD HH24:MI:SS.FF6" (SYSTIMESTAMP do servidor).
+- h2: com t0.sql ja na pasta, SPOOL t0.sql CREATE da SP2-0771 e o OSERROR encerra o SQL*Plus (rc=1, sem FIM);
+  o t0.sql fica igual (sha256): o t0 da rodada nao e regravado.
+- h3: sem t0.sql, o @ da SP2-0310, ignorado so naquela linha, e a referencia e a ANCORA LAST_DDL_TIME.
+- h4/h4b: com t0.sql, a referencia e T0 e a lista parte dele; com t0 antigo aparecem as tentativas desde entao,
+  uma por linha, com STATUS_SESSAO, CONCLUSAO e MENSAGEM (J-02).
+- h5: depois da conferencia, um @ ausente encerra (rc=1, sem FIM): o OSERROR EXIT foi rearmado.
+- h6: t0.sql malformado: ORA-01841 e o SQLERROR encerra (falha fechada).
+- h7: o t0 e anterior ao SYSTIMESTAMP do servidor e proximo dele: mesmo relogio do dt_evento (TIMESTAMP DEFAULT SYSTIMESTAMP).
+- Nao ensaiado: MARCADA com a sessao KILLED (exige um kill real) e a conferencia depois de um rollback.

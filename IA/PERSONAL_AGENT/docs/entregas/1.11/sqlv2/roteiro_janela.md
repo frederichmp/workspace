@@ -89,7 +89,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 0–2 | **Parte 1, só passos 0 e 1** (ver acima), com `SPOOL`, e a conferência das colunas | pré-condições; backup igual a `rollback_ops_kill_v1.sql` pela ferramenta `tools/comparar_sql_tokens.py --blocos-pkg --metadata` (IGUAIS, código 0; DIFERENTES ou ERRO: **parar**); 3 colunas presentes; body VALID | sim (v1) | `j1_parte1.txt` |
 | — | **Parada humana:** avaliar a parte 1 | | sim (v1) | |
 | 3 | **Antes da janela:** CLI e Web rodando a `main` integrada, **sem** `OPS_KILL_PKG_VERSAO` no shell | nenhuma subida mostra o aviso "HABILITADO". Não fazer kill de prova: com o PKG ainda v1 e o gate ligado por engano, a chamada daria PLS-00306 e resultado desconhecido, sem encerrar sessão, e só sujaria o registro | **não** (gate desligado) | `j3_gate_desligado.txt` |
-| ▶ | **Início da janela:** `SPOOL` e depois `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | | não | `j4_parte2.txt` |
+| ▶ | **Início da janela:** na pasta da rodada, como STARTUPADMIN, primeiro `@t0_janela.sql` (de `docs\entregas\1.11\sqlv2\conferencia_r_s3\`; grava `t0.sql` e mostra o valor), **antes** de qualquer `SPOOL` de evidência; depois `SPOOL` e `@ops_kill_v2_migracao_parte2.sql`. O script grava `inicio_janela` | `t0.sql` com uma linha `DEFINE t0 = "..."`, valor anotado no `j_veredito.md`. Se o `t0_janela.sql` parar (`SP2-0771`: já existe um `t0.sql`), a pasta não é nova: usar uma pasta nova e vazia | não | `j4_parte2.txt` |
 | 4–5 | Spec e body v2; bloco S1; conferências do script | o script **não parou** no bloco S1 (sem `ORA-20001`: spec e body VALID e `KILL_SESSION` com 9 argumentos; se parou, ir ao rollback); `DBA_ERRORS` vazio; spec e body VALID; `DBA_ARGUMENTS` com 9 linhas, sem sobrecarga e sem DEFAULT; grant; `DBA_SOURCE` com 2 linhas (`ALVO_AUSENTE_NO_KILL` 1 e `ERRO_PRE_KILL` 1) e 4 linhas com `v_pode_encerrar`. **Falhou alguma?** Ir ao rollback, com o gate ainda desligado | não | (mesma) |
 | 6 | **Janela própria do pytest** (plano `1.11-janela-gemini`, G4): abrir uma janela **nova** do PowerShell na raiz do projeto e, só nela, `$env:ORACLE_SANDBOX = "1"` e `$env:OPS_KILL_PKG_VERSAO = "2"`. Nunca `setx` nem perfil. A CLI e a Web continuam **sem** `OPS_KILL_PKG_VERSAO` até o passo 9: o kill do agente usa a mesma conta e viraria a "última tentativa de STARTUP_KILL" da conferência (R2 do C7 de `1.11-janela-ajustes`) | nessa janela, `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'User')` e `[Environment]::GetEnvironmentVariable('OPS_KILL_PKG_VERSAO', 'Machine')` vazios (a variável não está no perfil); a CLI e a Web abertas continuam sem o aviso "HABILITADO" | não | `j6_janela_pytest.txt` |
 | 7 | Primeiro kill sandbox v2 com identidade correta, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | só o pytest da janela do passo 6 (v2); agente não | `j7_primeiro_kill.txt` |
@@ -102,7 +102,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 
 **Limite da janela: 30 minutos**, contados do `inicio_janela`, gravado pela parte 2 no passo ▶. Se o passo 7 não estiver aprovado nesse prazo: **rollback**.
 
-**Por que a conferência vem antes do rollback** (plano `1.11-janela-ajustes`, J2): a `conferencia_janela.sql` lista as tentativas registradas desde o `LAST_DDL_TIME` do `PKG_OPS_KILL`, que é a âncora. O rollback recria o pacote, a âncora anda para depois das tentativas da janela, e elas somem da lista. Depois do rollback, a conferência diria "nenhuma linha", mesmo que o passo 7 tenha encerrado a sessão.
+**Por que a conferência vem antes do rollback** (plano `1.11-janela-ajustes`, J2): a `conferencia_janela.sql` lista as tentativas registradas desde o `LAST_DDL_TIME` do `PKG_OPS_KILL`, que é a âncora. O rollback recria o pacote, a âncora anda para depois das tentativas da janela, e elas somem da lista. Depois do rollback, a conferência diria "nenhuma linha", mesmo que o passo 7 tenha encerrado a sessão. Com o `t0.sql` da rodada (plano `1.11-janela-gemini`, G6), a lista parte do t0, que o DDL não move; a ordem continua a mesma, porque o `t0.sql` pode faltar e então vale a âncora.
 
 **Proibido durante a janela, do ▶ até a conferência do passo 7 e um eventual rollback:**
 - GRANT ou REVOKE no `PKG_OPS_KILL`;
@@ -113,7 +113,7 @@ Se o pacote ficar INVALID, a saída é o rollback, não a recompilação manual.
 
 **Saída da conferência salva antes de qualquer rollback.** Na pasta da rodada, como STARTUPADMIN:
 - `SPOOL j7_conferencia_janela.txt`;
-- `@conferencia_janela.sql` (de `docs\entregas\1.11\sqlv2\conferencia_r_s3\`);
+- `@conferencia_janela.sql` (de `docs\entregas\1.11\sqlv2\conferencia_r_s3\`). Ela lê o `t0.sql` da pasta da rodada, gravado no início da janela, e lista as tentativas desde ele. Sem `t0.sql`, usa a âncora `LAST_DDL_TIME`; a coluna `referencia` diz qual valeu (plano `1.11-janela-gemini`, G6). Cada linha traz também `status_sessao` (`KILLED` ou outro) e a `mensagem` da auditoria;
 - `SPOOL OFF`.
 
 O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência roda numa **sessão SQL\*Plus própria**: o cabeçalho comum dos scripts da janela (`WHENEVER` e `SET`) continua valendo na sessão depois do `@`. Se a conferência **abortar por erro** (o cabeçalho encerra o SQL\*Plus no primeiro erro, por exemplo de privilégio), o `j7_conferencia_janela.txt` com o erro conta como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).
@@ -122,7 +122,7 @@ O rollback só começa com esse arquivo gravado. A redação L57 vale para ele a
 |---|---|---|
 | 4–5 | O script parou no bloco S1 (`ORA-20001`) ou alguma conferência não bateu | **Rollback**, com o gate ainda desligado |
 | 6 | A variável está no perfil (User ou Machine), ou a CLI ou a Web mostra o aviso "HABILITADO" | **Parar.** Tirar a variável do perfil, subir a CLI e a Web sem ela, abrir outra janela própria e repetir o 6. Se não resolver dentro do limite: **rollback** |
-| 7 | `passed` (ENCERRADA) | Conferência do passo 7 (linha 7c); com ela ENCERRADA, Fim da janela (passo ■) |
+| 7 | `passed` (ENCERRADA) | Conferência do passo 7 (linha 7c); com ela ENCERRADA, Fim da janela (passo ■). O pytest também dá `passed` com `MARCADA_PARA_KILL` (decisão P2 do plano `1.11-janela-gemini`): se a 7c mostrar `MARCADA, AINDA PRESENTE`, seguir a linha do `failed` desconhecido (repetir só a conferência, no máximo 3 vezes) |
 | 7 | `skipped` por versão ("instalado é v1") | O pacote não é o v2: **rollback imediato** |
 | 7 | `skipped` por ambiente ("requer OPS_KILL_PKG_VERSAO=2") | O gate não está ligado no shell do pytest: **voltar ao passo 6** e repetir o 7, dentro do limite |
 | 7 | `failed` com "PKG_OPS_KILL não reconhecido" | Versão desconhecida: **rollback imediato** |

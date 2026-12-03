@@ -85,7 +85,7 @@ def test_l1_janela_b_toda_variavel_da_chamada_tem_sentinela():
 _R_S3 = _SQLV2 / "conferencia_r_s3"
 
 
-@pytest.mark.parametrize("nome", ["conferencia_r_s3.sql", "gera_defs_r_s3.ps1", "conferencia_janela.sql"])
+@pytest.mark.parametrize("nome", ["conferencia_r_s3.sql", "gera_defs_r_s3.ps1", "conferencia_janela.sql", "t0_janela.sql"])
 def test_l2_arquivos_so_em_ascii(nome):
     """L2: os arquivos da conferência do R-S3 seguem a D8 (só ASCII)."""
     assert all(b <= 0x7F for b in (_R_S3 / nome).read_bytes()), nome
@@ -245,17 +245,25 @@ _ANCORA = ("(SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 
            "AND o.object_name = 'PKG_OPS_KILL')")
 
 
+_FMT_T0 = "'YYYY-MM-DD HH24:MI:SS.FF6'"
+_INICIO = f"NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), {_FMT_T0}), {_ANCORA})"
+
+
 def test_aj_j3_conferencia_exibe_a_ancora_igual_ao_filtro():
-    """J3: a âncora aparece exibida antes da lista e como coluna de cada linha, com a MESMA expressão do filtro
+    """J3: o início da lista aparece exibido antes da lista e como coluna de cada linha, com a MESMA expressão do filtro
     (espaços normalizados); o filtro continua sendo dt_evento >= essa expressão."""
+    # G6 de 1.11-janela-gemini (B3, P1): expectativa alterada de propósito. O início da lista passa a ser o t0 da rodada
+    # (t0.sql) com a âncora LAST_DDL_TIME como reserva; a âncora pura continua exibida uma vez, ao lado do início.
     sql = _ler(_R_S3 / "conferencia_janela.sql")
     normal = re.sub(r"\s+", " ", _sem_comentarios(sql))
-    assert normal.count(_ANCORA) == 3, normal.count(_ANCORA)
-    assert f"WHERE a.dt_evento >= {_ANCORA}" in normal
-    assert normal.count(f"SELECT TO_CHAR({_ANCORA}, 'YYYY-MM-DD HH24:MI:SS') AS ancora") == 2
+    assert normal.count(_INICIO) == 3, normal.count(_INICIO)
+    assert normal.count(_ANCORA) == 4, normal.count(_ANCORA)
+    assert f"WHERE a.dt_evento >= {_INICIO}" in normal
+    assert normal.count(f"TO_CHAR({_INICIO}, {_FMT_T0}) AS inicio_da_lista") == 2
+    assert normal.count(f"TO_CHAR({_ANCORA}, 'YYYY-MM-DD HH24:MI:SS') AS ancora FROM dual") == 1
     pos_exibida = normal.index("AS ancora FROM dual")
     assert pos_exibida < normal.index("FROM ops_owner.ops_kill_audit a")
-    assert "movem a ancora" in sql
+    assert "movem a" in sql and "ancora e a tentativa some da lista" in sql
 
 
 # ---- Correção do C7 (F1 a F3; cegueiras T1 a T6) -----------------------------------------------------------------
@@ -347,7 +355,10 @@ def test_c7_f3_conferencia_da_janela_so_le_e_nao_pede_digitacao():
     codigo = _sem_comentarios(sql).upper()
     achados = [p for p in _ESCRITA + ["BEGIN", "DECLARE", "EXECUTE"] if re.search(rf"\b{p}\b", codigo)]
     assert achados == [], achados
-    assert "&" not in _sem_comentarios(sql)
+    # G6 de 1.11-janela-gemini (B3): expectativa alterada de propósito. A única substituição é o &t0, que vem do t0.sql
+    # gravado pelo t0_janela.sql (ou da sentinela NAO_DEFINIDO): continua sem nada digitado.
+    assert sorted(set(re.findall(r"&+\w*", _sem_comentarios(sql)))) == ["&t0"]
+    assert not re.search(r"^\s*ACC(E(P(T)?)?)?\s", codigo, re.M)
     assert "SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o" in sql
     assert "ON s.inst_id = a.inst_id AND s.sid = a.sid AND s.serial# = a.serial_no" in sql
     assert sql.count("THEN 'ENCERRADA'") == 1
@@ -358,8 +369,9 @@ def test_c7_f3b_consulta_da_janela_inteira():
     """C7 de 1.11-janela-ajustes (M4 a M7): FROM, JOIN pelo trio completo, filtro pela âncora e ORDER, exatos e uma vez
     (sem sufixo que anule o JOIN, inverta a ordem, desloque a âncora ou esconda sessão viva)."""
     normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_janela.sql")))
+    # G6 de 1.11-janela-gemini (B3): expectativa alterada de propósito; o filtro passa a ser o início da lista (t0 ou âncora).
     clausula = ("FROM ops_owner.ops_kill_audit a LEFT JOIN gv$session s ON s.inst_id = a.inst_id AND s.sid = a.sid "
-                f"AND s.serial# = a.serial_no WHERE a.dt_evento >= {_ANCORA} ORDER BY a.dt_evento;")
+                f"AND s.serial# = a.serial_no WHERE a.dt_evento >= {_INICIO} ORDER BY a.dt_evento;")
     assert normal.count(clausula) == 1, "cláusula da conferência da janela alterada"
 
 
@@ -397,7 +409,7 @@ def test_l1_janela_b_nao_tem_comando_direto_de_encerramento():
 # --- Plano 1.11-janela-gemini, G1 (J-04 e J-05(3) da revisão do Gemini) ---
 _CABECALHO = ["WHENEVER OSERROR EXIT FAILURE", "WHENEVER SQLERROR EXIT FAILURE ROLLBACK", "SET DEFINE ON", "SET ESCAPE OFF"]
 _SCRIPTS_JANELA = [_KILL / "A_gera_defs.sql", _KILL / "B_chama.sql", _KILL / "C_audita.sql",
-                   _R_S3 / "conferencia_janela.sql", _R_S3 / "conferencia_r_s3.sql"]
+                   _R_S3 / "conferencia_janela.sql", _R_S3 / "conferencia_r_s3.sql", _R_S3 / "t0_janela.sql"]
 
 
 @pytest.mark.parametrize("caminho", _SCRIPTS_JANELA, ids=lambda p: p.name)
@@ -406,7 +418,16 @@ def test_g1_cabecalho_comum_no_topo_e_sem_contorno(caminho):
     de cada tipo e nenhum outro SET de DEFINE, SCAN ou ESCAPE no arquivo (abreviações incluídas)."""
     linhas = [l.strip() for l in _sem_comentarios(_ler(caminho)).split("\n") if l.strip()]
     assert linhas[:4] == _CABECALHO, linhas[:4]
-    assert len([l for l in linhas if re.match(r"WHENEVER\s+OSERROR\b", l, re.I)]) == 1
+    oserror = [l for l in linhas if re.match(r"WHENEVER\s+OSERROR\b", l, re.I)]
+    if caminho.name == "conferencia_janela.sql":
+        # G6 de 1.11-janela-gemini (B3): expectativa alterada de propósito. Só aqui, e só para o @t0.sql, a trinca
+        # CONTINUE / @t0.sql / EXIT FAILURE (o rearme vem na linha seguinte); nenhum outro WHENEVER OSERROR.
+        assert oserror == ["WHENEVER OSERROR EXIT FAILURE", "WHENEVER OSERROR CONTINUE", "WHENEVER OSERROR EXIT FAILURE"]
+        i = linhas.index("WHENEVER OSERROR CONTINUE")
+        assert linhas[i - 1:i + 3] == ["DEFINE t0 = NAO_DEFINIDO", "WHENEVER OSERROR CONTINUE", "@t0.sql",
+                                       "WHENEVER OSERROR EXIT FAILURE"], linhas[i - 1:i + 3]
+    else:
+        assert len(oserror) == 1
     assert len([l for l in linhas if re.match(r"WHENEVER\s+SQLERROR\b", l, re.I)]) == 1
     sets = [l for l in linhas if re.match(r"SET\s+(DEF(I(N(E)?)?)?|SCAN|ESC(A(P(E)?)?)?)\b", l, re.I)]
     assert sets == ["SET DEFINE ON", "SET ESCAPE OFF"], sets
@@ -671,3 +692,105 @@ def test_g5_rollback_passo1_corpo_desliga_e_confere_antes_do_3():
                    "`terminal.integrated.env.windows`", "**sem começar o passo 3**"]:
         assert trecho in corpo, trecho
     assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=\s*\"?2|manter a CLI", corpo)
+
+
+# --- Plano 1.11-janela-gemini, G6 (J-02 da revisão do Gemini; B3, o t0; decisão 4 da triagem, M_J10) ---
+def _linhas_sql(caminho):
+    return [l.strip() for l in _sem_comentarios(_ler(caminho)).split("\n") if l.strip()]
+
+
+def test_g6_t0_janela_so_le_e_grava_t0_sem_sobrescrever():
+    """G6 (B3): o t0_janela.sql só lê o banco e grava t0.sql com SPOOL ... CREATE (recusa sobrescrever, SP2-0771 sob
+    OSERROR EXIT), com o SYSTIMESTAMP do servidor em FF6, o mesmo relógio do dt_evento (TIMESTAMP DEFAULT SYSTIMESTAMP)."""
+    linhas = _linhas_sql(_R_S3 / "t0_janela.sql")
+    assert linhas.count("SPOOL t0.sql CREATE") == 1
+    codigo = "\n".join(l for l in linhas if l != "SPOOL t0.sql CREATE").upper()
+    achados = [p for p in _ESCRITA + ["BEGIN", "DECLARE", "EXECUTE"] if re.search(rf"\b{p}\b", codigo)]
+    assert achados == [], achados
+    i = linhas.index("SPOOL t0.sql CREATE")
+    assert linhas[i:i + 3] == [
+        "SPOOL t0.sql CREATE",
+        "SELECT 'DEFINE t0 = \"' || TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS.FF6') || '\"' FROM dual;",
+        "SPOOL OFF"], linhas[i:i + 3]
+    assert [l for l in linhas if re.match(r"SPO(O(L)?)?\s", l, re.I)] == ["SPOOL t0.sql CREATE", "SPOOL OFF"]
+    assert linhas[-2:] == ["@t0.sql", "DEFINE t0"], linhas[-2:]
+    assert not re.search(r"CURRENT_TIMESTAMP|LOCALTIMESTAMP|TO_TIMESTAMP_TZ|SYSDATE|REPLACE|APPEND", codigo)
+
+
+def test_g6_conferencia_le_o_t0_antes_das_consultas():
+    """G6 (B3, P1): a sentinela e o @t0.sql vêm antes de qualquer SELECT; um só @ (o t0.sql) e um só DEFINE do t0."""
+    linhas = _linhas_sql(_R_S3 / "conferencia_janela.sql")
+    assert [l for l in linhas if l.startswith("@")] == ["@t0.sql"]
+    assert [l for l in linhas if re.match(r"DEF(I(N(E)?)?)?\s+t0\b", l, re.I)] == ["DEFINE t0 = NAO_DEFINIDO"]
+    assert not [l for l in linhas if re.match(r"UNDEF", l, re.I)]
+    primeiro_select = next(n for n, l in enumerate(linhas) if l.upper().startswith("SELECT"))
+    assert linhas.index("@t0.sql") < primeiro_select
+
+
+def test_g6_primeira_consulta_exata():
+    """Decisão 4 da triagem (M_J10): a 1ª consulta (instalação atual do pacote, que mostra INVALID) é exata e vem antes
+    do início da lista."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_janela.sql")))
+    consulta = ("SELECT object_type, status, TO_CHAR(last_ddl_time, 'YYYY-MM-DD HH24:MI:SS') AS last_ddl_time "
+                "FROM sys.dba_objects WHERE owner = 'OPS_OWNER' AND object_name = 'PKG_OPS_KILL';")
+    assert normal.count(consulta) == 1
+    assert normal.index(consulta) < normal.index("AS referencia")
+
+
+def test_g6_referencia_e_inicio_da_lista_exatos():
+    """G6 (P1): antes da lista, qual referência valeu (t0 ou âncora), o início da lista e a âncora."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_janela.sql")))
+    cab = ("SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END "
+           f"AS referencia, TO_CHAR({_INICIO}, {_FMT_T0}) AS inicio_da_lista, "
+           f"TO_CHAR({_ANCORA}, 'YYYY-MM-DD HH24:MI:SS') AS ancora FROM dual;")
+    assert normal.count(cab) == 1
+
+
+def test_g6_lista_exata_com_mensagem_status_e_conclusao():
+    """G6 (J-02; M_J8, M_J9): a projeção da lista inteira é exata: mensagem e status da sessão projetados, KILLED
+    separado de outro status na MARCADA, e o CASE de sessao_presente sem inversão."""
+    normal = re.sub(r"\s+", " ", _sem_comentarios(_ler(_R_S3 / "conferencia_janela.sql")))
+    lista = (f"SELECT TO_CHAR({_INICIO}, {_FMT_T0}) AS inicio_da_lista, "
+             "TO_CHAR(a.dt_evento, 'YYYY-MM-DD HH24:MI:SS.FF6') AS dt_evento, a.solicitante, a.inst_id, a.sid, a.serial_no, "
+             "a.status_codigo, a.campos_divergentes, a.ref_aprovacao, "
+             "CASE WHEN s.sid IS NULL THEN 0 ELSE 1 END AS sessao_presente, s.status AS status_sessao, CASE "
+             "WHEN a.status_codigo IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.sid IS NULL THEN 'ENCERRADA' "
+             "WHEN a.status_codigo IN ('ENCERRADA', 'MARCADA_PARA_KILL') AND s.status = 'KILLED' "
+             "THEN 'MARCADA, AINDA PRESENTE (KILLED): repetir em 1 minuto' "
+             "WHEN a.status_codigo IN ('ENCERRADA', 'MARCADA_PARA_KILL') "
+             "THEN 'MARCADA, AINDA PRESENTE (NAO KILLED): repetir em 1 minuto' "
+             "WHEN a.status_codigo = 'ERRO_ORACLE' THEN 'ERRO_ORACLE: ler a mensagem; decisao do operador' "
+             "WHEN s.sid IS NOT NULL THEN 'NAO ENCERRADA (recusa do pacote, sessao viva)' "
+             "ELSE 'NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho' "
+             "END AS conclusao, a.mensagem FROM ops_owner.ops_kill_audit a ")
+    assert normal.count(lista) == 1, "lista da conferência da janela alterada"
+
+
+def test_g6_colunas_formatadas_sem_esconder_nada():
+    """G6 (J-02): os COLUMN só dão largura (uma tentativa por linha na evidência); nenhum NOPRINT ou NEW_VALUE."""
+    linhas = _linhas_sql(_R_S3 / "conferencia_janela.sql")
+    colunas = [l for l in linhas if re.match(r"COL(U(M(N)?)?)?\s", l, re.I)]
+    assert colunas == ["COLUMN referencia FORMAT A34", "COLUMN solicitante FORMAT A16", "COLUMN status_codigo FORMAT A22",
+                       "COLUMN campos_divergentes FORMAT A24", "COLUMN ref_aprovacao FORMAT A32",
+                       "COLUMN status_sessao FORMAT A13", "COLUMN conclusao FORMAT A72 WORD_WRAPPED",
+                       "COLUMN mensagem FORMAT A60 WORD_WRAPPED"], colunas
+    assert "SET LINESIZE 400" in linhas
+
+
+def test_g6_roteiro_t0_no_inicio_e_leitura_da_conferencia():
+    """G6 (B3, P1, P2): o t0 é gravado no início da janela, antes de qualquer SPOOL de evidência e da parte 2; o roteiro
+    explica a referência, o status da sessão e a mensagem, e o passed com MARCADA segue a linha do desconhecido."""
+    inicio = {c[0]: c for c in _passos()}["▶"]
+    pos = [inicio[1].index(t) for t in ("`@t0_janela.sql`", "**antes** de qualquer `SPOOL` de evidência",
+                                        "`@ops_kill_v2_migracao_parte2.sql`")]
+    assert pos == sorted(pos), pos
+    assert "(`SP2-0771`: já existe um `t0.sql`)" in inicio[2] and "anotado no `j_veredito.md`" in inicio[2]
+    secao = _secao_criterios()
+    for trecho in ["Ela lê o `t0.sql` da pasta da rodada", "a coluna `referencia` diz qual valeu",
+                   "`status_sessao` (`KILLED` ou outro) e a `mensagem` da auditoria",
+                   "Com o `t0.sql` da rodada (plano `1.11-janela-gemini`, G6), a lista parte do t0, que o DDL não move"]:
+        assert trecho in secao, trecho
+    passed = [l for l in secao.split("\n") if "`passed` (ENCERRADA)" in l]
+    assert len(passed) == 1
+    assert ("O pytest também dá `passed` com `MARCADA_PARA_KILL` (decisão P2 do plano `1.11-janela-gemini`): se a 7c "
+            "mostrar `MARCADA, AINDA PRESENTE`, seguir a linha do `failed` desconhecido") in passed[0]
