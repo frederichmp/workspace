@@ -1,0 +1,12 @@
+# controle m0: sem mutação
+# local: cópia git archive HEAD + ['.streamlit/config.toml', 'docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1', 'tests/test_web_loopback.py', 'tests/test_roteiros_janela.py', 'docs/OPERACAO.md']
+# Coletados (selecionados, deselecionados): projeto (7, 0), cópia (7, 0).
+
+.......                                                                  [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 13 warnings in 2.49s

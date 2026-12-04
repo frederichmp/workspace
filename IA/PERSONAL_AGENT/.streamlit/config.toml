@@ -5,6 +5,14 @@
 address = "127.0.0.1"
 port = 8501
 headless = true
+# Plano 1.11-residuais-9b, C3: contra DNS rebinding, o WebSocket só aceita Host de loopback (o Streamlit ignora a
+# porta; vazio aceitaria qualquer Host). O CORS do 1.67 compara a origem só pelo nome e aceita sempre os IPs da
+# estação, então a proteção é o allowedHosts. A API de agente fica desligada.
+allowedHosts = ["127.0.0.1", "localhost"]
+enableCORS = true
+corsAllowedOrigins = ["http://127.0.0.1:8501", "http://localhost:8501"]
+enableXsrfProtection = true
+enableAgentApi = false
 
 [browser]
 gatherUsageStats = false

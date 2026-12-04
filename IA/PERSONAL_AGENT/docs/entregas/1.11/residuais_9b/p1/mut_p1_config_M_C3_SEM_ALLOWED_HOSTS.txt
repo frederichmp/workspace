@@ -1,0 +1,48 @@
+# controle M_C3_SEM_ALLOWED_HOSTS: 'allowedHosts = ["127.0.0.1", "localhost"]\n' -> ''
+# 1 substituição; alvo .streamlit/config.toml com 0 CRLF e 17 LF só
+
+....FF.                                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_c3_config_toml_hosts_e_origens_so_de_loopback ______________
+
+    def test_c3_config_toml_hosts_e_origens_so_de_loopback():
+        """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
+        server = _config()["server"]
+>       assert server.get("allowedHosts") == ["127.0.0.1", "localhost"]
+E       AssertionError: assert None == ['127.0.0.1', 'localhost']
+E        +  where None = <built-in method get of dict object at 0x0000024B7F4A46C0>('allowedHosts')
+E        +    where <built-in method get of dict object at 0x0000024B7F4A46C0> = {'address': '127.0.0.1', 'port': 8501, 'headless': True, 'enableCORS': True, ...}.get
+
+tests\test_web_loopback.py:88: AssertionError
+_______ test_c3_streamlit_recusa_host_estranho_com_o_config_do_projeto ________
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2847/test_c3_streamlit_recusa_host_0')
+
+    def test_c3_streamlit_recusa_host_estranho_com_o_config_do_projeto(tmp_path):
+        """C3, pelo próprio Streamlit: com o config.toml do projeto, o WebSocket só aceita Host de loopback. Controle:
+        sem o arquivo (outra pasta), o mesmo Streamlit aceita qualquer Host, então o teste depende do config."""
+        com = _sonda_host(RAIZ)
+>       assert com == {"127.0.0.1:8501": "True", "localhost:8501": "True", "evil.example:8501": "False",
+                       "127.0.0.1.evil.example": "False", "localhost.evil.example": "False", "None": "False"}, com
+E       AssertionError: {'127.0.0.1:8501': 'True', 'localhost:8501': 'True', 'evil.example:8501': 'True', '127.0.0.1.evil.example': 'True', ...}
+E       assert {'127.0.0.1:8...: 'True', ...} == {'127.0.0.1:8... 'False', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'127.0.0.1.evil.example': 'True'} != {'127.0.0.1.evil.example': 'False'}
+E         {'None': 'True'} != {'None': 'False'}
+E         {'evil.example:8501': 'True'} != {'evil.example:8501': 'False'}
+E         {'localhost.evil.example': 'True'} != {'localhost.evil.example': 'False'}
+E         Use -v to get more diff
+
+tests\test_web_loopback.py:119: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_c3_config_toml_hosts_e_origens_so_de_loopback
+FAILED tests/test_web_loopback.py::test_c3_streamlit_recusa_host_estranho_com_o_config_do_projeto
+2 failed, 5 passed, 13 warnings in 1.32s

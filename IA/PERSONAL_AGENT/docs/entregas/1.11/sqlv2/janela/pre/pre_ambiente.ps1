@@ -61,6 +61,10 @@ Item 'config.toml com server.port 8501' ($servidor -match '(?m)^\s*port\s*=\s*85
 Item 'STREAMLIT_SERVER_ADDRESS ausente no shell' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'Process')))
 Item 'STREAMLIT_SERVER_ADDRESS ausente em User' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'User')))
 Item 'STREAMLIT_SERVER_ADDRESS ausente em Machine' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'Machine')))
+# 7. Nenhuma variavel STREAMLIT_* em shell, User e Machine (plano 1.11-residuais-9b, C3): qualquer uma sobrepoe o
+# config.toml (allowedHosts, CORS, API de agente). So os nomes sao usados; nenhum valor e impresso.
+$streamlitVars = @(foreach ($escopo in 'Process', 'User', 'Machine') { [Environment]::GetEnvironmentVariables($escopo).Keys | Where-Object { $_ -like 'STREAMLIT_*' } })
+Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)
 
 if ($script:falhas -gt 0) {
     Write-Host ('Resultado: ' + $script:falhas + ' item(ns) com FALHA ou AUSENTE')

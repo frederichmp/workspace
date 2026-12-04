@@ -1,0 +1,26 @@
+# controle M_C3_PRE_SEMPRE_OK: '($streamlitVars.Count -eq 0)' -> '($streamlitVars.Count -ge 0)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 74 LF só
+
+........................................................................ [ 58%]
+........................F...........................                     [100%]
+================================== FAILURES ===================================
+_________ test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit __________
+
+    def test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit():
+        """Plano 1.11-residuais-9b, C3: qualquer STREAMLIT_* (não só a do endereço) nos 3 escopos dá FALHA, sem valor na saída."""
+        texto = _ler(_PRE)
+        assert ("$streamlitVars = @(foreach ($escopo in 'Process', 'User', 'Machine') { [Environment]::GetEnvironmentVariables"
+                "($escopo).Keys | Where-Object { $_ -like 'STREAMLIT_*' } })") in texto
+>       assert "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)" in texto
+E       assert "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)" in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n"
+
+tests\test_roteiros_janela.py:1106: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit
+1 failed, 123 passed, 13 warnings in 1.13s

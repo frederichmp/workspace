@@ -1,0 +1,32 @@
+# controle M_A2_ALLOWED_HOSTS_NA_LINHA: 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501' -> 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.allowedHosts=*'
+# 1 substituição; alvo app.py com 974 CRLF e 0 LF só
+
+..F....                                                                  [100%]
+================================== FAILURES ===================================
+______________ test_todo_comando_de_subida_traz_loopback_e_porta ______________
+
+    def test_todo_comando_de_subida_traz_loopback_e_porta():
+        for arquivo in (ROTEIRO, APP, OPERACAO):
+            comandos = _comandos(_ler(arquivo))
+            assert comandos, f"nenhum 'streamlit run' em {arquivo.name}"
+            for cmd in comandos:
+                assert _valores(cmd, "server.address") == ["127.0.0.1"], (arquivo.name, cmd)
+                assert _valores(cmd, "server.port") == ["8501"], (arquivo.name, cmd)
+                # C7 do passo 1 (A2): nenhuma opção a mais; --server.allowedHosts=* na linha sobreporia o config.toml.
+>               assert re.findall(r"--([\w.]+)", cmd) == ["server.address", "server.port"], (arquivo.name, cmd)
+E               AssertionError: ('app.py', 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.allowedHosts=*')
+E               assert ['server.addr...allowedHosts'] == ['server.addr...'server.port']
+E                 
+E                 Left contains one more item: 'server.allowedHosts'
+E                 Use -v to get more diff
+
+tests\test_web_loopback.py:66: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_todo_comando_de_subida_traz_loopback_e_porta
+1 failed, 6 passed, 13 warnings in 2.39s

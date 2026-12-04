@@ -10,7 +10,10 @@ A ausência de `STREAMLIT_SERVER_ADDRESS` no ambiente é conferida pelo `pre_amb
 """
 import ast
 import ipaddress
+import os
 import re
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -59,6 +62,8 @@ def test_todo_comando_de_subida_traz_loopback_e_porta():
         for cmd in comandos:
             assert _valores(cmd, "server.address") == ["127.0.0.1"], (arquivo.name, cmd)
             assert _valores(cmd, "server.port") == ["8501"], (arquivo.name, cmd)
+            # C7 do passo 1 (A2): nenhuma opção a mais; --server.allowedHosts=* na linha sobreporia o config.toml.
+            assert re.findall(r"--([\w.]+)", cmd) == ["server.address", "server.port"], (arquivo.name, cmd)
 
 
 def test_comando_nos_lugares_do_roteiro_e_da_docstring():
@@ -77,6 +82,46 @@ def test_comando_nos_lugares_do_roteiro_e_da_docstring():
     assert CMD in passo1
     assert CMD in ast.get_docstring(ast.parse(_ler(APP)))
     assert CMD in _ler(OPERACAO)
+
+
+def test_c3_config_toml_hosts_e_origens_so_de_loopback():
+    """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
+    server = _config()["server"]
+    assert server.get("allowedHosts") == ["127.0.0.1", "localhost"]
+    assert server.get("enableCORS") is True
+    assert server.get("corsAllowedOrigins") == ["http://127.0.0.1:8501", "http://localhost:8501"]
+    assert server.get("enableXsrfProtection") is True
+    assert server.get("enableAgentApi") is False
+    for host in server["allowedHosts"]:
+        assert host == "localhost" or ipaddress.ip_address(host).is_loopback, host
+
+
+_SONDA_HOST = """
+from streamlit import config
+config.get_config_options(force_reparse=True)
+from streamlit.web.server.starlette.starlette_websocket import is_host_allowed
+for h in ["127.0.0.1:8501", "localhost:8501", "evil.example:8501", "127.0.0.1.evil.example", "localhost.evil.example"]:
+    print(h, is_host_allowed(h))
+print("None", is_host_allowed(None))
+"""
+
+
+def _sonda_host(cwd: Path) -> dict:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("STREAMLIT_") and k != "ORACLE_SANDBOX"}
+    res = subprocess.run([sys.executable, "-I", "-c", _SONDA_HOST], cwd=cwd, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=120, env=env)
+    assert res.returncode == 0, res.stderr[-2000:]
+    return dict(l.rsplit(" ", 1) for l in res.stdout.strip().splitlines())
+
+
+def test_c3_streamlit_recusa_host_estranho_com_o_config_do_projeto(tmp_path):
+    """C3, pelo próprio Streamlit: com o config.toml do projeto, o WebSocket só aceita Host de loopback. Controle:
+    sem o arquivo (outra pasta), o mesmo Streamlit aceita qualquer Host, então o teste depende do config."""
+    com = _sonda_host(RAIZ)
+    assert com == {"127.0.0.1:8501": "True", "localhost:8501": "True", "evil.example:8501": "False",
+                   "127.0.0.1.evil.example": "False", "localhost.evil.example": "False", "None": "False"}, com
+    sem = _sonda_host(tmp_path)
+    assert sem["evil.example:8501"] == "True", sem
 
 
 _PROIBIDOS = ("server.address", "server.port", "STREAMLIT_SERVER", "serverAddress")

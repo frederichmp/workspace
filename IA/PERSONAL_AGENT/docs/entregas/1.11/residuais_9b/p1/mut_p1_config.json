@@ -1,0 +1,10 @@
+[
+  {"nome": "M_C3_SEM_ALLOWED_HOSTS", "de": "allowedHosts = [\"127.0.0.1\", \"localhost\"]\n", "para": ""},
+  {"nome": "M_C3_HOST_CURINGA", "de": "allowedHosts = [\"127.0.0.1\", \"localhost\"]", "para": "allowedHosts = [\"127.0.0.1\", \"*\"]"},
+  {"nome": "M_C3_HOST_VAZIO", "de": "allowedHosts = [\"127.0.0.1\", \"localhost\"]", "para": "allowedHosts = []"},
+  {"nome": "M_C3_HOST_LAN", "de": "allowedHosts = [\"127.0.0.1\", \"localhost\"]", "para": "allowedHosts = [\"127.0.0.1\", \"localhost\", \"dell-estacao\"]"},
+  {"nome": "M_C3_CORS_DESLIGADO", "de": "enableCORS = true", "para": "enableCORS = false"},
+  {"nome": "M_C3_ORIGEM_EXTERNA", "de": "\"http://localhost:8501\"]", "para": "\"http://localhost:8501\", \"http://evil.example\"]"},
+  {"nome": "M_C3_XSRF_DESLIGADO", "de": "enableXsrfProtection = true", "para": "enableXsrfProtection = false"},
+  {"nome": "M_C3_AGENT_API", "de": "enableAgentApi = false", "para": "enableAgentApi = true"}
+]

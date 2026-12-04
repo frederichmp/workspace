@@ -1,0 +1,6 @@
+[
+  {"nome": "M_C3_PRE_SEM_ITEM", "de": "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)\n", "para": ""},
+  {"nome": "M_C3_PRE_SO_ENDERECO", "de": "$_ -like 'STREAMLIT_*'", "para": "$_ -like 'STREAMLIT_SERVER_ADDRESS'"},
+  {"nome": "M_C3_PRE_SEM_PROCESS", "de": "foreach ($escopo in 'Process', 'User', 'Machine')", "para": "foreach ($escopo in 'User', 'Machine')"},
+  {"nome": "M_C3_PRE_SEMPRE_OK", "de": "($streamlitVars.Count -eq 0)", "para": "($streamlitVars.Count -ge 0)"}
+]

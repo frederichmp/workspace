@@ -1,0 +1,28 @@
+# controle M_C3_XSRF_DESLIGADO: 'enableXsrfProtection = true' -> 'enableXsrfProtection = false'
+# 1 substituição; alvo .streamlit/config.toml com 0 CRLF e 17 LF só
+
+....F..                                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_c3_config_toml_hosts_e_origens_so_de_loopback ______________
+
+    def test_c3_config_toml_hosts_e_origens_so_de_loopback():
+        """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
+        server = _config()["server"]
+        assert server.get("allowedHosts") == ["127.0.0.1", "localhost"]
+        assert server.get("enableCORS") is True
+        assert server.get("corsAllowedOrigins") == ["http://127.0.0.1:8501", "http://localhost:8501"]
+>       assert server.get("enableXsrfProtection") is True
+E       AssertionError: assert False is True
+E        +  where False = <built-in method get of dict object at 0x0000029930EC43C0>('enableXsrfProtection')
+E        +    where <built-in method get of dict object at 0x0000029930EC43C0> = {'address': '127.0.0.1', 'port': 8501, 'headless': True, 'allowedHosts': ['127.0.0.1', 'localhost'], ...}.get
+
+tests\test_web_loopback.py:91: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_c3_config_toml_hosts_e_origens_so_de_loopback
+1 failed, 6 passed, 13 warnings in 1.90s

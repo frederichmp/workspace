@@ -1,0 +1,3 @@
+[
+  {"nome": "M_A2_ALLOWED_HOSTS_NA_LINHA", "de": "streamlit run app.py --server.address 127.0.0.1 --server.port 8501", "para": "streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.allowedHosts=*"}
+]

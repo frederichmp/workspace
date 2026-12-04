@@ -6,7 +6,10 @@ L2 (lacuna c): conferência manual do R-S3 (conferencia_r_s3/), só leitura, com
 kill_approval.log e a conclusão calculada pelo cruzamento de OPS_KILL_AUDIT com GV$SESSION.
 L3 (lacuna d): critérios de rollback dos passos 4 a 8 no roteiro_janela.md, com o limite de 30 minutos.
 """
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -1054,7 +1057,9 @@ def test_p4_pre_ambiente_um_item_por_linha_com_ok_e_falha():
         "conn_startupadmin.sql", "conn_startup_diag.sql", "conn_startup_kill.sql", "nenhum sqlplus.exe aberto",
         "snapshot do HF na revisao fixa", "config.toml com server.address em loopback", "config.toml com server.port 8501",
         "STREAMLIT_SERVER_ADDRESS ausente no shell", "STREAMLIT_SERVER_ADDRESS ausente em User",
-        "STREAMLIT_SERVER_ADDRESS ausente em Machine"], rotulos
+        "STREAMLIT_SERVER_ADDRESS ausente em Machine",
+        # Plano 1.11-residuais-9b, C3: item novo (a lista cresce; nenhum item anterior sai nem muda).
+        "nenhuma variavel STREAMLIT_* em shell, User e Machine"], rotulos
     assert "exit 1" in codigo and "exit 0" in codigo
 
 
@@ -1091,6 +1096,24 @@ def test_p4_pre_ambiente_streamlit_config_e_variavel_em_shell_user_e_machine():
     for escopo, rotulo in (("Process", "no shell"), ("User", "em User"), ("Machine", "em Machine")):
         linha = f"Item 'STREAMLIT_SERVER_ADDRESS ausente {rotulo}' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', '{escopo}')))"
         assert linha in texto, escopo
+
+
+def test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit():
+    """Plano 1.11-residuais-9b, C3: qualquer STREAMLIT_* (não só a do endereço) nos 3 escopos dá FALHA, sem valor na saída."""
+    texto = _ler(_PRE)
+    assert ("$streamlitVars = @(foreach ($escopo in 'Process', 'User', 'Machine') { [Environment]::GetEnvironmentVariables"
+            "($escopo).Keys | Where-Object { $_ -like 'STREAMLIT_*' } })") in texto
+    assert "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)" in texto
+    motor = shutil.which("pwsh") or shutil.which("powershell")
+    if motor is None:
+        pytest.skip("PowerShell ausente nesta máquina")
+    env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+    env["STREAMLIT_SERVER_ENABLE_AGENT_API"] = "valor_que_nao_pode_aparecer"
+    res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(_PRE)], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", timeout=120, env=env)
+    assert "FALHA nenhuma variavel STREAMLIT_* em shell, User e Machine" in res.stdout, res.stdout
+    assert "valor_que_nao_pode_aparecer" not in res.stdout + res.stderr
+    assert res.returncode == 1
 
 
 def test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao():

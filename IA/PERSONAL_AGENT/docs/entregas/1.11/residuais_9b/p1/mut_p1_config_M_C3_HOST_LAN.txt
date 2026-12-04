@@ -1,0 +1,26 @@
+# controle M_C3_HOST_LAN: 'allowedHosts = ["127.0.0.1", "localhost"]' -> 'allowedHosts = ["127.0.0.1", "localhost", "dell-estacao"]'
+# 1 substituição; alvo .streamlit/config.toml com 0 CRLF e 17 LF só
+
+....F..                                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_c3_config_toml_hosts_e_origens_so_de_loopback ______________
+
+    def test_c3_config_toml_hosts_e_origens_so_de_loopback():
+        """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
+        server = _config()["server"]
+>       assert server.get("allowedHosts") == ["127.0.0.1", "localhost"]
+E       AssertionError: assert ['127.0.0.1',...dell-estacao'] == ['127.0.0.1', 'localhost']
+E         
+E         Left contains one more item: 'dell-estacao'
+E         Use -v to get more diff
+
+tests\test_web_loopback.py:88: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_c3_config_toml_hosts_e_origens_so_de_loopback
+1 failed, 6 passed, 13 warnings in 1.88s

@@ -1,0 +1,28 @@
+# controle M_C3_ORIGEM_EXTERNA: '"http://localhost:8501"]' -> '"http://localhost:8501", "http://evil.example"]'
+# 1 substituição; alvo .streamlit/config.toml com 0 CRLF e 17 LF só
+
+....F..                                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_c3_config_toml_hosts_e_origens_so_de_loopback ______________
+
+    def test_c3_config_toml_hosts_e_origens_so_de_loopback():
+        """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
+        server = _config()["server"]
+        assert server.get("allowedHosts") == ["127.0.0.1", "localhost"]
+        assert server.get("enableCORS") is True
+>       assert server.get("corsAllowedOrigins") == ["http://127.0.0.1:8501", "http://localhost:8501"]
+E       AssertionError: assert ['http://127....evil.example'] == ['http://127....calhost:8501']
+E         
+E         Left contains one more item: 'http://evil.example'
+E         Use -v to get more diff
+
+tests\test_web_loopback.py:90: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_c3_config_toml_hosts_e_origens_so_de_loopback
+1 failed, 6 passed, 13 warnings in 2.07s

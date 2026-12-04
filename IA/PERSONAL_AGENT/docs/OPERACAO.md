@@ -53,6 +53,13 @@ não vê é para onde a porta 11434 leva. Por isso:
   anteriores podem ler só o da pasta de início. A opção na linha de comando vale de qualquer forma e tem precedência
   sobre o arquivo e sobre `STREAMLIT_SERVER_ADDRESS`.
 - `STREAMLIT_SERVER_ADDRESS` não pode estar definida no shell, em User nem em Machine.
+- Contra DNS rebinding (plano `1.11-residuais-9b`, C3), o mesmo arquivo aceita no WebSocket só os Hosts `127.0.0.1` e
+  `localhost` (`allowedHosts`), liga o CORS com as origens `http://127.0.0.1:8501` e `http://localhost:8501`, mantém o
+  XSRF e desliga a API de agente. No 1.67 o CORS compara a origem só pelo nome, sem a porta, e aceita sempre também o
+  IP interno e o externo da estação: a proteção contra rebinding é o `allowedHosts`, não o CORS. Abrir a Web por um
+  desses dois endereços; outro nome que aponte para a estação é recusado.
+  Essas opções só vêm do arquivo: suba da raiz do projeto, e nenhuma variável `STREAMLIT_*` pode estar definida (o
+  `pre_ambiente.ps1` confere).
 - Conferência: `Get-NetTCPConnection -State Listen -LocalPort 8501` mostra exatamente um listener, em `127.0.0.1`
   (vazio, mais de um, `0.0.0.0` ou `::` é falha), e a saída do Streamlit não traz "Network URL".
 

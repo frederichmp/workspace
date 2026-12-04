@@ -1,0 +1,51 @@
+# controle M_C3_PRE_SEM_ITEM: "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)\n" -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 74 LF só
+
+........................................................................ [ 58%]
+....................F...F...........................                     [100%]
+================================== FAILURES ===================================
+____________ test_p4_pre_ambiente_um_item_por_linha_com_ok_e_falha ____________
+
+    def test_p4_pre_ambiente_um_item_por_linha_com_ok_e_falha():
+        """P4: a função Item imprime OK ou FALHA (AUSENTE nos scripts de conexão) e a saída tem uma linha por item."""
+        codigo = "\n".join(_codigo_pre())
+        assert "Write-Host ('OK     ' + $rotulo)" in codigo and "Write-Host ($rotuloFalha + ' ' + $rotulo)" in codigo
+        assert "$rotuloFalha = 'FALHA'" in codigo
+        itens = [l for l in _codigo_pre() if l.startswith("Item '")]
+        rotulos = [re.match(r"Item '([^']+)'", l).group(1) for l in itens]
+>       assert rotulos == [
+            "ollama instalado", "ollama list tem qwen2.5:7b", "porta 11434 escutando so em loopback",
+            "conn_startupadmin.sql", "conn_startup_diag.sql", "conn_startup_kill.sql", "nenhum sqlplus.exe aberto",
+            "snapshot do HF na revisao fixa", "config.toml com server.address em loopback", "config.toml com server.port 8501",
+            "STREAMLIT_SERVER_ADDRESS ausente no shell", "STREAMLIT_SERVER_ADDRESS ausente em User",
+            "STREAMLIT_SERVER_ADDRESS ausente em Machine",
+            # Plano 1.11-residuais-9b, C3: item novo (a lista cresce; nenhum item anterior sai nem muda).
+            "nenhuma variavel STREAMLIT_* em shell, User e Machine"], rotulos
+E       AssertionError: ['ollama instalado', 'ollama list tem qwen2.5:7b', 'porta 11434 escutando so em loopback', 'conn_startupadmin.sql', 'conn_startup_diag.sql', 'conn_startup_kill.sql', ...]
+E       assert ['ollama inst...ill.sql', ...] == ['ollama inst...ill.sql', ...]
+E         
+E         Right contains one more item: 'nenhuma variavel STREAMLIT_* em shell, User e Machine'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1055: AssertionError
+_________ test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit __________
+
+    def test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit():
+        """Plano 1.11-residuais-9b, C3: qualquer STREAMLIT_* (não só a do endereço) nos 3 escopos dá FALHA, sem valor na saída."""
+        texto = _ler(_PRE)
+        assert ("$streamlitVars = @(foreach ($escopo in 'Process', 'User', 'Machine') { [Environment]::GetEnvironmentVariables"
+                "($escopo).Keys | Where-Object { $_ -like 'STREAMLIT_*' } })") in texto
+>       assert "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)" in texto
+E       assert "Item 'nenhuma variavel STREAMLIT_* em shell, User e Machine' ($streamlitVars.Count -eq 0)" in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n"
+
+tests\test_roteiros_janela.py:1106: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_um_item_por_linha_com_ok_e_falha
+FAILED tests/test_roteiros_janela.py::test_c3_pre_ambiente_falha_com_qualquer_variavel_streamlit
+2 failed, 122 passed, 13 warnings in 1.27s
