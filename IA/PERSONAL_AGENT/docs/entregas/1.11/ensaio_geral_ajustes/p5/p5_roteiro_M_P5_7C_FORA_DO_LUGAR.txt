@@ -1,0 +1,28 @@
+# controle M_P5_7C_FORA_DO_LUGAR: 'A **7c** roda entre o 7 e o 8' -> 'A **7c** roda depois do 8'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 178 LF só
+
+........................................................................ [ 64%]
+.....................................F.                                  [100%]
+================================== FAILURES ===================================
+_ test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8 _
+
+    def test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8():
+        secao = _secao_roteiro("\n## Passos\n")
+        i = secao.index("**Janela própria quando a sessão principal executa**")
+        par = secao[i:secao.index("\n", i)]
+        for trecho in ["**um processo `pwsh` filho por passo**", "somem quando ele termina", "nunca `setx` nem perfil",
+                       "A **7c** roda entre o 7 e o 8"]:
+>           assert trecho in par, trecho
+E           AssertionError: A **7c** roda entre o 7 e o 8
+E           assert 'A **7c** roda entre o 7 e o 8' in '**Janela própria quando a sessão principal executa** (plano `1.11-ensaio-geral-ajustes`, AJ6): a "janela própria" dos..., como na tabela acima. O `pwsh` do passo 8 é o último a carregar o gate; o passo 9 só começa depois que ele terminou.'
+
+tests\test_roteiros_janela.py:1215: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8
+1 failed, 110 passed, 13 warnings in 1.05s

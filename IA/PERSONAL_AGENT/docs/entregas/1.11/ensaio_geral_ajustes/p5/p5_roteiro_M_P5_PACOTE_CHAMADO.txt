@@ -1,0 +1,28 @@
+# controle M_P5_PACOTE_CHAMADO: 'e o pacote não é chamado. O `ORA-20004`' -> 'e o pacote é chamado. O `ORA-20004`'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 178 LF só
+
+........................................................................ [ 64%]
+....................................F..                                  [100%]
+================================== FAILURES ===================================
+_ test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado _
+
+    def test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado():
+        secao = _secao_roteiro("## Chamada manual ao PKG (A2)")
+        i = secao.index("**`ref.sql` antigo e só leitura**")
+        par = secao[i:secao.index("\n", i)]
+        for trecho in ["`SP2-0606`", '"No such file or directory"', "**antes** da chamada", "o pacote não é chamado",
+                       "`ORA-20004`", "entre o `SPOOL OFF` e o `@ref.sql`", "bloco isolado"]:
+>           assert trecho in par, trecho
+E           AssertionError: o pacote não é chamado
+E           assert 'o pacote não é chamado' in '**`ref.sql` antigo e só leitura** (plano `1.11-ensaio-geral-ajustes`, AJ5): se o `ref.sql` de uma rodada anterior est...ntre o `SPOOL OFF` e o `@ref.sql`; ele é coberto pelo bloco isolado do plano (passo 7), não por esta falha de arquivo.'
+
+tests\test_roteiros_janela.py:1206: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado
+1 failed, 110 passed, 13 warnings in 1.11s

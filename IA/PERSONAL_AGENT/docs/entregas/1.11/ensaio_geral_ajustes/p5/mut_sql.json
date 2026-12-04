@@ -1,0 +1,5 @@
+[
+ {"nome": "M_P5_CONN_MODELO", "de": "@C:\\app\\oracle\\conn_startup_diag.sql", "para": "@C:\\app\\oracle\\conn_modelo.sql"},
+ {"nome": "M_P5_CONN_ADMIN", "de": "@C:\\app\\oracle\\conn_startup_diag.sql", "para": "@C:\\app\\oracle\\conn_startupadmin.sql"},
+ {"nome": "M_P5_CONN_EXTRA", "de": "@C:\\app\\oracle\\conn_startup_diag.sql\n", "para": "@C:\\app\\oracle\\conn_startup_diag.sql\n@C:\\app\\oracle\\conn_startupadmin.sql\n"}
+]

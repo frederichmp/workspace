@@ -1,0 +1,29 @@
+# controle M_P5_CONN_MODELO: '@C:\\app\\oracle\\conn_startup_diag.sql' -> '@C:\\app\\oracle\\conn_modelo.sql'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_checagem.sql com 0 CRLF e 97 LF só
+
+........................................................................ [ 64%]
+.................................F.....                                  [100%]
+================================== FAILURES ===================================
+_______ test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio _______
+
+    def test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio():
+        """AJ1 (3.2): o pre_checagem.sql conecta por conn_startup_diag.sql (STARTUP_DIAG), em uma só linha de conexão."""
+        sql = _ler(_PRE_CHECAGEM)
+        conexoes = [l for l in sql.split("\n") if "conn_" in l]
+>       assert conexoes == [r"@C:\app\oracle\conn_startup_diag.sql"], conexoes
+E       AssertionError: ['@C:\\app\\oracle\\conn_modelo.sql']
+E       assert ['@C:\\app\\o...n_modelo.sql'] == ['@C:\\app\\o...tup_diag.sql']
+E         
+E         At index 0 diff: '@C:\\app\\oracle\\conn_modelo.sql' != '@C:\\app\\oracle\\conn_startup_diag.sql'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1173: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio
+1 failed, 110 passed, 13 warnings in 0.96s

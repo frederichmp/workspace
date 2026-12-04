@@ -1,0 +1,32 @@
+# controle M_P5_DIAG_SEM_PRE: 'a pré-checagem (`janela/pre/pre_checagem.sql`) e a janela A do fechamento manual' -> 'a janela A do fechamento manual'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 178 LF só
+
+........................................................................ [ 64%]
+..................................F....                                  [100%]
+================================== FAILURES ===================================
+__ test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda __
+
+    def test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda():
+        secao = _secao_roteiro("## Contas e scripts de conexão")
+        linhas = {}
+        for l in secao.split("\n"):
+            if l.startswith("| `conn_"):
+                c = [x.strip() for x in l.strip().strip("|").split("|")]
+                linhas[c[0]] = (c[1], c[2])
+        assert set(linhas) == {"`conn_startup_diag.sql`", "`conn_startupadmin.sql`", "`conn_startup_kill.sql`"}, linhas
+        conta, uso = linhas["`conn_startup_diag.sql`"]
+>       assert conta == "STARTUP_DIAG" and "pré-checagem" in uso and "janela A" in uso
+E       AssertionError: assert ('STARTUP_DIAG' == 'STARTUP_DIAG'
+E         
+E           STARTUP_DIAG and 'pré-checagem' in 'a janela A do fechamento manual')
+
+tests\test_roteiros_janela.py:1186: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda
+1 failed, 110 passed, 13 warnings in 0.96s

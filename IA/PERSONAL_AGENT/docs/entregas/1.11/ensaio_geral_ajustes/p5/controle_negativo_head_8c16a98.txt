@@ -1,0 +1,96 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+_______ test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio _______
+
+    def test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio():
+        """AJ1 (3.2): o pre_checagem.sql conecta por conn_startup_diag.sql (STARTUP_DIAG), em uma só linha de conexão."""
+        sql = _ler(_PRE_CHECAGEM)
+        conexoes = [l for l in sql.split("\n") if "conn_" in l]
+>       assert conexoes == [r"@C:\app\oracle\conn_startup_diag.sql"], conexoes
+E       AssertionError: ['@C:\\app\\oracle\\conn_modelo.sql']
+E       assert ['@C:\\app\\o...n_modelo.sql'] == ['@C:\\app\\o...tup_diag.sql']
+E         
+E         At index 0 diff: '@C:\\app\\oracle\\conn_modelo.sql' != '@C:\\app\\oracle\\conn_startup_diag.sql'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1173: AssertionError
+__ test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda __
+
+    def test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda():
+>       secao = _secao_roteiro("## Contas e scripts de conexão")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_roteiros_janela.py:1178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+titulo = '## Contas e scripts de conexão'
+
+    def _secao_roteiro(titulo):
+        texto = _ler_roteiro()
+>       ini = texto.index(titulo)
+              ^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiros_janela.py:1165: ValueError
+______________ test_p5_aj2_passo_8_espera_21_passed_e_1_skipped _______________
+
+    def test_p5_aj2_passo_8_espera_21_passed_e_1_skipped():
+        passo8 = {c[0]: c for c in _passos()}["8"]
+>       assert passo8[2] == "**21 passed e 1 skipped** (o teste que exige o v1)", passo8[2]
+E       AssertionError: todos passed
+E       assert 'todos passed' == '**21 passed ...e exige o v1)'
+E         
+E         - **21 passed e 1 skipped** (o teste que exige o v1)
+E         + todos passed
+
+tests\test_roteiros_janela.py:1196: AssertionError
+_ test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado _
+
+    def test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado():
+        secao = _secao_roteiro("## Chamada manual ao PKG (A2)")
+>       i = secao.index("**`ref.sql` antigo e só leitura**")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiros_janela.py:1202: ValueError
+_ test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8 _
+
+    def test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8():
+        secao = _secao_roteiro("\n## Passos\n")
+>       i = secao.index("**Janela própria quando a sessão principal executa**")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiros_janela.py:1211: ValueError
+____________ test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada ____________
+
+    def test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada():
+>       secao = _secao_roteiro("## Contas e scripts de conexão")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_roteiros_janela.py:1219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+titulo = '## Contas e scripts de conexão'
+
+    def _secao_roteiro(titulo):
+        texto = _ler_roteiro()
+>       ini = texto.index(titulo)
+              ^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiros_janela.py:1165: ValueError
+============================== warnings summary ===============================
+..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <usuario>AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio
+FAILED tests/test_roteiros_janela.py::test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda
+FAILED tests/test_roteiros_janela.py::test_p5_aj2_passo_8_espera_21_passed_e_1_skipped
+FAILED tests/test_roteiros_janela.py::test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado
+FAILED tests/test_roteiros_janela.py::test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8
+FAILED tests/test_roteiros_janela.py::test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada
+6 failed, 105 deselected, 13 warnings in 1.43s

@@ -1,0 +1,27 @@
+# controle M_P5_TODOS_PASSED: '**21 passed e 1 skipped** (o teste que exige o v1)' -> 'todos passed'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 178 LF só
+
+........................................................................ [ 64%]
+...................................F...                                  [100%]
+================================== FAILURES ===================================
+______________ test_p5_aj2_passo_8_espera_21_passed_e_1_skipped _______________
+
+    def test_p5_aj2_passo_8_espera_21_passed_e_1_skipped():
+        passo8 = {c[0]: c for c in _passos()}["8"]
+>       assert passo8[2] == "**21 passed e 1 skipped** (o teste que exige o v1)", passo8[2]
+E       AssertionError: todos passed
+E       assert 'todos passed' == '**21 passed ...e exige o v1)'
+E         
+E         - **21 passed e 1 skipped** (o teste que exige o v1)
+E         + todos passed
+
+tests\test_roteiros_janela.py:1196: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj2_passo_8_espera_21_passed_e_1_skipped
+1 failed, 110 passed, 13 warnings in 1.11s

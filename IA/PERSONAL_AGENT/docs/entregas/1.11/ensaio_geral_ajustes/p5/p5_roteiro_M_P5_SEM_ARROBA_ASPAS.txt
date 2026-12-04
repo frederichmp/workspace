@@ -1,0 +1,26 @@
+# controle M_P5_SEM_ARROBA_ASPAS: '`@"caminho completo do script"`' -> '`@caminho completo do script`'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 178 LF só
+
+........................................................................ [ 64%]
+......................................F                                  [100%]
+================================== FAILURES ===================================
+____________ test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada ____________
+
+    def test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada():
+        secao = _secao_roteiro("## Contas e scripts de conexão")
+        i = secao.index("**Como chamar os scripts da janela a partir da pasta da rodada**")
+        trecho = secao[i:]
+        assert "**copiar** o script para a pasta da rodada e conferir o `sha256` **da cópia**" in trecho
+>       assert '`@"caminho completo do script"`' in trecho and "Get-FileHash" in trecho
+E       assert ('`@"caminho completo do script"`' in '**Como chamar os scripts da janela a partir da pasta da rodada** (AJ7): os arquivos estão em `docs\\entregas\\1.11\\s...lquer das duas, os arquivos que os scripts gravam e leem (`t0.sql`, `defs.sql`, `ref.sql`) ficam na pasta da rodada.\n')
+
+tests\test_roteiros_janela.py:1223: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada
+1 failed, 110 passed, 13 warnings in 1.04s

@@ -1,6 +1,6 @@
 # Roteiro da janela (parte D do plano `1.11-sqlv2-parte2`, MODELO)
 
-- **Quem executa:** o STARTUPADMIN, na janela marcada.
+- **Quem executa:** o responsável, na janela marcada, com a conta de cada passo (seção "Contas e scripts de conexão" abaixo); o STARTUPADMIN roda o ▶, o rollback e as conferências.
   - **Sessão principal:** pela autorização do responsável de 2026-12-01 ("eu quero que voce execute automaticamente as operacoes no banco quando for necessario ok."; plano `1.11-sqlv2-revisao-parte-c` §7), ela pode rodar no MODELO as consultas só de leitura (passos 0-2 e conferências).
   - **O que altera o banco** (parte 2, rollback, kill): só com um "pode" do responsável a cada passo.
   - **Credencial:** vem de um script de conexão fora do repositório, mantido pelo responsável. Nunca vai na linha de comando nem em saída.
@@ -36,6 +36,22 @@
   - A correção do cabeçalho está no backlog I1 (`implantacao.md` §6), porque muda o texto aprovado.
 - **Saídas brutas:** em `docs/entregas/1.11/sqlv2/janela/`, com credenciais, usuário do Windows, organização e e-mail retirados (L57).
 
+## Contas e scripts de conexão (plano `1.11-ensaio-geral-ajustes`, AJ1 e AJ7)
+
+Os três scripts ficam fora do repositório, em `C:\app\oracle\`, mantidos pelo responsável. O conteúdo deles não é lido nem copiado para evidência. Cada passo usa a conta de menor privilégio que o cumpre:
+
+| Script de conexão | Conta | O que roda com ela |
+|---|---|---|
+| `conn_startup_diag.sql` | STARTUP_DIAG | a pré-checagem (`janela/pre/pre_checagem.sql`) e a janela A do fechamento manual |
+| `conn_startupadmin.sql` | STARTUPADMIN | o ▶, o rollback e as conferências (`conferencia_janela.sql`, `C_audita.sql`, `conferencia_r_s3.sql`) |
+| `conn_startup_kill.sql` | STARTUP_KILL | a janela B do fechamento manual |
+
+**Como chamar os scripts da janela a partir da pasta da rodada** (AJ7): os arquivos estão em `docs\entregas\1.11\sqlv2\`, e a sessão SQL\*Plus abre na pasta da rodada. Há duas formas:
+- **copiar** o script para a pasta da rodada e conferir o `sha256` **da cópia** contra o valor aprovado (`Get-FileHash <cópia> -Algorithm SHA256`); ou
+- **chamar com aspas**, `@"caminho completo do script"`, porque o caminho do repositório tem espaços.
+
+Em qualquer das duas, os arquivos que os scripts gravam e leem (`t0.sql`, `defs.sql`, `ref.sql`) ficam na pasta da rodada.
+
 ## Chamada manual ao PKG (A2)
 
 Vale para qualquer chamada ao `KILL_SESSION` feita à mão no SQL*Plus durante a janela, inclusive um kill de fechamento manual, se o pytest do passo 7 não puder rodar. A origem é o achado A2 do ensaio 4.1 (`ensaio/conferencia.md`): na rodada 1 do T4, o `program` foi digitado igual ao observado, e o PKG encerrou, corretamente, a sessão alvo.
@@ -59,6 +75,8 @@ O passo 7 é um pytest: a identidade vem da própria sessão alvo, aberta pelo t
 3. **Janela A:** `SELECT 1 FROM dual;` tem de dar ORA-03113.
 4. **Janela C**, conectada como STARTUPADMIN: `@C_audita.sql`. Esperado: auditoria ENCERRADA, com `campos_divergentes` nulo, e a sessão ausente da `GV$SESSION`. **Conferir que a `ref` exibida pela C é a mesma da linha `DEFINE ref = …` mostrada na tela da janela B.** Se for diferente, o `ref.sql` é de outra rodada (R1 do C7 de `1.11-janela-ajustes`): usar a `conferencia_janela.sql`.
 5. **Se a chamada der erro** ou o resultado não for claro, rodar a janela C mesmo assim: o `ref.sql` é gravado **antes** da chamada (correção do C7, F1). Se a C encerrar com erro de arquivo (sem `ref.sql` ou `defs.sql`, pelo cabeçalho comum) ou mostrar `NAO_DEFINIDO`, rodar `conferencia_r_s3/conferencia_janela.sql`, que só lê e não pede nada digitado.
+
+**`ref.sql` antigo e só leitura** (plano `1.11-ensaio-geral-ajustes`, AJ5): se o `ref.sql` de uma rodada anterior estiver marcado como só leitura, o `SPOOL ref.sql` do B não consegue gravar e o SQL\*Plus dá `SP2-0606` com "No such file or directory". O cabeçalho encerra o script **antes** da chamada, e o pacote não é chamado. O `ORA-20004` (releitura que não confere) só aparece com adulteração do arquivo entre o `SPOOL OFF` e o `@ref.sql`; ele é coberto pelo bloco isolado do plano (passo 7), não por esta falha de arquivo.
 
 Para cada rodada, usar uma **pasta nova e vazia**, para não sobrar `defs.sql` ou `ref.sql` de outra rodada. A pasta deve ser local, fora do OneDrive. O `A` e o `B` usam `SPOOL` internamente, então não abra um spool de evidência antes deles: a evidência é a saída da tela mais o `defs.sql` e o `ref.sql`. `defs.sql` e `ref.sql` trazem valores da sessão, e a redação L57 se aplica a eles antes de qualquer commit.
 
@@ -96,8 +114,10 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 7 | Primeiro kill sandbox v2 com identidade correta, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider tests/test_oracle_kill.py::test_sandbox_kill_sessao_valida_encerrada` | **passed** (ENCERRADA) | só o pytest da janela do passo 6 (v2); agente não | `j7_primeiro_kill.txt` |
 | 7c | **Conferência do passo 7**, numa sessão SQL\*Plus própria como STARTUPADMIN, **na pasta da rodada**: `SPOOL j7_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF` (seção "Critérios de rollback") | `referencia` = `T0 (t0.sql)` e `inicio_da_lista` igual ao t0 anotado no `j_veredito.md`; a última tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA. Com outra `referencia` ou outro início, a lista pode trazer tentativas de antes da janela: refazer a 7c na pasta da rodada, sem valer a decisão 1 (C7 de `1.11-janela-gemini`, F3). No pytest, a sessão alvo some de qualquer jeito, porque o teste a fecha no `finally`: a prova do kill é o `status_codigo` ENCERRADA gravado pelo pacote, não a ausência da sessão (F4, decisão (a) do responsável) | agente não | `j7_conferencia_janela.txt` |
 | ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | agente não | `j_veredito.md` |
-| 8 | Demais testes sandbox v2, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Depois, fechar essa janela (`exit`) | todos passed | só o pytest da janela do passo 6 (v2); agente não | `j8_demais.txt` |
+| 8 | Demais testes sandbox v2, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Depois, fechar essa janela (`exit`) | **21 passed e 1 skipped** (o teste que exige o v1) | só o pytest da janela do passo 6 (v2); agente não | `j8_demais.txt` |
 | 9 | **Só depois do passo 8**, com a janela do passo 6 fechada: a CLI e a Web sobem de novo com `$env:OPS_KILL_PKG_VERSAO = "2"` no shell delas, sem `ORACLE_SANDBOX`. **Uma de cada vez, a CLI primeiro** (o Ollama atende um pedido por vez): a CLI sobe, mostra o aviso e **termina** (`exit`) **antes** de a Web subir. Só então a Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` | o aviso "HABILITADO" aparece na subida da CLI e, na Web, **acima do título** da página; o log da subida da Web traz o aviso com "Canal: WEB" | **sim (v2)** | `j9_gate_ligado.txt` |
+
+**Janela própria quando a sessão principal executa** (plano `1.11-ensaio-geral-ajustes`, AJ6): a "janela própria" dos passos 6 a 8 é, para a sessão principal, **um processo `pwsh` filho por passo**. O `ORACLE_SANDBOX` e o `OPS_KILL_PKG_VERSAO` entram só no ambiente desse filho e somem quando ele termina; nunca `setx` nem perfil. A **7c** roda entre o 7 e o 8, em sessão SQL\*Plus própria, como na tabela acima. O `pwsh` do passo 8 é o último a carregar o gate; o passo 9 só começa depois que ele terminou.
 
 ## Critérios de rollback (plano `1.11-janela-lacunas`, L3; P3 e P4)
 

@@ -1,0 +1,12 @@
+[
+ {"nome": "M_P5_SEM_SCRIPT_KILL", "de": "| `conn_startup_kill.sql` | STARTUP_KILL | a janela B do fechamento manual |", "para": "| `conn_startup_kill.sql` | STARTUPADMIN | a janela B do fechamento manual |"},
+ {"nome": "M_P5_DIAG_SEM_PRE", "de": "a pré-checagem (`janela/pre/pre_checagem.sql`) e a janela A do fechamento manual", "para": "a janela A do fechamento manual"},
+ {"nome": "M_P5_TODOS_PASSED", "de": "**21 passed e 1 skipped** (o teste que exige o v1)", "para": "todos passed"},
+ {"nome": "M_P5_SEM_SP2", "de": "dá `SP2-0606` com \"No such file or directory\"", "para": "dá erro"},
+ {"nome": "M_P5_PACOTE_CHAMADO", "de": "e o pacote não é chamado. O `ORA-20004`", "para": "e o pacote é chamado. O `ORA-20004`"},
+ {"nome": "M_P5_PWSH_UNICO", "de": "**um processo `pwsh` filho por passo**", "para": "**um único processo `pwsh` para os passos 6 a 8**"},
+ {"nome": "M_P5_7C_FORA_DO_LUGAR", "de": "A **7c** roda entre o 7 e o 8", "para": "A **7c** roda depois do 8"},
+ {"nome": "M_P5_COPIA_SEM_SHA", "de": "conferir o `sha256` **da cópia** contra o valor aprovado", "para": "copiar sem conferir o valor aprovado"},
+ {"nome": "M_P5_SEM_ARROBA_ASPAS", "de": "`@\"caminho completo do script\"`", "para": "`@caminho completo do script`"},
+ {"nome": "M_P5_CONN_MODELO_NO_ROTEIRO", "de": "| `conn_startupadmin.sql` | STARTUPADMIN |", "para": "| `conn_modelo.sql` | STARTUPADMIN |"}
+]

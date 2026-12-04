@@ -1154,3 +1154,70 @@ def test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta():
     comandos = re.findall(r"streamlit run[^`|\r\n]*", _ler_roteiro())
     assert comandos and all(
         c.strip() == "streamlit run app.py --server.address 127.0.0.1 --server.port 8501" for c in comandos), comandos
+
+
+# --- Plano 1.11-ensaio-geral-ajustes, passo 5 (AJ1, AJ2, AJ5, AJ6, AJ7): textos do roteiro e o pre_checagem.sql ---
+_PRE_CHECAGEM = _SQLV2 / "janela" / "pre" / "pre_checagem.sql"
+
+
+def _secao_roteiro(titulo):
+    texto = _ler_roteiro()
+    ini = texto.index(titulo)
+    return texto[ini:texto.index("\n## ", ini + 3)]
+
+
+def test_p5_aj1_pre_checagem_conecta_pela_conta_de_menor_privilegio():
+    """AJ1 (3.2): o pre_checagem.sql conecta por conn_startup_diag.sql (STARTUP_DIAG), em uma só linha de conexão."""
+    sql = _ler(_PRE_CHECAGEM)
+    conexoes = [l for l in sql.split("\n") if "conn_" in l]
+    assert conexoes == [r"@C:\app\oracle\conn_startup_diag.sql"], conexoes
+    assert "conn_modelo" not in sql and "conn_modelo" not in _ler_roteiro()
+
+
+def test_p5_aj1_roteiro_nomeia_os_tres_scripts_por_conta_e_o_que_cada_um_roda():
+    secao = _secao_roteiro("## Contas e scripts de conexão")
+    linhas = {}
+    for l in secao.split("\n"):
+        if l.startswith("| `conn_"):
+            c = [x.strip() for x in l.strip().strip("|").split("|")]
+            linhas[c[0]] = (c[1], c[2])
+    assert set(linhas) == {"`conn_startup_diag.sql`", "`conn_startupadmin.sql`", "`conn_startup_kill.sql`"}, linhas
+    conta, uso = linhas["`conn_startup_diag.sql`"]
+    assert conta == "STARTUP_DIAG" and "pré-checagem" in uso and "janela A" in uso
+    conta, uso = linhas["`conn_startupadmin.sql`"]
+    assert conta == "STARTUPADMIN" and "▶" in uso and "rollback" in uso and "conferências" in uso
+    conta, uso = linhas["`conn_startup_kill.sql`"]
+    assert conta == "STARTUP_KILL" and "janela B" in uso
+    assert "fora do repositório" in secao and "não é lido" in secao
+
+
+def test_p5_aj2_passo_8_espera_21_passed_e_1_skipped():
+    passo8 = {c[0]: c for c in _passos()}["8"]
+    assert passo8[2] == "**21 passed e 1 skipped** (o teste que exige o v1)", passo8[2]
+    assert "todos passed" not in _ler_roteiro()
+
+
+def test_p5_aj5_ref_sql_antigo_so_leitura_da_sp2_0606_e_o_20004_e_do_bloco_isolado():
+    secao = _secao_roteiro("## Chamada manual ao PKG (A2)")
+    i = secao.index("**`ref.sql` antigo e só leitura**")
+    par = secao[i:secao.index("\n", i)]
+    for trecho in ["`SP2-0606`", '"No such file or directory"', "**antes** da chamada", "o pacote não é chamado",
+                   "`ORA-20004`", "entre o `SPOOL OFF` e o `@ref.sql`", "bloco isolado"]:
+        assert trecho in par, trecho
+
+
+def test_p5_aj6_janela_propria_da_sessao_principal_e_um_pwsh_filho_por_passo_com_a_7c_entre_7_e_8():
+    secao = _secao_roteiro("\n## Passos\n")
+    i = secao.index("**Janela própria quando a sessão principal executa**")
+    par = secao[i:secao.index("\n", i)]
+    for trecho in ["**um processo `pwsh` filho por passo**", "somem quando ele termina", "nunca `setx` nem perfil",
+                   "A **7c** roda entre o 7 e o 8"]:
+        assert trecho in par, trecho
+
+
+def test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada():
+    secao = _secao_roteiro("## Contas e scripts de conexão")
+    i = secao.index("**Como chamar os scripts da janela a partir da pasta da rodada**")
+    trecho = secao[i:]
+    assert "**copiar** o script para a pasta da rodada e conferir o `sha256` **da cópia**" in trecho
+    assert '`@"caminho completo do script"`' in trecho and "Get-FileHash" in trecho
