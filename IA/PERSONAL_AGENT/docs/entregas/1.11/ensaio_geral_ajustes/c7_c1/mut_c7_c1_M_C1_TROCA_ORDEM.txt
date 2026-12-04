@@ -1,0 +1,31 @@
+# controle M_C1_TROCA_ORDEM: '(1) se houver cartão HITL' -> '(4) se houver cartão HITL'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit ________
+
+    def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
+        """C7 (C1): o aborto recusa a pendência no painel e para a Web antes de fechar a janela do alvo."""
+        abortar = _criterios_9b()[0]
+        acao = abortar.split(" | ")[2]
+        passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel", "(2) parar a Web (Ctrl+C)",
+                  "`Get-NetTCPConnection -State Listen -LocalPort 8501` vazio",
+                  "(3) só então o `exit` na janela do alvo"]
+        for trecho in passos:
+>           assert acao.count(trecho) == 1, trecho
+E           AssertionError: (1) se houver cartão HITL, clicar **🛑 Abortar** no painel
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000002BC0B9247D0>('(1) se houver cartão HITL, clicar **🛑 Abortar** no painel')
+E            +    where <built-in method count of str object at 0x000002BC0B9247D0> = '**Ordem do aborto** (C7 do plano `1.11-ensaio-geral-ajustes`, C1): (4) se houver cartão HITL, clicar **🛑 Abortar** no...chou no ■, com o passo 7 aprovado, e o 9b é só uma prova do canal do agente. Segue a classificação da linha seguinte |'.count
+
+tests\test_roteiros_janela.py:1295: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit
+1 failed, 13 warnings in 0.79s

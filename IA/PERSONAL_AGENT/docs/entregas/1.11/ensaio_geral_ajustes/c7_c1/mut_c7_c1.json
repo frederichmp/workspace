@@ -1,0 +1,8 @@
+[
+  {"nome": "M_C1_SEM_ABORTAR_NO_PAINEL", "de": "clicar **🛑 Abortar** no painel, que registra", "para": "fechar o navegador, que registra"},
+  {"nome": "M_C1_SEM_PARAR_A_WEB", "de": "(2) parar a Web (Ctrl+C) e conferir", "para": "(2) conferir"},
+  {"nome": "M_C1_SEM_LISTENER", "de": "(`Get-NetTCPConnection -State Listen -LocalPort 8501` vazio)", "para": "(pela tela)"},
+  {"nome": "M_C1_EXIT_PRIMEIRO", "de": "**Ordem do aborto** (C7 do plano `1.11-ensaio-geral-ajustes`, C1): (1)", "para": "**Ordem do aborto** (C7 do plano `1.11-ensaio-geral-ajustes`, C1): fechar com `exit` a janela do alvo; (1)"},
+  {"nome": "M_C1_TROCA_ORDEM", "de": "(1) se houver cartão HITL", "para": "(4) se houver cartão HITL"},
+  {"nome": "M_C1_SEM_HITL_ATRASADO", "de": "também quando o HITL não apareceu", "para": "quando o HITL apareceu"}
+]

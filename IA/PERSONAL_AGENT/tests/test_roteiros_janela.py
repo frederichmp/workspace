@@ -1284,6 +1284,21 @@ def test_p6_aj12_criterios_para_abortar_sem_nova_tentativa_e_janela_do_alvo_fech
         assert trecho in abortar, trecho
 
 
+def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
+    """C7 (C1): o aborto recusa a pendência no painel e para a Web antes de fechar a janela do alvo."""
+    abortar = _criterios_9b()[0]
+    acao = abortar.split(" | ")[2]
+    passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel", "(2) parar a Web (Ctrl+C)",
+              "`Get-NetTCPConnection -State Listen -LocalPort 8501` vazio",
+              "(3) só então o `exit` na janela do alvo"]
+    for trecho in passos:
+        assert acao.count(trecho) == 1, trecho
+    posicoes = [acao.index(t) for t in passos]
+    assert posicoes == sorted(posicoes), posicoes
+    assert acao.index("`exit`") == posicoes[-1] + acao[posicoes[-1]:].index("`exit`")
+    assert "também quando o HITL não apareceu" in acao
+
+
 def test_p6_aj12_nunca_rollback_automatico():
     abortar = _criterios_9b()[0]
     assert "**Nunca dispara o rollback do v2 automaticamente:**" in abortar
