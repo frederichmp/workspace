@@ -6,11 +6,12 @@
   - **Credencial:** vem de um script de conexão fora do repositório, mantido pelo responsável. Nunca vai na linha de comando nem em saída.
 - **Banco:** o MODELO, a base de teste do ambiente controlado do responsável, acessível só com a VPN ligada. É a mesma base do ensaio 4.1. **Antes de começar:** confirmar que a VPN está ligada.
 - **Base:** `docs/entregas/1.11/item6/implantacao.md` §3.2 (com o gate, decisão S3) e §4.
-- **Pré-requisitos, sem eles não marcar a janela.** Situação em 2026-12-01 (plano `1.11-v2-db-e-janela`, J3): **todos atendidos.**
+- **Pré-requisitos, sem eles não marcar a janela.** Situação dos itens 1 a 4 em 2026-12-01 (plano `1.11-v2-db-e-janela`, J3): **atendidos.** O item 5 é refeito a cada janela.
   1. Ensaio 4.1 limpo (`roteiro_ensaio_4_1.md`, passos 3 e 5): **feito**, veredito "Ensaio limpo" em `ensaio/p7_veredito.md`.
   2. Texto do SQL v2 aprovado (parte C): **feito** em 2026-12-01, pelos sha256 (registro `3b1f8b3`).
   3. v2 commitado em `db/ops_kill.sql`: **feito** em `a9e9667`, como cópia byte a byte do texto aprovado.
   4. A2 em vigor: toda chamada **manual** ao PKG na janela segue a seção "Chamada manual ao PKG" abaixo (plano `1.11-sqlv2-revisao-parte-c`, K5): **feito** em `2eecda2`.
+  5. **Pré-checagem do ambiente** (plano `1.11-ensaio-geral-ajustes`, passo 4): rodar `docs\entregas\1.11\sqlv2\janela\pre\pre_ambiente.ps1` no PowerShell, só leitura, e **nenhuma linha pode ser `FALHA` ou `AUSENTE`**. O script confere o Ollama com o `qwen2.5:7b`, a porta 11434 só em loopback, os três scripts de conexão (só por `Test-Path`: imprime o nome e `OK` ou `AUSENTE`, nunca o conteúdo), nenhum `sqlplus.exe` aberto, o snapshot do HF na revisão fixa e o Streamlit só em loopback (`.streamlit/config.toml` e `STREAMLIT_SERVER_ADDRESS` ausente no shell, em User e em Machine). Com `FALHA`, corrigir e rodar de novo antes de marcar a janela.
 - **Pré-checagem (2026-12-01 18:02, só leitura, sessão principal):** `janela/pre/`.
   - Passo 0 conforme o esperado: dependência só do body; EXECUTE explícito só para STARTUP_KILL; nenhum job nem chamada de outro usuário; `UTL_RAW` para PUBLIC.
   - EXECUTE ANY PROCEDURE efetivo em OUTLN, STARTUPADMIN, SYS, SYSTEM e WMSYS, igual ao ensaio 4.1.
@@ -96,7 +97,7 @@ O passo 2 da parte 1 (`ALTER TABLE ... ADD`) foi aplicado no MODELO em 2026-11-1
 | 7c | **Conferência do passo 7**, numa sessão SQL\*Plus própria como STARTUPADMIN, **na pasta da rodada**: `SPOOL j7_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF` (seção "Critérios de rollback") | `referencia` = `T0 (t0.sql)` e `inicio_da_lista` igual ao t0 anotado no `j_veredito.md`; a última tentativa de STARTUP_KILL é a do passo 7, com conclusão ENCERRADA. Com outra `referencia` ou outro início, a lista pode trazer tentativas de antes da janela: refazer a 7c na pasta da rodada, sem valer a decisão 1 (C7 de `1.11-janela-gemini`, F3). No pytest, a sessão alvo some de qualquer jeito, porque o teste a fecha no `finally`: a prova do kill é o `status_codigo` ENCERRADA gravado pelo pacote, não a ausência da sessão (F4, decisão (a) do responsável) | agente não | `j7_conferencia_janela.txt` |
 | ■ | **Fim da janela:** hora do passo 7. Anotar `inicio_janela` e o fim | | agente não | `j_veredito.md` |
 | 8 | Demais testes sandbox v2, **na janela do passo 6**: `python -m pytest -q -rs -p no:cacheprovider -m sandbox_only tests/test_oracle_kill.py`. Depois, fechar essa janela (`exit`) | todos passed | só o pytest da janela do passo 6 (v2); agente não | `j8_demais.txt` |
-| 9 | **Só depois do passo 8**, com a janela do passo 6 fechada: a CLI e a Web sobem de novo com `$env:OPS_KILL_PKG_VERSAO = "2"` no shell delas, sem `ORACLE_SANDBOX`. A Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` | o aviso "HABILITADO" aparece na subida | **sim (v2)** | `j9_gate_ligado.txt` |
+| 9 | **Só depois do passo 8**, com a janela do passo 6 fechada: a CLI e a Web sobem de novo com `$env:OPS_KILL_PKG_VERSAO = "2"` no shell delas, sem `ORACLE_SANDBOX`. **Uma de cada vez, a CLI primeiro** (o Ollama atende um pedido por vez): a CLI sobe, mostra o aviso e **termina** (`exit`) **antes** de a Web subir. Só então a Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` | o aviso "HABILITADO" aparece na subida da CLI e, na Web, **acima do título** da página; o log da subida da Web traz o aviso com "Canal: WEB" | **sim (v2)** | `j9_gate_ligado.txt` |
 
 ## Critérios de rollback (plano `1.11-janela-lacunas`, L3; P3 e P4)
 

@@ -1,0 +1,31 @@
+# controle M_P4_FALHA_PASSA: '**nenhuma linha pode ser `FALHA` ou `AUSENTE`**' -> 'linhas `FALHA` podem ser ignoradas'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 158 LF só
+
+........................................................................ [ 68%]
+..............................F..                                        [100%]
+================================== FAILURES ===================================
+________ test_p4_roteiro_pre_requisito_com_a_pre_checagem_do_ambiente _________
+
+    def test_p4_roteiro_pre_requisito_com_a_pre_checagem_do_ambiente():
+        """P4 (AJ3): o pré-requisito 5 manda rodar o script, diz o que ele confere e o que fazer com FALHA."""
+        texto = _ler_roteiro()
+        ini = texto.index("5. **Pré-checagem do ambiente**")
+        item = texto[ini:texto.index("\n", ini)]
+        for trecho in [r"`docs\entregas\1.11\sqlv2\janela\pre\pre_ambiente.ps1`", "só leitura",
+                       "**nenhuma linha pode ser `FALHA` ou `AUSENTE`**", "só por `Test-Path`", "nunca o conteúdo",
+                       "`STREAMLIT_SERVER_ADDRESS` ausente no shell, em User e em Machine", "`.streamlit/config.toml`",
+                       "nenhum `sqlplus.exe` aberto", "snapshot do HF na revisão fixa", "porta 11434 só em loopback"]:
+>           assert trecho in item, trecho
+E           AssertionError: **nenhuma linha pode ser `FALHA` ou `AUSENTE`**
+E           assert '**nenhuma linha pode ser `FALHA` ou `AUSENTE`**' in '5. **Pré-checagem do ambiente** (plano `1.11-ensaio-geral-ajustes`, passo 4): rodar `docs\\entregas\\1.11\\sqlv2\\jan...RVER_ADDRESS` ausente no shell, em User e em Machine). Com `FALHA`, corrigir e rodar de novo antes de marcar a janela.'
+
+tests\test_roteiros_janela.py:1138: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_roteiro_pre_requisito_com_a_pre_checagem_do_ambiente
+1 failed, 104 passed, 13 warnings in 1.02s

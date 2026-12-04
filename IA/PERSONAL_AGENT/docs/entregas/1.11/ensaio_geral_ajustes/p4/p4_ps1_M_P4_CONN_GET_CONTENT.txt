@@ -1,0 +1,167 @@
+# controle M_P4_CONN_GET_CONTENT: "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))" -> "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+........................FFFFFF...                                        [100%]
+================================== FAILURES ===================================
+______ test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao _______
+
+    def test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao():
+        """P4 (correção 5 do coordenador): os 3 scripts de conexão só por Test-Path; nenhum leitor no script inteiro; sem
+        cmdlet que grave, mude variável ou chame o SQL*Plus."""
+        texto = _ler(_PRE)
+        codigo = "\n".join(_codigo_pre())
+        conn = [l for l in _codigo_pre() if "conn_" in l]
+        assert len(conn) == 3 and all(l.startswith("Item 'conn_") and l.endswith("'AUSENTE'") for l in conn), conn
+>       assert all("(Test-Path -LiteralPath ($dirConexao + 'conn_" in l for l in conn), conn
+E       AssertionError: ["Item 'conn_startupadmin.sql' (Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) 'AUSENTE'", "Item 'con...'AUSENTE'", "Item 'conn_startup_kill.sql' ((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null) 'AUSENTE'"]
+E       assert False
+E        +  where False = all(<generator object test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao.<locals>.<genexpr> at 0x00000201F74C1E00>)
+
+tests\test_roteiros_janela.py:1102: AssertionError
+_ test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))-((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)] _
+
+de = "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))"
+para = "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"
+
+    @pytest.mark.parametrize("de,para", [
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+         "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+    ])
+    def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+        """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+        texto = _ler(_PRE)
+>       assert de in texto
+E       assert "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))" in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n"
+
+tests\test_roteiros_janela.py:1124: AssertionError
+_ test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))-para1] _
+
+de = "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))"
+para = "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"
+
+    @pytest.mark.parametrize("de,para", [
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+         "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+    ])
+    def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+        """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+        texto = _ler(_PRE)
+        assert de in texto
+>       assert _violacoes_conn(texto) == []
+E       assert ["Item 'conn_...l) 'AUSENTE'"] == []
+E         
+E         Left contains one more item: "Item 'conn_startup_kill.sql' ((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null) 'AUSENTE'"
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1125: AssertionError
+_ test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))-(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash] _
+
+de = "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))"
+para = "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"
+
+    @pytest.mark.parametrize("de,para", [
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+         "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+    ])
+    def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+        """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+        texto = _ler(_PRE)
+        assert de in texto
+>       assert _violacoes_conn(texto) == []
+E       assert ["Item 'conn_...l) 'AUSENTE'"] == []
+E         
+E         Left contains one more item: "Item 'conn_startup_kill.sql' ((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null) 'AUSENTE'"
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1125: AssertionError
+_ test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))-([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))] _
+
+de = "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))"
+para = "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"
+
+    @pytest.mark.parametrize("de,para", [
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+         "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+    ])
+    def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+        """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+        texto = _ler(_PRE)
+        assert de in texto
+>       assert _violacoes_conn(texto) == []
+E       assert ["Item 'conn_...l) 'AUSENTE'"] == []
+E         
+E         Left contains one more item: "Item 'conn_startup_kill.sql' ((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null) 'AUSENTE'"
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1125: AssertionError
+_ test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))-(cat ($dirConexao + 'conn_startup_kill.sql'))] _
+
+de = "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))"
+para = "(cat ($dirConexao + 'conn_startup_kill.sql'))"
+
+    @pytest.mark.parametrize("de,para", [
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+         "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+         "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+        ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+         "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+    ])
+    def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+        """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+        texto = _ler(_PRE)
+>       assert de in texto
+E       assert "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))" in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n"
+
+tests\test_roteiros_janela.py:1124: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao
+FAILED tests/test_roteiros_janela.py::test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))-((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)]
+FAILED tests/test_roteiros_janela.py::test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))-para1]
+FAILED tests/test_roteiros_janela.py::test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))-(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash]
+FAILED tests/test_roteiros_janela.py::test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))-([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))]
+FAILED tests/test_roteiros_janela.py::test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha[(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))-(cat ($dirConexao + 'conn_startup_kill.sql'))]
+6 failed, 99 passed, 13 warnings in 1.07s

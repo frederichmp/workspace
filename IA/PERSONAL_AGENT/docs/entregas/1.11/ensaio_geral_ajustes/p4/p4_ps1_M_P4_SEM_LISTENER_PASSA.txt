@@ -1,0 +1,27 @@
+# controle M_P4_SEM_LISTENER_PASSA: '($escuta.Count -ge 1)' -> '($escuta.Count -ge 0)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+.....................F...........                                        [100%]
+================================== FAILURES ===================================
+_____________ test_p4_pre_ambiente_confere_ollama_porta_e_sqlplus _____________
+
+    def test_p4_pre_ambiente_confere_ollama_porta_e_sqlplus():
+        codigo = "\n".join(_codigo_pre())
+        assert "Get-Command ollama" in codigo and "& ollama list" in codigo and r"^qwen2\.5:7b\s" in codigo
+        assert "Get-NetTCPConnection -State Listen -LocalPort 11434" in codigo
+        assert "$_.LocalAddress -notin '127.0.0.1', '::1'" in codigo
+        # Sem listener também é FALHA (a resposta vazia não pode passar).
+>       assert "($escuta.Count -ge 1) -and ($foraDoLoopback.Count -eq 0)" in codigo
+E       assert '($escuta.Count -ge 1) -and ($foraDoLoopback.Count -eq 0)' in "$script:falhas = 0\nfunction Item($rotulo, $ok, $rotuloFalha = 'FALHA') {\nif ($ok) {\nWrite-Host ('OK     ' + $rotul...: ' + $script:falhas + ' item(ns) com FALHA ou AUSENTE')\nexit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0"
+
+tests\test_roteiros_janela.py:1066: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_confere_ollama_porta_e_sqlplus
+1 failed, 104 passed, 13 warnings in 1.00s

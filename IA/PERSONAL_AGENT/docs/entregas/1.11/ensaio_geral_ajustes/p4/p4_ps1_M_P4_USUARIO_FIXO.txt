@@ -1,0 +1,27 @@
+# controle M_P4_USUARIO_FIXO: "if (-not $hfHome) { $hfHome = Join-Path $env:USERPROFILE ('.' + 'cache\\huggingface') }" -> "if (-not $hfHome) { $hfHome = 'C:\\Users\\fulano\\.cache\\huggingface' }"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+......................F..........                                        [100%]
+================================== FAILURES ===================================
+__ test_p4_pre_ambiente_snapshot_do_hf_montado_na_execucao_sem_usuario_fixo ___
+
+    def test_p4_pre_ambiente_snapshot_do_hf_montado_na_execucao_sem_usuario_fixo():
+        """P4 (AJ10): a revisão é a do código, o caminho vem do HF_HOME (ou do perfil lido na execução) e nada é fixo."""
+        texto = _ler(_PRE)
+        fonte = (_RAIZ / "src" / "tools" / "rag_search.py").read_text(encoding="utf-8")
+        revisao = re.search(r'EMBEDDING_MODEL_REVISAO = "([0-9a-f]{40})"', fonte).group(1)
+        assert f"$revisao = '{revisao}'" in texto
+>       assert "$hfHome = $env:HF_HOME" in texto and "Join-Path $env:USERPROFILE" in texto
+E       assert ('$hfHome = $env:HF_HOME' in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n" and 'Join-Path $env:USERPROFILE' in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n")
+
+tests\test_roteiros_janela.py:1076: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_snapshot_do_hf_montado_na_execucao_sem_usuario_fixo
+1 failed, 104 passed, 13 warnings in 1.00s

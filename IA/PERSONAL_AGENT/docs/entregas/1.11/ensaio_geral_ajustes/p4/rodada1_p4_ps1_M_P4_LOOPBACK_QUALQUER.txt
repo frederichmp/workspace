@@ -1,0 +1,12 @@
+# controle M_P4_LOOPBACK_QUALQUER: "$endereco -in '127.0.0.1', '::1'" -> "$endereco -in '127.0.0.1', '::1', '0.0.0.0'"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+.................................                                        [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+105 passed, 13 warnings in 0.86s

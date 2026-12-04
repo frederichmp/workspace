@@ -1,0 +1,8 @@
+[
+ {"nome": "M_P4_CLI_NAO_TERMINA", "de": "a CLI sobe, mostra o aviso e **termina** (`exit`) **antes** de a Web subir", "para": "a CLI sobe, mostra o aviso e fica aberta enquanto a Web sobe"},
+ {"nome": "M_P4_SEM_CANAL_WEB", "de": "traz o aviso com \"Canal: WEB\"", "para": "traz o aviso"},
+ {"nome": "M_P4_SEM_ACIMA_DO_TITULO", "de": "**acima do título** da página", "para": "no topo da página"},
+ {"nome": "M_P4_SEM_PRE_REQUISITO", "de": "5. **Pré-checagem do ambiente**", "para": "5. **Conferência do ambiente**"},
+ {"nome": "M_P4_STREAMLIT_SEM_PORTA", "de": "Só então a Web, com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`", "para": "Só então a Web, com `streamlit run app.py --server.address 127.0.0.1`"},
+ {"nome": "M_P4_FALHA_PASSA", "de": "**nenhuma linha pode ser `FALHA` ou `AUSENTE`**", "para": "linhas `FALHA` podem ser ignoradas"}
+]

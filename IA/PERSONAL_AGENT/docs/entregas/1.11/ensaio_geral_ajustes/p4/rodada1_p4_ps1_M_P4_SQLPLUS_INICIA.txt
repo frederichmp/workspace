@@ -1,0 +1,35 @@
+# controle M_P4_SQLPLUS_INICIA: '$sqlplus = @(Get-Process -Name sqlplus -ErrorAction SilentlyContinue)' -> '$sqlplus = @(Get-Process -Name sqlplus -ErrorAction SilentlyContinue); Stop-Process -Name sqlplus -ErrorAction SilentlyContinue'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+........................F........                                        [100%]
+================================== FAILURES ===================================
+______ test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao _______
+
+    def test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao():
+        """P4 (correção 5 do coordenador): os 3 scripts de conexão só por Test-Path; nenhum leitor no script inteiro; sem
+        cmdlet que grave, mude variável ou chame o SQL*Plus."""
+        texto = _ler(_PRE)
+        codigo = "\n".join(_codigo_pre())
+        conn = [l for l in _codigo_pre() if "conn_" in l]
+        assert len(conn) == 3 and all(l.startswith("Item 'conn_") and l.endswith("'AUSENTE'") for l in conn), conn
+        assert all("(Test-Path -LiteralPath ($dirConexao + 'conn_" in l for l in conn), conn
+        assert _violacoes_conn(texto) == []
+        assert re.findall(_LEITORES, codigo) == [], re.findall(_LEITORES, codigo)
+>       assert re.findall(_ESCRITORES, codigo) == [], re.findall(_ESCRITORES, codigo)
+E       AssertionError: ['Stop-Process']
+E       assert ['Stop-Process'] == []
+E         
+E         Left contains one more item: 'Stop-Process'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:1105: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao
+1 failed, 104 passed, 13 warnings in 1.03s

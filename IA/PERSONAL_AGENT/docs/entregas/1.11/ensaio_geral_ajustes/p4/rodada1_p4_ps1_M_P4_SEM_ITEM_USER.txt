@@ -1,0 +1,31 @@
+# controle M_P4_SEM_ITEM_USER: "GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'User')" -> "GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'Process')"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_ambiente.ps1 com 0 CRLF e 70 LF só
+
+........................................................................ [ 68%]
+.......................F.........                                        [100%]
+================================== FAILURES ===================================
+__ test_p4_pre_ambiente_streamlit_config_e_variavel_em_shell_user_e_machine ___
+
+    def test_p4_pre_ambiente_streamlit_config_e_variavel_em_shell_user_e_machine():
+        """P4 (AJ8, item Ambiente do passo 1): config.toml em loopback com a porta e a variável ausente nos 3 escopos."""
+        texto = _ler(_PRE)
+        assert (_PRE.parent / ("../" * 6)).resolve() == _RAIZ  # a raiz que o script monta é a do projeto
+        assert "Join-Path $PSScriptRoot '..\\..\\..\\..\\..\\..'" in texto
+        assert "'.streamlit\\config.toml'" in texto and "$endereco -in '127.0.0.1', '::1'" in texto
+        assert "(?ms)^\\[server\\]" in texto and "port\\s*=\\s*8501" in texto
+        for escopo, rotulo in (("Process", "no shell"), ("User", "em User"), ("Machine", "em Machine")):
+            linha = f"Item 'STREAMLIT_SERVER_ADDRESS ausente {rotulo}' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', '{escopo}')))"
+>           assert linha in texto, escopo
+E           AssertionError: User
+E           assert "Item 'STREAMLIT_SERVER_ADDRESS ausente em User' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'User')))" in "# Pre-checagem do ambiente da janela (plano 1.11-ensaio-geral-ajustes, passo 4: AJ3, AJ4, AJ8, AJ10, AJ11).\n# SO LEI...$script:falhas + ' item(ns) com FALHA ou AUSENTE')\n    exit 1\n}\nWrite-Host 'Resultado: todos os itens OK'\nexit 0\n"
+
+tests\test_roteiros_janela.py:1092: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_pre_ambiente_streamlit_config_e_variavel_em_shell_user_e_machine
+1 failed, 104 passed, 13 warnings in 1.03s

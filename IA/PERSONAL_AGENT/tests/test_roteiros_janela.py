@@ -1009,3 +1009,148 @@ def test_c7_f5_textos_atualizados_depois_do_g1_e_do_g6():
             "do pacote (âncora `LAST_DDL_TIME`)") in texto
     c = _ler(_KILL / "C_audita.sql")
     assert "as consultas falham ou nao acham linha" not in c and "o @ falha e o cabecalho comum (G1) encerra" in c
+
+
+# --- Plano 1.11-ensaio-geral-ajustes, passo 4 (AJ3, AJ4): pre_ambiente.ps1 e a ordem CLI -> Web no passo 9 ---
+_PRE = _SQLV2 / "janela" / "pre" / "pre_ambiente.ps1"
+# Cmdlets e atalhos que leem, copiam ou executam conteúdo; nenhum pode aparecer no script inteiro.
+_LEITORES = r"\b(Get-Content|Select-String|Get-FileHash|Copy-Item|Import-\w+|Invoke-\w+|Start-Process|type|cat|gc|sls|cp|copy|more|iex)\b"
+# Cmdlets que mudam o ambiente: o script é só leitura.
+_ESCRITORES = r"\b(Set-\w+|New-\w+|Remove-\w+|Stop-\w+|Add-\w+|Clear-\w+|Out-File|Rename-\w+|Move-\w+|setx)\b|SetEnvironmentVariable|&\s*['\"]?\S*sqlplus"
+
+
+def _codigo_pre(texto=None):
+    texto = _ler(_PRE) if texto is None else texto
+    return [l.strip() for l in texto.split("\n") if l.strip() and not l.lstrip().startswith("#")]
+
+
+def _violacoes_conn(texto):
+    """Linhas do script que citam conn_ e fazem algo além de Test-Path (cmdlet, atalho, .NET, pipe, @ do SQL*Plus)."""
+    achadas = []
+    for linha in _codigo_pre(texto):
+        if "conn_" not in linha:
+            continue
+        sem = linha.replace("Test-Path", "")
+        if (re.search(r"\b[A-Za-z]+-[A-Za-z]+\b", sem) or re.search(r"[@\[|]", sem) or re.search(_LEITORES, sem)
+                or "Test-Path" not in linha):
+            achadas.append(linha)
+    return achadas
+
+
+def test_p4_pre_ambiente_so_em_ascii():
+    assert all(b <= 0x7F for b in _PRE.read_bytes())
+
+
+def test_p4_pre_ambiente_um_item_por_linha_com_ok_e_falha():
+    """P4: a função Item imprime OK ou FALHA (AUSENTE nos scripts de conexão) e a saída tem uma linha por item."""
+    codigo = "\n".join(_codigo_pre())
+    assert "Write-Host ('OK     ' + $rotulo)" in codigo and "Write-Host ($rotuloFalha + ' ' + $rotulo)" in codigo
+    assert "$rotuloFalha = 'FALHA'" in codigo
+    itens = [l for l in _codigo_pre() if l.startswith("Item '")]
+    rotulos = [re.match(r"Item '([^']+)'", l).group(1) for l in itens]
+    assert rotulos == [
+        "ollama instalado", "ollama list tem qwen2.5:7b", "porta 11434 escutando so em loopback",
+        "conn_startupadmin.sql", "conn_startup_diag.sql", "conn_startup_kill.sql", "nenhum sqlplus.exe aberto",
+        "snapshot do HF na revisao fixa", "config.toml com server.address em loopback", "config.toml com server.port 8501",
+        "STREAMLIT_SERVER_ADDRESS ausente no shell", "STREAMLIT_SERVER_ADDRESS ausente em User",
+        "STREAMLIT_SERVER_ADDRESS ausente em Machine"], rotulos
+    assert "exit 1" in codigo and "exit 0" in codigo
+
+
+def test_p4_pre_ambiente_confere_ollama_porta_e_sqlplus():
+    codigo = "\n".join(_codigo_pre())
+    assert "Get-Command ollama" in codigo and "& ollama list" in codigo and r"^qwen2\.5:7b\s" in codigo
+    assert "Get-NetTCPConnection -State Listen -LocalPort 11434" in codigo
+    assert "$_.LocalAddress -notin '127.0.0.1', '::1'" in codigo
+    # Sem listener também é FALHA (a resposta vazia não pode passar).
+    assert "($escuta.Count -ge 1) -and ($foraDoLoopback.Count -eq 0)" in codigo
+    assert "Get-Process -Name sqlplus" in codigo and "$p.Id" in codigo and "$p.StartTime.ToString('yyyy-MM-dd HH:mm')" in codigo
+
+
+def test_p4_pre_ambiente_snapshot_do_hf_montado_na_execucao_sem_usuario_fixo():
+    """P4 (AJ10): a revisão é a do código, o caminho vem do HF_HOME (ou do perfil lido na execução) e nada é fixo."""
+    texto = _ler(_PRE)
+    fonte = (_RAIZ / "src" / "tools" / "rag_search.py").read_text(encoding="utf-8")
+    revisao = re.search(r'EMBEDDING_MODEL_REVISAO = "([0-9a-f]{40})"', fonte).group(1)
+    assert f"$revisao = '{revisao}'" in texto
+    assert "$hfHome = $env:HF_HOME" in texto and "Join-Path $env:USERPROFILE" in texto
+    assert r"hub\models--sentence-transformers--all-MiniLM-L6-v2\snapshots\\" .replace("\\\\", "\\") in texto
+    assert "Test-Path -LiteralPath $snapshot -PathType Container" in texto
+    assert not re.search(r"Users[\\/]", texto) and not re.search(r"[A-Za-z]:\\Users", texto, re.I)
+    assert "ReadAllText" not in "\n".join(l for l in _codigo_pre() if "$snapshot" in l)
+
+
+def test_p4_pre_ambiente_streamlit_config_e_variavel_em_shell_user_e_machine():
+    """P4 (AJ8, item Ambiente do passo 1): config.toml em loopback com a porta e a variável ausente nos 3 escopos."""
+    texto = _ler(_PRE)
+    assert (_PRE.parent / ("../" * 6)).resolve() == _RAIZ  # a raiz que o script monta é a do projeto
+    assert "Join-Path $PSScriptRoot '..\\..\\..\\..\\..\\..'" in texto
+    assert "'.streamlit\\config.toml'" in texto and "Item 'config.toml com server.address em loopback' ($endereco -in '127.0.0.1', '::1')" in texto
+    assert "(?ms)^\\[server\\]" in texto and "port\\s*=\\s*8501" in texto
+    for escopo, rotulo in (("Process", "no shell"), ("User", "em User"), ("Machine", "em Machine")):
+        linha = f"Item 'STREAMLIT_SERVER_ADDRESS ausente {rotulo}' ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', '{escopo}')))"
+        assert linha in texto, escopo
+
+
+def test_p4_pre_ambiente_so_leitura_e_nunca_le_os_scripts_de_conexao():
+    """P4 (correção 5 do coordenador): os 3 scripts de conexão só por Test-Path; nenhum leitor no script inteiro; sem
+    cmdlet que grave, mude variável ou chame o SQL*Plus."""
+    texto = _ler(_PRE)
+    codigo = "\n".join(_codigo_pre())
+    conn = [l for l in _codigo_pre() if "conn_" in l]
+    assert len(conn) == 3 and all(l.startswith("Item 'conn_") and l.endswith("'AUSENTE'") for l in conn), conn
+    assert all("(Test-Path -LiteralPath ($dirConexao + 'conn_" in l for l in conn), conn
+    assert _violacoes_conn(texto) == []
+    assert re.findall(_LEITORES, codigo) == [], re.findall(_LEITORES, codigo)
+    assert re.findall(_ESCRITORES, codigo) == [], re.findall(_ESCRITORES, codigo)
+    assert not re.search(r"@\s*['\"]?([A-Za-z]:\\|\$dirConexao)", codigo)  # nenhum @ do SQL*Plus sobre os scripts
+
+
+@pytest.mark.parametrize("de,para", [
+    ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+     "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"),
+    ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql'))",
+     "((Test-Path -LiteralPath ($dirConexao + 'conn_startup_diag.sql')) -and (Get-Item ($dirConexao + 'conn_startup_diag.sql')))"),
+    ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+     "(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql')) | Get-FileHash"),
+    ("(Test-Path -LiteralPath ($dirConexao + 'conn_startupadmin.sql'))",
+     "([IO.File]::Exists($dirConexao + 'conn_startupadmin.sql'))"),
+    ("(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))",
+     "(cat ($dirConexao + 'conn_startup_kill.sql'))"),
+])
+def test_p4_varredura_de_conn_reprova_outro_cmdlet_na_linha(de, para):
+    """P4: o verificador aceita o script real e reprova a linha com conn_ que use outro cmdlet, atalho ou .NET."""
+    texto = _ler(_PRE)
+    assert de in texto
+    assert _violacoes_conn(texto) == []
+    assert len(_violacoes_conn(texto.replace(de, para, 1))) == 1
+
+
+def test_p4_roteiro_pre_requisito_com_a_pre_checagem_do_ambiente():
+    """P4 (AJ3): o pré-requisito 5 manda rodar o script, diz o que ele confere e o que fazer com FALHA."""
+    texto = _ler_roteiro()
+    ini = texto.index("5. **Pré-checagem do ambiente**")
+    item = texto[ini:texto.index("\n", ini)]
+    for trecho in [r"`docs\entregas\1.11\sqlv2\janela\pre\pre_ambiente.ps1`", "só leitura",
+                   "**nenhuma linha pode ser `FALHA` ou `AUSENTE`**", "só por `Test-Path`", "nunca o conteúdo",
+                   "`STREAMLIT_SERVER_ADDRESS` ausente no shell, em User e em Machine", "`.streamlit/config.toml`",
+                   "nenhum `sqlplus.exe` aberto", "snapshot do HF na revisão fixa", "porta 11434 só em loopback"]:
+        assert trecho in item, trecho
+    assert texto.index("4. A2 em vigor") < ini < texto.index("- **Pré-checagem (2026-12-01 18:02")
+
+
+def test_p4_roteiro_passo_9_cli_termina_antes_da_web_e_onde_esta_o_aviso():
+    """P4 (AJ4): no passo 9 a CLI sobe e termina antes da Web (Ollama atende um pedido por vez); o aviso da Web fica
+    acima do título e o log traz 'Canal: WEB'."""
+    p9 = {c[0]: c for c in _passos()}["9"]
+    assert "**Uma de cada vez, a CLI primeiro** (o Ollama atende um pedido por vez)" in p9[1]
+    assert "a CLI sobe, mostra o aviso e **termina** (`exit`) **antes** de a Web subir" in p9[1]
+    assert p9[1].index("**termina**") < p9[1].index("`streamlit run app.py --server.address 127.0.0.1 --server.port 8501`")
+    assert "**acima do título** da página" in p9[2] and 'com "Canal: WEB"' in p9[2]
+    assert "HABILITADO" in p9[2]
+
+
+def test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta():
+    comandos = re.findall(r"streamlit run[^`|\r\n]*", _ler_roteiro())
+    assert comandos and all(
+        c.strip() == "streamlit run app.py --server.address 127.0.0.1 --server.port 8501" for c in comandos), comandos

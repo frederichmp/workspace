@@ -1,0 +1,9 @@
+[
+ {"nome": "M_P4_CONN_GET_CONTENT", "de": "(Test-Path -LiteralPath ($dirConexao + 'conn_startup_kill.sql'))", "para": "((Get-Content ($dirConexao + 'conn_startup_kill.sql')) -ne $null)"},
+ {"nome": "M_P4_SEM_ITEM_USER", "de": "GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'User')", "para": "GetEnvironmentVariable('STREAMLIT_SERVER_ADDRESS', 'Process')"},
+ {"nome": "M_P4_SEM_LISTENER_PASSA", "de": "($escuta.Count -ge 1)", "para": "($escuta.Count -ge 0)"},
+ {"nome": "M_P4_REVISAO_ERRADA", "de": "$revisao = '1110a243fdf4706b3f48f1d95db1a4f5529b4d41'", "para": "$revisao = '1110a243fdf4706b3f48f1d95db1a4f5529b4d42'"},
+ {"nome": "M_P4_USUARIO_FIXO", "de": "if (-not $hfHome) { $hfHome = Join-Path $env:USERPROFILE ('.' + 'cache\\huggingface') }", "para": "if (-not $hfHome) { $hfHome = 'C:\\Users\\fulano\\.cache\\huggingface' }"},
+ {"nome": "M_P4_SQLPLUS_INICIA", "de": "$sqlplus = @(Get-Process -Name sqlplus -ErrorAction SilentlyContinue)", "para": "$sqlplus = @(Get-Process -Name sqlplus -ErrorAction SilentlyContinue); Stop-Process -Name sqlplus -ErrorAction SilentlyContinue"},
+ {"nome": "M_P4_LOOPBACK_QUALQUER", "de": "$endereco -in '127.0.0.1', '::1'", "para": "$endereco -in '127.0.0.1', '::1', '0.0.0.0'"}
+]

@@ -1,0 +1,28 @@
+# controle M_P4_SEM_CANAL_WEB: 'traz o aviso com "Canal: WEB"' -> 'traz o aviso'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 158 LF só
+
+........................................................................ [ 68%]
+...............................F.                                        [100%]
+================================== FAILURES ===================================
+____ test_p4_roteiro_passo_9_cli_termina_antes_da_web_e_onde_esta_o_aviso _____
+
+    def test_p4_roteiro_passo_9_cli_termina_antes_da_web_e_onde_esta_o_aviso():
+        """P4 (AJ4): no passo 9 a CLI sobe e termina antes da Web (Ollama atende um pedido por vez); o aviso da Web fica
+        acima do título e o log traz 'Canal: WEB'."""
+        p9 = {c[0]: c for c in _passos()}["9"]
+        assert "**Uma de cada vez, a CLI primeiro** (o Ollama atende um pedido por vez)" in p9[1]
+        assert "a CLI sobe, mostra o aviso e **termina** (`exit`) **antes** de a Web subir" in p9[1]
+        assert p9[1].index("**termina**") < p9[1].index("`streamlit run app.py --server.address 127.0.0.1 --server.port 8501`")
+>       assert "**acima do título** da página" in p9[2] and 'com "Canal: WEB"' in p9[2]
+E       assert ('**acima do título** da página' in 'o aviso "HABILITADO" aparece na subida da CLI e, na Web, **acima do título** da página; o log da subida da Web traz o aviso' and 'com "Canal: WEB"' in 'o aviso "HABILITADO" aparece na subida da CLI e, na Web, **acima do título** da página; o log da subida da Web traz o aviso')
+
+tests\test_roteiros_janela.py:1149: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_roteiro_passo_9_cli_termina_antes_da_web_e_onde_esta_o_aviso
+1 failed, 104 passed, 13 warnings in 1.02s
