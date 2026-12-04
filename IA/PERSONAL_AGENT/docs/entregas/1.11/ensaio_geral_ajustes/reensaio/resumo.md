@@ -39,6 +39,7 @@ O intervalo entre 12:06 e 13:38 foi espera de decisão do responsável e não en
 7. **D7, R5 (9b) não rodou:** o responsável ficou ausente, e a aprovação HITL é sempre humana. Também faltavam o aviso aos destinatários do SMTP e a revisão do Gemini que o plano exige antes do R5. O pedido da revisão está pronto. O 9b exige uma nova janela, com o v2 reinstalado (R2).
 8. **D8, passo 3 fora do re-ensaio:** como o passo 3 não foi refeito, a conferência de processos do passo 6 deu 0 processos, e não "só os do passo 3".
 9. **D9, AJ11:** o `sqlplus.exe` órfão de 30/11 foi encerrado com "pode". O processo pai dele, um `bash` da mesma hora, continua aberto.
+10. **D10, prova do listener sem arquivo (C7, C2):** a saída do `Get-NetTCPConnection -State Listen -LocalPort 8501` foi vista pela sessão às 12:13 ("listeners 8501: 1", `127.0.0.1:8501`), mas não foi gravada. Com o D5, o AJ8 no ambiente real tem só a declaração da sessão; a configuração e os comandos estão conformes pela C7. No próximo R4/R5, a saída vai para arquivo (L102).
 
 ## Ajustes sugeridos (não aplicados aqui)
 
