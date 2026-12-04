@@ -1,0 +1,5 @@
+2026-12-04 12:07:58 | WARNING | Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: CLI
+2026-12-04 12:08:47 | INFO | AGENTE ACIONOU: buscar_script_interno | PARÂMETROS: {'tema_ou_problema': 'bloqueio de linha lock'}
+2026-12-04 12:09:34 | INFO | No device provided, using cpu
+2026-12-04 12:09:34 | INFO | Loading SentenceTransformer model from <perfil>\.cache\huggingface\hub\models--sentence-transformers--all-MiniLM-L6-v2\snapshots\1110a243fdf4706b3f48f1d95db1a4f5529b4d41.
+2026-12-04 12:09:35 | INFO | RESULTADO ORACLE: {"status": "sucesso", "consulta": "bloqueio de linha lock", "total_encontrado": 3, "scripts_homologados": [{"arquivo": "scripts/locks/mostrar_linha_bloqueada_rowid_por_sid.s

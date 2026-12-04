@@ -1,0 +1,75 @@
+[Sistema]: AVISO: Encerramento de sess├úo HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se ├® intencional.
+Iniciando Agente H├¡brido (Windows + Oracle + Gemini Cloud + HITL + RAG Local)...
+
+[Usu├írio]: Busque na nossa base de conhecimento interna um script SQL homologado para identificar bloqueios de linha (locks) mostrando o ROWID bloqueado.
+[Sistema]: O Agente decidiu executar 'buscar_script_interno'...
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|ÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûê| 103/103 [00:00<00:00, 2300.34it/s]
+
+[Agente Coordenador]:
+Aqui est├úo alguns scripts SQL homologados para identificar bloqueios de linha (locks) mostrando o ROWID bloqueado:
+
+1. **Mostrar o OWNER e Tabela e a Linha que est├í sendo bloqueada pelo SID**:
+```sql
+--## MOSTRAR O OWNER E TABLE E A LINHA QUE EST├ü SENDO BLOQUEADA
+-- MOSTRA UM SELECT PARA REALIZAR A CONSULTA DA LINHA NA TABELA
+-- INFORME O N├ÜMERO DO SID E DEMAIS INFORMA├ç├òES PARA FILTRO
+SELECT
+    OWNER,
+    OBJECT_NAME,
+    ROW_WAIT_OBJ,
+    ROW_WAIT_FILE,
+    ROW_WAIT_BLOCK,
+    ROW_WAIT_ROW,
+    ROWID_SELECT,
+    ( 'SELECT * FROM '||OWNER||'.'||OBJECT_NAME||' WHERE ROWID = '''||ROWID_SELECT||''';' ) TABLE_SELECT
+FROM
+    (
+        SELECT
+            O.OWNER OWNER,
+            O.OBJECT_NAME OBJECT_NAME,
+            S.ROW_WAIT_OBJ# ROW_WAIT_OBJ,
+            S.ROW_WAIT_FILE# ROW_WAIT_FILE,
+            S.ROW_WAIT_BLOCK# ROW_WAIT_BLOCK,
+            S.ROW_WAIT_ROW# ROW_WAIT_ROW,
+            DBMS_ROWID.ROWID_CREATE(1, S.ROW_WAIT_OBJ#, S.ROW_WAIT_FILE#, S.ROW_WAIT_BLOCK#, S.ROW_WAIT_ROW#) AS "ROWID_SELECT"
+        FROM
+            V$SESSION S,
+            DBA_OBJECTS O
+        WHERE
+            S.SID = NUMERO_SID
+            AND S.ROW_WAIT_OBJ# = O.OBJECT_ID
+    );
+```
+- Substitua `NUMERO_SID` pelo SID da sess├úo que est├í aguardando o bloqueio de linha.
+- Execute a consulta conectado ├á inst├óncia onde a sess├úo bloqueada se encontra (usa `V$SESSION`).
+- Copie e execute o comando gerado na coluna `TABLE_SELECT` para ver os dados da linha bloqueada.
+
+2. **Listar sess├Áes bloqueadas no momento**:
+```sql
+-- ## FOR R├üPIDA DE PROCURAR BLOQUEIOS, ESSA QUERY LISTA TODOS OS USU├üRIOS QUE EST├âO SENDO BLOQUEADOS NAQUELE MOMENTO
+-- A COLUNA SID_RESPONSAVEL_BLOQUEIO APRESENTA O SID DE QUEM ├ë O RESPONS├üVEL PELO BLOQUEIO
+SELECT 
+INST_ID, SID, SERIAL#, USERNAME, MACHINE, OSUSER, MODULE, CLIENT_INFO, STATUS, BLOCKING_SESSION SID_RESPONSAVEL_BLOQUEIO, FINAL_BLOCKING_SESSION_STATUS, FINAL_BLOCKING_INSTANCE, FINAL_BLOCKING_SESSION,  EVENT, SQL_ID, 'ALTER SYSTEM KILL SESSION '''||SID||','||SERIAL#||',@'||INST_ID||''' IMMEDIATE;' KILL  
+FROM GV$SESSION 
+WHERE BLOCKING_SESSION IS NOT NULL;
+```
+- Execute a consulta diretamente sem necessidade de par├ómetros.
+- Verifique a coluna `SID_RESPONSAVEL_BLOQUEIO` e `FINAL_BLOCKING_SESSION` para localizar a sess├úo causadora.
+
+3. **Listar Holder e Waiter em GV$LOCK**:
+```sql
+-- ## LISTAR HOLDER E WAITER EM GV$LOCK
+SELECT decode(request,0,'Holder: ','Waiter: ')||sid sess,
+id1, id2, lmode, request, type
+from gv$lock
+where (id1, id2, type) in
+(select id1, id2, type from gv$lock where request>0)
+order by id1, request;
+```
+- Execute a consulta diretamente sem necessidade de par├ómetros.
+- Esta consulta exibir├í quais sess├Áes det├¬m o bloqueio e quais est├úo na fila aguardando para um mesmo recurso.
+
+Escolha o script mais adequado com base no problema que voc├¬ est├í enfrentando e no ambiente onde est├í sendo executado. Se precisar de assist├¬ncia com a execu├º├úo ou interpretar os resultados, sinta-se ├á vontade para perguntar!
+rc=0

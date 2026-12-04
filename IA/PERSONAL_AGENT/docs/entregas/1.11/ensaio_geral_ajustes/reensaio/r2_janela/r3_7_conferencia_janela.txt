@@ -1,0 +1,36 @@
+
+CONTA                          HORA                                                                                                                                                                                                                       
+------------------------------ ---------------------------------------------------------------------------                                                                                                                                                
+STARTUPADMIN                   04-DEC-26 12.05.59.327285 PM -03:00                                                                                                                                                                                        
+
+Instalacao atual do pacote:
+
+OBJECT_TYPE             STATUS  LAST_DDL_TIME                                                                                                                                                                                                                                                                                                                                                                   
+----------------------- ------- -------------------                                                                                                                                                                                                                                                                                                                                                             
+PACKAGE BODY            VALID   2026-12-04 11:58:21                                                                                                                                                                                                                                                                                                                                                             
+PACKAGE                 VALID   2026-12-04 11:58:21                                                                                                                                                                                                                                                                                                                                                             
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN '2026-12-04 11:58:20.684183' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:        TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:        TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-12-04 11:58:20.684183', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA                         INICIO_DA_LISTA            ANCORA                                                                                                                                                                                                                                                                                                                                            
+---------------------------------- -------------------------- -------------------                                                                                                                                                                                                                                                                                                                               
+T0 (t0.sql)                        2026-12-04 11:58:20.684183 2026-12-04 11:58:21                                                                                                                                                                                                                                                                                                                               
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+old   1: SELECT TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   1: SELECT TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-12-04 11:58:20.684183', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+old  17:  WHERE a.dt_evento >= NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'),
+new  17:  WHERE a.dt_evento >= NVL(TO_TIMESTAMP(NULLIF('2026-12-04 11:58:20.684183', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'),
+
+INICIO_DA_LISTA            DT_EVENTO                  SOLICITANTE         INST_ID        SID  SERIAL_NO STATUS_CODIGO          CAMPOS_DIVERGENTES       REF_APROVACAO                    SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO                                                                MENSAGEM                                                                                                        
+-------------------------- -------------------------- ---------------- ---------- ---------- ---------- ---------------------- ------------------------ -------------------------------- --------------- ------------- ------------------------------------------------------------------------ ------------------------------------------------------------                                                    
+2026-12-04 11:58:20.684183 2026-12-04 12:05:57.964144 STARTUP_KILL              1        <sid>      <serial> ENCERRADA                                       4731e8c79bec4069a196ba9d7f0d51e5               0               ENCERRADA                                                                                                                                                                                
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.

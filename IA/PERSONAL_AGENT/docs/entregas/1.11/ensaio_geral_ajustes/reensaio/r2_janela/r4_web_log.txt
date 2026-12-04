@@ -1,0 +1,1 @@
+2026-12-04 12:14:32 | WARNING | Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB

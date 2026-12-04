@@ -1,0 +1,14 @@
+OK     ollama instalado
+OK     ollama list tem qwen2.5:7b
+OK     porta 11434 escutando so em loopback
+OK     conn_startupadmin.sql
+OK     conn_startup_diag.sql
+OK     conn_startup_kill.sql
+OK     nenhum sqlplus.exe aberto
+OK     snapshot do HF na revisao fixa
+OK     config.toml com server.address em loopback
+OK     config.toml com server.port 8501
+OK     STREAMLIT_SERVER_ADDRESS ausente no shell
+OK     STREAMLIT_SERVER_ADDRESS ausente em User
+OK     STREAMLIT_SERVER_ADDRESS ausente em Machine
+Resultado: todos os itens OK

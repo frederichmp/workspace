@@ -1,0 +1,5 @@
+inicio 2026-12-04T12:07:56.2791331-03:00 pwsh 72936
+12:08:01.382 loopback:11434 Established
+12:09:36.522 loopback:11434 Established
+fim 2026-12-04T12:12:45.4185539-03:00 rc=0
+conexoes EXTERNO: 0

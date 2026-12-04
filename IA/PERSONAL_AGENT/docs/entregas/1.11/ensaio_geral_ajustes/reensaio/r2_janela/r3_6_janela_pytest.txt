@@ -1,0 +1,7 @@
+== passo 6 2026-12-04T12:05:49.2690259-03:00
+perfil User=[] Machine=[]
+processos da CLI ou da Web: 0 (o re-ensaio nao subiu o passo 3; esperado 0)
+Test-Path settings.json [0]: True
+Test-Path settings.json [1]: True
+Test-Path settings.json [2]: True
+Select-String: 0 ocorrencias
