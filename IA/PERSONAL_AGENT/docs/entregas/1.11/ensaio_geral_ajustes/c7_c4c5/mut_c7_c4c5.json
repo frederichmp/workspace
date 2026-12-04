@@ -1,0 +1,7 @@
+[
+  {"nome": "M_C4_RS3_DEPOIS_DO_EXIT", "de": "(2b) se apareceu \"resultado desconhecido\", fazer os passos 1 e 2 da seção \"Resultado desconhecido (R-S3)\" **com a janela do alvo ainda aberta**, porque a conclusão depende da presença da sessão na `GV$SESSION` (C7 restrita, C4); (3) só então o `exit` na janela do alvo.", "para": "(3) só então o `exit` na janela do alvo; (2b) se apareceu \"resultado desconhecido\", fazer os passos 1 e 2 da seção \"Resultado desconhecido (R-S3)\" **com a janela do alvo ainda aberta**, porque a conclusão depende da presença da sessão na `GV$SESSION` (C7 restrita, C4)."},
+  {"nome": "M_C4_SEM_ALVO_ABERTO", "de": "**com a janela do alvo ainda aberta**", "para": "**depois de fechar a janela do alvo**"},
+  {"nome": "M_C4_SEM_RS3", "de": "(2b) se apareceu \"resultado desconhecido\", fazer os passos 1 e 2 da seção", "para": "(2b) se apareceu \"resultado desconhecido\", anotar a seção"},
+  {"nome": "M_C5_SEM_ERRORACTION", "de": "-LocalPort 8501 -ErrorAction SilentlyContinue` sem saída", "para": "-LocalPort 8501` vazio"},
+  {"nome": "M_C5_SEM_STOP_PROCESS", "de": "; se o listener continuar, `Stop-Process -Id <OwningProcess>` e conferir de novo)", "para": ")"}
+]

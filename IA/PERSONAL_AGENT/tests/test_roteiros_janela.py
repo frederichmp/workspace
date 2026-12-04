@@ -1289,7 +1289,12 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
     abortar = _criterios_9b()[0]
     acao = abortar.split(" | ")[2]
     passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel", "(2) parar a Web (Ctrl+C)",
-              "`Get-NetTCPConnection -State Listen -LocalPort 8501` vazio",
+              # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia.
+              "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue` sem saída",
+              "se o listener continuar, `Stop-Process -Id <OwningProcess>` e conferir de novo",
+              # C4 (C7 restrita): a R-S3 roda com o alvo ainda aberto, porque a conclusão depende da sessão.
+              "(2b) se apareceu \"resultado desconhecido\", fazer os passos 1 e 2 da seção \"Resultado desconhecido "
+              "(R-S3)\" **com a janela do alvo ainda aberta**",
               "(3) só então o `exit` na janela do alvo"]
     for trecho in passos:
         assert acao.count(trecho) == 1, trecho
@@ -1297,6 +1302,7 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
     assert posicoes == sorted(posicoes), posicoes
     assert acao.index("`exit`") == posicoes[-1] + acao[posicoes[-1]:].index("`exit`")
     assert "também quando o HITL não apareceu" in acao
+    assert acao.count("com a janela do alvo ainda aberta") == 1
 
 
 def test_p6_aj12_nunca_rollback_automatico():
