@@ -1,0 +1,43 @@
+# controle M_P6_9B_LIGA_O_GATE: 'no mesmo shell do passo 9' -> 'com `$env:OPS_KILL_PKG_VERSAO = "2"`'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+................................................................F....... [ 59%]
+.................................................F                       [100%]
+================================== FAILURES ===================================
+______________ test_g4_gate_so_na_janela_do_pytest_e_no_passo_9 _______________
+
+    def test_g4_gate_so_na_janela_do_pytest_e_no_passo_9():
+        """G4 (J-01; mutante M_J14): o passo 3 é sem a variável; só o 6 (janela própria, sem perfil) e o 9 a ligam; o
+        ORACLE_SANDBOX só no 6; o 9 é depois do 8, com a janela do pytest fechada."""
+        passos = {c[0]: c for c in _passos()}
+        assert "**sem** `OPS_KILL_PKG_VERSAO` no shell" in passos["3"][1]
+        ligam = [r for r, c in passos.items() if re.search(r"OPS_KILL_PKG_VERSAO\s*=\s*\"?2", c[1])]
+>       assert ligam == ["6", "9"], ligam
+E       AssertionError: ['6', '9', '9b']
+E       assert ['6', '9', '9b'] == ['6', '9']
+E         
+E         Left contains one more item: '9b'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:582: AssertionError
+_______ test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria _______
+
+    def test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria():
+        """O 9b usa o shell do passo 9: não define OPS_KILL_PKG_VERSAO nem ORACLE_SANDBOX."""
+        o = _p9b()[1]
+>       assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=|ORACLE_SANDBOX\s*=", o)
+E       AssertionError: assert not <re.Match object; span=(924, 945), match='OPS_KILL_PKG_VERSAO ='>
+E        +  where <re.Match object; span=(924, 945), match='OPS_KILL_PKG_VERSAO ='> = <function search at 0x000002C790C65430>('OPS_KILL_PKG_VERSAO\\s*=|ORACLE_SANDBOX\\s*=', '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem e...rador pede o kill do alvo da janela A, e a **aprovação HITL é humana**, dada pelo operador no painel, nunca automática')
+E        +    where <function search at 0x000002C790C65430> = re.search
+
+tests\test_roteiros_janela.py:1317: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_g4_gate_so_na_janela_do_pytest_e_no_passo_9
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria
+2 failed, 120 passed, 13 warnings in 0.95s

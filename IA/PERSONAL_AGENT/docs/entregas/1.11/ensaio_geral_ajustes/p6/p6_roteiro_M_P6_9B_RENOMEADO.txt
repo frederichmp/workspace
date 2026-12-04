@@ -1,0 +1,154 @@
+# controle M_P6_9B_RENOMEADO: '| 9b | **(Opcional)' -> '| 9c | **(Opcional)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+..............................................................FF........ [ 59%]
+.......................................FFFFFF....F                       [100%]
+================================== FAILURES ===================================
+__________________________ test_g4_ordem_dos_passos ___________________________
+
+    def test_g4_ordem_dos_passos():
+        """G4 (J-01): o pytest (6, 7) e a conferência (7c) vêm antes do fim da janela, e a CLI e a Web só ganham o gate no
+        passo 9, depois do 8."""
+>       assert [c[0] for c in _passos()] == ["0–2", "—", "3", "▶", "4–5", "6", "7", "7c", "■", "8", "9", "9b"]
+E       AssertionError: assert ['0–2', '—', ...–5', '6', ...] == ['0–2', '—', ...–5', '6', ...]
+E         
+E         At index 11 diff: '9c' != '9b'
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:564: AssertionError
+_____________ test_g4_coluna_kill_disponivel_coerente_com_a_ordem _____________
+
+    def test_g4_coluna_kill_disponivel_coerente_com_a_ordem():
+        """G4 (J-01): até o passo 9, o kill do agente (CLI ou Web) não está disponível; só o pytest da janela própria."""
+        esperado = {"0–2": "sim (v1)", "—": "sim (v1)", "3": "**não** (gate desligado)", "▶": "não", "4–5": "não",
+                    "6": "não", "7": "só o pytest da janela do passo 6 (v2); agente não", "7c": "agente não",
+                    "■": "agente não", "8": "só o pytest da janela do passo 6 (v2); agente não", "9": "**sim (v2)**",
+                    "9b": "**sim (v2)**, só para esse pedido ao alvo dedicado"}
+>       assert {c[0]: c[3] for c in _passos()} == esperado
+E       AssertionError: assert {'0–2': 'sim ...': 'não', ...} == {'0–2': 'sim ...': 'não', ...}
+E         
+E         Omitting 11 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'9c': '**sim (v2)**, só para esse pedido ao alvo dedicado'}
+E         Right contains 1 more item:
+E         {'9b': '**sim (v2)**, só para esse pedido ao alvo dedicado'}
+E         Use -v to get more diff
+
+tests\test_roteiros_janela.py:573: AssertionError
+________________ test_p6_aj12_9b_vem_depois_do_9_e_e_opcional _________________
+
+    def test_p6_aj12_9b_vem_depois_do_9_e_e_opcional():
+        ordem = [c[0] for c in _passos()]
+>       assert ordem.index("9b") == ordem.index("9") + 1 and ordem[-1] == "9b"
+               ^^^^^^^^^^^^^^^^^
+E       ValueError: list.index(x): x not in list
+
+tests\test_roteiros_janela.py:1238: ValueError
+________ test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador _________
+
+    def test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador():
+>       o = _p9b()[1]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+_____ test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback ______
+
+    def test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback():
+>       o = _p9b()[1]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+_ test_p6_aj12_aviso_smtp_real_e_aviso_previo_aos_destinatarios_como_pre_requisito _
+
+    def test_p6_aj12_aviso_smtp_real_e_aviso_previo_aos_destinatarios_como_pre_requisito():
+>       o = _p9b()[1]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+___________ test_p6_aj12_orcamento_de_12_min_fora_dos_30_da_janela ____________
+
+    def test_p6_aj12_orcamento_de_12_min_fora_dos_30_da_janela():
+>       o = _p9b()[1]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+_______________________ test_p6_aj12_conferencias_do_9b _______________________
+
+    def test_p6_aj12_conferencias_do_9b():
+>       c = _p9b()[2]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+_______ test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria _______
+
+    def test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria():
+        """O 9b usa o shell do passo 9: não define OPS_KILL_PKG_VERSAO nem ORACLE_SANDBOX."""
+>       o = _p9b()[1]
+            ^^^^^^
+
+tests\test_roteiros_janela.py:1316: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _p9b():
+>       return {c[0]: c for c in _passos()}["9b"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '9b'
+
+tests\test_roteiros_janela.py:1229: KeyError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_g4_ordem_dos_passos - AssertionErr...
+FAILED tests/test_roteiros_janela.py::test_g4_coluna_kill_disponivel_coerente_com_a_ordem
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_9b_vem_depois_do_9_e_e_opcional
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_aviso_smtp_real_e_aviso_previo_aos_destinatarios_como_pre_requisito
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_orcamento_de_12_min_fora_dos_30_da_janela
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_conferencias_do_9b - KeyEr...
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria
+9 failed, 113 passed, 13 warnings in 1.05s

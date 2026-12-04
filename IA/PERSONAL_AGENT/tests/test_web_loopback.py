@@ -70,6 +70,8 @@ def test_comando_nos_lugares_do_roteiro_e_da_docstring():
     assert len(achadas) == 2 and set(linhas) == {"3", "9"}, [n for n, _ in achadas]
     for passo, linha in linhas.items():
         assert CMD in linha, f"passo {passo} sem o comando de loopback"
+    linha_9b = re.findall(r"^\| 9b \|.*$", passos, re.MULTILINE)
+    assert len(linha_9b) == 1 and CMD in linha_9b[0], "passo 9b sem o comando de loopback"
     rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
     passo1 = rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
     assert CMD in passo1

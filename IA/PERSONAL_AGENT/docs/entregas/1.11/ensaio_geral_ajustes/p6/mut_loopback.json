@@ -1,0 +1,5 @@
+[
+ {"nome": "M_P6_LB_9B_ENDERECO_0000", "de": "sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`, no mesmo", "para": "sobe de novo com `streamlit run app.py --server.address 0.0.0.0 --server.port 8501`, no mesmo"},
+ {"nome": "M_P6_LB_9B_SEM_COMANDO", "de": "sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`, no mesmo", "para": "sobe de novo, no mesmo"},
+ {"nome": "M_P6_LB_9B_PORTA_8502", "de": "sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`, no mesmo", "para": "sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8502`, no mesmo"}
+]

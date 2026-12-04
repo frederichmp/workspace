@@ -1,0 +1,26 @@
+# controle M_P6_SEM_EXCECAO_9B: '**Exceção: as linhas 9b** nunca disparam o rollback automaticamente; só' -> 'Exceção: nenhuma; só'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+..............................................F...                       [100%]
+================================== FAILURES ===================================
+___________________ test_p6_aj12_nunca_rollback_automatico ____________________
+
+    def test_p6_aj12_nunca_rollback_automatico():
+        abortar = _criterios_9b()[0]
+        assert "**Nunca dispara o rollback do v2 automaticamente:**" in abortar
+        assert "a janela já fechou no ■, com o passo 7 aprovado" in abortar
+        texto = _ler_roteiro()
+>       assert "**Exceção: as linhas 9b** nunca disparam o rollback automaticamente" in texto
+E       AssertionError: assert '**Exceção: as linhas 9b** nunca disparam o rollback automaticamente' in '# Roteiro da janela (parte D do plano `1.11-sqlv2-parte2`, MODELO)\n\n- **Quem executa:** o responsável, na janela ma...stra no GOVERNANCA_LOG o início e o fim da janela e o veredito. Fecha o plano e acrescenta as lições ao PROCESSO §7.\n'
+
+tests\test_roteiros_janela.py:1292: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_nunca_rollback_automatico
+1 failed, 121 passed, 13 warnings in 1.01s

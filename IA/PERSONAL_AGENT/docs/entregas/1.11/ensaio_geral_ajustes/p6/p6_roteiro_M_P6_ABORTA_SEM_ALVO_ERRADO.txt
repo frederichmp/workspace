@@ -1,0 +1,30 @@
+# controle M_P6_ABORTA_SEM_ALVO_ERRADO: 'o alvo mostrado no HITL não é o da janela A; ' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+.............................................F....                       [100%]
+================================== FAILURES ===================================
+_ test_p6_aj12_criterios_para_abortar_sem_nova_tentativa_e_janela_do_alvo_fechada _
+
+    def test_p6_aj12_criterios_para_abortar_sem_nova_tentativa_e_janela_do_alvo_fechada():
+        linhas = _criterios_9b()
+        assert len(linhas) == 2, linhas
+        abortar = linhas[0]
+        for trecho in ["**Abortar,** sem nova tentativa e com a janela do alvo fechada (`exit`)",
+                       "o HITL não aparece em 12 min", "o alvo mostrado no HITL não é o da janela A",
+                       "aparece \"resultado desconhecido\"", "a Web não mostra o aviso \"HABILITADO\"",
+                       "seção \"Resultado desconhecido (R-S3)\""]:
+>           assert trecho in abortar, trecho
+E           AssertionError: o alvo mostrado no HITL não é o da janela A
+E           assert 'o alvo mostrado no HITL não é o da janela A' in '| 9b | **Abortar,** sem nova tentativa e com a janela do alvo fechada (`exit`), se: o HITL não aparece em 12 min; apa...chou no ■, com o passo 7 aprovado, e o 9b é só uma prova do canal do agente. Segue a classificação da linha seguinte |'
+
+tests\test_roteiros_janela.py:1284: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_criterios_para_abortar_sem_nova_tentativa_e_janela_do_alvo_fechada
+1 failed, 121 passed, 13 warnings in 1.06s

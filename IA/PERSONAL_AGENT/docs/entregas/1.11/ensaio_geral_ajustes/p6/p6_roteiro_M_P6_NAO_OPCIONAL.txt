@@ -1,0 +1,24 @@
+# controle M_P6_NAO_OPCIONAL: '**(Opcional) Kill de prova' -> '**Kill de prova'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+.......................................F..........                       [100%]
+================================== FAILURES ===================================
+________________ test_p6_aj12_9b_vem_depois_do_9_e_e_opcional _________________
+
+    def test_p6_aj12_9b_vem_depois_do_9_e_e_opcional():
+        ordem = [c[0] for c in _passos()]
+        assert ordem.index("9b") == ordem.index("9") + 1 and ordem[-1] == "9b"
+>       assert "(Opcional)" in _p9b()[1]
+E       AssertionError: assert '(Opcional)' in '**Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem eles o 9b nã...rador pede o kill do alvo da janela A, e a **aprovação HITL é humana**, dada pelo operador no painel, nunca automática'
+
+tests\test_roteiros_janela.py:1239: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_9b_vem_depois_do_9_e_e_opcional
+1 failed, 121 passed, 13 warnings in 0.95s

@@ -1,0 +1,36 @@
+# controle M_P6_9B_ENDERECO_0000: 'sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`, no mesmo' -> 'sobe de novo com `streamlit run app.py --server.address 0.0.0.0 --server.port 8501`, no mesmo'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+................................F........F........                       [100%]
+================================== FAILURES ===================================
+___________ test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta ___________
+
+    def test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta():
+        comandos = re.findall(r"streamlit run[^`|\r\n]*", _ler_roteiro())
+>       assert comandos and all(
+            c.strip() == "streamlit run app.py --server.address 127.0.0.1 --server.port 8501" for c in comandos), comandos
+E       AssertionError: ['streamlit run app.py --server.address 127.0.0.1 --server.port 8501', 'streamlit run app.py --server.address 127.0.0.....py --server.address 0.0.0.0 --server.port 8501', 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501']
+E       assert (['streamlit run app.py --server.address 127.0.0.1 --server.port 8501', 'streamlit run app.py --server.address 127.0.0.....py --server.address 0.0.0.0 --server.port 8501', 'streamlit run app.py --server.address 127.0.0.1 --server.port 8501'] and False)
+E        +  where False = all(<generator object test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta.<locals>.<genexpr> at 0x000002899B732EA0>)
+
+tests\test_roteiros_janela.py:1156: AssertionError
+_____ test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback ______
+
+    def test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback():
+        o = _p9b()[1]
+        assert "pela Web" in o and "**aprovação HITL é humana**" in o and "nunca automática" in o
+>       assert "`streamlit run app.py --server.address 127.0.0.1 --server.port 8501`" in o
+E       AssertionError: assert '`streamlit run app.py --server.address 127.0.0.1 --server.port 8501`' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem e...rador pede o kill do alvo da janela A, e a **aprovação HITL é humana**, dada pelo operador no painel, nunca automática'
+
+tests\test_roteiros_janela.py:1252: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p4_roteiro_todo_streamlit_run_com_endereco_e_porta
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback
+2 failed, 120 passed, 13 warnings in 1.05s

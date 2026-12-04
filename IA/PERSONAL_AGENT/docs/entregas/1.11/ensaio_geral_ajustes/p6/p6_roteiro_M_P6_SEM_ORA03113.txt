@@ -1,0 +1,26 @@
+# controle M_P6_SEM_ORA03113: '**ORA-03113** na janela do alvo' -> 'a janela do alvo'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+............................................F.....                       [100%]
+================================== FAILURES ===================================
+_______________________ test_p6_aj12_conferencias_do_9b _______________________
+
+    def test_p6_aj12_conferencias_do_9b():
+        c = _p9b()[2]
+        for trecho in ["`INTENCAO` e `RESULTADO` no `kill_approval.log`", "auditoria pela `ref`", "**ORA-03113**",
+                       "`conferencia_janela.sql` com o t0", "`T0 (t0.sql)`"]:
+>           assert trecho in c, trecho
+E           AssertionError: **ORA-03113**
+E           assert '**ORA-03113**' in '`INTENCAO` e `RESULTADO` no `kill_approval.log`; a auditoria pela `ref` (`conferencia_r_s3\\gera_defs_r_s3.ps1` e `@c...tentativa de STARTUP_KILL com conclusão ENCERRADA). Falha ou aborto: ver as linhas 9b da seção "Critérios de rollback"'
+
+tests\test_roteiros_janela.py:1273: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_conferencias_do_9b - Asser...
+1 failed, 121 passed, 13 warnings in 0.96s

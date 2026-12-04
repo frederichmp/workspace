@@ -1,0 +1,26 @@
+# controle M_P6_ALVO_DE_APLICACAO: '**Nunca uma sessão de aplicação.**' -> 'Pode ser uma sessão de aplicação.'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+........................................F.........                       [100%]
+================================== FAILURES ===================================
+________ test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador _________
+
+    def test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador():
+        o = _p9b()[1]
+        for trecho in ["janela SQL\\*Plus **própria**", "aberta pelo operador como STARTUP_DIAG", "`conn_startup_diag.sql`",
+                       "`@A_gera_defs.sql` numa pasta nova", "inst_id, sid e serial", "**Nunca uma sessão de aplicação.**"]:
+>           assert trecho in o, trecho
+E           AssertionError: **Nunca uma sessão de aplicação.**
+E           assert '**Nunca uma sessão de aplicação.**' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem e...rador pede o kill do alvo da janela A, e a **aprovação HITL é humana**, dada pelo operador no painel, nunca automática'
+
+tests\test_roteiros_janela.py:1246: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador
+1 failed, 121 passed, 13 warnings in 1.01s

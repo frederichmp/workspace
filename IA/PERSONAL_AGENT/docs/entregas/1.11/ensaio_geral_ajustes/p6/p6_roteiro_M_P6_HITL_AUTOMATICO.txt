@@ -1,0 +1,23 @@
+# controle M_P6_HITL_AUTOMATICO: '**aprovação HITL é humana**, dada pelo operador no painel, nunca automática' -> 'aprovação HITL é automática'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+.........................................F........                       [100%]
+================================== FAILURES ===================================
+_____ test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback ______
+
+    def test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback():
+        o = _p9b()[1]
+>       assert "pela Web" in o and "**aprovação HITL é humana**" in o and "nunca automática" in o
+E       AssertionError: assert ('pela Web' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem e...er.port 8501`, no mesmo shell do passo 9); o operador pede o kill do alvo da janela A, e a aprovação HITL é automática' and '**aprovação HITL é humana**' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12). **Pré-requisitos, sem e...er.port 8501`, no mesmo shell do passo 9); o operador pede o kill do alvo da janela A, e a aprovação HITL é automática')
+
+tests\test_roteiros_janela.py:1251: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback
+1 failed, 121 passed, 13 warnings in 1.03s

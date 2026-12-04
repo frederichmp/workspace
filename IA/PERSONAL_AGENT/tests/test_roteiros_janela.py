@@ -561,14 +561,15 @@ def _passos():
 def test_g4_ordem_dos_passos():
     """G4 (J-01): o pytest (6, 7) e a conferência (7c) vêm antes do fim da janela, e a CLI e a Web só ganham o gate no
     passo 9, depois do 8."""
-    assert [c[0] for c in _passos()] == ["0–2", "—", "3", "▶", "4–5", "6", "7", "7c", "■", "8", "9"]
+    assert [c[0] for c in _passos()] == ["0–2", "—", "3", "▶", "4–5", "6", "7", "7c", "■", "8", "9", "9b"]
 
 
 def test_g4_coluna_kill_disponivel_coerente_com_a_ordem():
     """G4 (J-01): até o passo 9, o kill do agente (CLI ou Web) não está disponível; só o pytest da janela própria."""
     esperado = {"0–2": "sim (v1)", "—": "sim (v1)", "3": "**não** (gate desligado)", "▶": "não", "4–5": "não",
                 "6": "não", "7": "só o pytest da janela do passo 6 (v2); agente não", "7c": "agente não",
-                "■": "agente não", "8": "só o pytest da janela do passo 6 (v2); agente não", "9": "**sim (v2)**"}
+                "■": "agente não", "8": "só o pytest da janela do passo 6 (v2); agente não", "9": "**sim (v2)**",
+                "9b": "**sim (v2)**, só para esse pedido ao alvo dedicado"}
     assert {c[0]: c[3] for c in _passos()} == esperado
 
 
@@ -1221,3 +1222,97 @@ def test_p5_aj7_como_chamar_os_scripts_da_pasta_da_rodada():
     trecho = secao[i:]
     assert "**copiar** o script para a pasta da rodada e conferir o `sha256` **da cópia**" in trecho
     assert '`@"caminho completo do script"`' in trecho and "Get-FileHash" in trecho
+
+
+# --- Plano 1.11-ensaio-geral-ajustes, passo 6 (AJ12): passo 9b opcional, kill de prova pelo agente ---
+def _p9b():
+    return {c[0]: c for c in _passos()}["9b"]
+
+
+def _criterios_9b():
+    return [l for l in _secao_criterios().split("\n") if l.startswith("| 9b |")]
+
+
+def test_p6_aj12_9b_vem_depois_do_9_e_e_opcional():
+    ordem = [c[0] for c in _passos()]
+    assert ordem.index("9b") == ordem.index("9") + 1 and ordem[-1] == "9b"
+    assert "(Opcional)" in _p9b()[1]
+
+
+def test_p6_aj12_alvo_dedicado_startup_diag_aberto_pelo_operador():
+    o = _p9b()[1]
+    for trecho in ["janela SQL\\*Plus **própria**", "aberta pelo operador como STARTUP_DIAG", "`conn_startup_diag.sql`",
+                   "`@A_gera_defs.sql` numa pasta nova", "inst_id, sid e serial", "**Nunca uma sessão de aplicação.**"]:
+        assert trecho in o, trecho
+
+
+def test_p6_aj12_pedido_pela_web_com_hitl_humano_e_comando_de_loopback():
+    o = _p9b()[1]
+    assert "pela Web" in o and "**aprovação HITL é humana**" in o and "nunca automática" in o
+    assert "`streamlit run app.py --server.address 127.0.0.1 --server.port 8501`" in o
+
+
+def test_p6_aj12_aviso_smtp_real_e_aviso_previo_aos_destinatarios_como_pre_requisito():
+    o = _p9b()[1]
+    for trecho in ["Pré-requisitos, sem eles o 9b não roda", "**avisou os destinatários de produção**",
+                   "antes da janela", "com a data e a hora previstas",
+                   "**a notificação SMTP é real e vai para os destinatários de produção**"]:
+        assert trecho in o, trecho
+
+
+def test_p6_aj12_orcamento_de_12_min_fora_dos_30_da_janela():
+    o = _p9b()[1]
+    assert "cerca de **12 min, fora dos 30 min da janela**" in o
+    assert "porque vem depois do ■ e do 8" in o
+
+
+def test_p6_aj12_conferencias_do_9b():
+    c = _p9b()[2]
+    for trecho in ["`INTENCAO` e `RESULTADO` no `kill_approval.log`", "auditoria pela `ref`", "**ORA-03113**",
+                   "`conferencia_janela.sql` com o t0", "`T0 (t0.sql)`"]:
+        assert trecho in c, trecho
+
+
+def test_p6_aj12_criterios_para_abortar_sem_nova_tentativa_e_janela_do_alvo_fechada():
+    linhas = _criterios_9b()
+    assert len(linhas) == 2, linhas
+    abortar = linhas[0]
+    for trecho in ["**Abortar,** sem nova tentativa e com a janela do alvo fechada (`exit`)",
+                   "o HITL não aparece em 12 min", "o alvo mostrado no HITL não é o da janela A",
+                   "aparece \"resultado desconhecido\"", "a Web não mostra o aviso \"HABILITADO\"",
+                   "seção \"Resultado desconhecido (R-S3)\""]:
+        assert trecho in abortar, trecho
+
+
+def test_p6_aj12_nunca_rollback_automatico():
+    abortar = _criterios_9b()[0]
+    assert "**Nunca dispara o rollback do v2 automaticamente:**" in abortar
+    assert "a janela já fechou no ■, com o passo 7 aprovado" in abortar
+    texto = _ler_roteiro()
+    assert "**Exceção: as linhas 9b** nunca disparam o rollback automaticamente" in texto
+
+
+def test_p6_aj12_classificacao_pelo_d1_contrato_infra_e_na_duvida():
+    classif = _criterios_9b()[1]
+    assert "**classificar pelo critério D1**" in classif and "`1.11-ensaio-geral`, §5" in classif
+    for trecho in ["**Contrato app↔PKG**", "PLS-00306", "ORA-06550", "ORA-04063", "ORA-06508",
+                   "`p_status` fora das listas", "auditoria sem linha", "`status_codigo` inesperado",
+                   "`campos_divergentes` não nulo", "**não é sucesso**",
+                   "manter o v2 com o gate desligado", "**pela seção Rollback, na ordem 1 → 2 → 3**",
+                   "**Infra ou LLM**", "fila do Ollama", "timeout antes de qualquer chamada",
+                   "**não se repete no mesmo dia**", "**Na dúvida: conta como contrato.**"]:
+        assert trecho in classif, trecho
+
+
+def test_p6_aj12_registro_no_veredito_e_no_governanca_log_e_voltam_sem_o_gate():
+    classif = _criterios_9b()[1]
+    for trecho in ["**Registro:**", "a classe", "a evidência", "a decisão", "`j_veredito.md`", "`GOVERNANCA_LOG`",
+                   "`conferencia_janela.sql` com o t0", "A CLI e a Web voltam a subir **sem o gate** até a decisão"]:
+        assert trecho in classif, trecho
+
+
+def test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria():
+    """O 9b usa o shell do passo 9: não define OPS_KILL_PKG_VERSAO nem ORACLE_SANDBOX."""
+    o = _p9b()[1]
+    assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=|ORACLE_SANDBOX\s*=", o)
+    assert "no mesmo shell do passo 9" in o

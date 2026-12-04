@@ -1,0 +1,26 @@
+# controle M_P6_REGISTRO_SEM_GOVLOG: ' e para o `GOVERNANCA_LOG`' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+................................................F.                       [100%]
+================================== FAILURES ===================================
+__ test_p6_aj12_registro_no_veredito_e_no_governanca_log_e_voltam_sem_o_gate __
+
+    def test_p6_aj12_registro_no_veredito_e_no_governanca_log_e_voltam_sem_o_gate():
+        classif = _criterios_9b()[1]
+        for trecho in ["**Registro:**", "a classe", "a evidência", "a decisão", "`j_veredito.md`", "`GOVERNANCA_LOG`",
+                       "`conferencia_janela.sql` com o t0", "A CLI e a Web voltam a subir **sem o gate** até a decisão"]:
+>           assert trecho in classif, trecho
+E           AssertionError: `GOVERNANCA_LOG`
+E           assert '`GOVERNANCA_LOG`' in '| 9b | Qualquer falha ou aborto do 9b: **classificar pelo critério D1** (plano `1.11-ensaio-geral`, §5) | **Contrato ...ela.sql` com o t0) e a decisão vão para o `j_veredito.md`. A CLI e a Web voltam a subir **sem o gate** até a decisão |'
+
+tests\test_roteiros_janela.py:1311: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_registro_no_veredito_e_no_governanca_log_e_voltam_sem_o_gate
+1 failed, 121 passed, 13 warnings in 0.96s

@@ -1,0 +1,31 @@
+# controle M_P6_D1_REPETE_NO_DIA: '**não se repete no mesmo dia**' -> 'repete-se no mesmo dia'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 181 LF só
+
+........................................................................ [ 59%]
+...............................................F..                       [100%]
+================================== FAILURES ===================================
+________ test_p6_aj12_classificacao_pelo_d1_contrato_infra_e_na_duvida ________
+
+    def test_p6_aj12_classificacao_pelo_d1_contrato_infra_e_na_duvida():
+        classif = _criterios_9b()[1]
+        assert "**classificar pelo critério D1**" in classif and "`1.11-ensaio-geral`, §5" in classif
+        for trecho in ["**Contrato app↔PKG**", "PLS-00306", "ORA-06550", "ORA-04063", "ORA-06508",
+                       "`p_status` fora das listas", "auditoria sem linha", "`status_codigo` inesperado",
+                       "`campos_divergentes` não nulo", "**não é sucesso**",
+                       "manter o v2 com o gate desligado", "**pela seção Rollback, na ordem 1 → 2 → 3**",
+                       "**Infra ou LLM**", "fila do Ollama", "timeout antes de qualquer chamada",
+                       "**não se repete no mesmo dia**", "**Na dúvida: conta como contrato.**"]:
+>           assert trecho in classif, trecho
+E           AssertionError: **não se repete no mesmo dia**
+E           assert '**não se repete no mesmo dia**' in '| 9b | Qualquer falha ou aborto do 9b: **classificar pelo critério D1** (plano `1.11-ensaio-geral`, §5) | **Contrato ...isão vão para o `j_veredito.md` e para o `GOVERNANCA_LOG`. A CLI e a Web voltam a subir **sem o gate** até a decisão |'
+
+tests\test_roteiros_janela.py:1304: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_p6_aj12_classificacao_pelo_d1_contrato_infra_e_na_duvida
+1 failed, 121 passed, 13 warnings in 0.95s
