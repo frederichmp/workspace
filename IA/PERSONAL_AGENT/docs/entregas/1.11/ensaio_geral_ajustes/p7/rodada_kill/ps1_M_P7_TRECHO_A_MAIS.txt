@@ -1,0 +1,49 @@
+# controle M_P7_TRECHO_A_MAIS: '$bloco += $linhas[$rel0..$rel1]' -> '$bloco += $linhas[$rel0..($rel1 + 22)]'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1 com 0 CRLF e 79 LF só
+
+.FF.........................                                             [100%]
+================================== FAILURES ===================================
+____________ test_bloco_montado_e_identico_aos_trechos_do_b[pwsh] _____________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2798/test_bloco_montado_e_identico_0')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+        assert res.returncode == 0, res.stdout + res.stderr
+        bloco = _ler_bloco(tmp_path)
+>       assert bloco == _esperado(B.read_text(encoding="utf-8").splitlines())
+E       AssertionError: assert ['SET ECHO OF...APE OFF', ...] == ['SET ECHO OF...APE OFF', ...]
+E         
+E         At index 24 diff: '' != 'PROMPT RELEITURA_OK'
+E         Left contains 22 more items, first extra item: 'SET VERIFY ON'
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:92: AssertionError
+_________ test_bloco_montado_e_identico_aos_trechos_do_b[powershell] __________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2798/test_bloco_montado_e_identico_1')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+        assert res.returncode == 0, res.stdout + res.stderr
+        bloco = _ler_bloco(tmp_path)
+>       assert bloco == _esperado(B.read_text(encoding="utf-8").splitlines())
+E       AssertionError: assert ['SET ECHO OF...APE OFF', ...] == ['SET ECHO OF...APE OFF', ...]
+E         
+E         At index 24 diff: '' != 'PROMPT RELEITURA_OK'
+E         Left contains 22 more items, first extra item: 'SET VERIFY ON'
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:92: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[powershell]
+2 failed, 26 passed, 13 warnings in 10.27s

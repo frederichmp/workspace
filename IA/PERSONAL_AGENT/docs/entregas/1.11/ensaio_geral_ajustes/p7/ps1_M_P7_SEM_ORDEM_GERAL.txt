@@ -1,0 +1,91 @@
+# controle M_P7_SEM_ORDEM_GERAL: "if (-not ($cab1 -lt $sent -and $sent -lt $ger0 -and $ger1 -lt $rel0)) { Parar 'trechos fora da ordem do B' }" -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1 com 0 CRLF e 80 LF só
+
+..........F........F........                                             [100%]
+================================== FAILURES ===================================
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_primeira_set_verify] _
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2805/test_marcador_ausente_ou_repet5')
+de = 'SET SERVEROUTPUT ON\nSET VERIFY OFF\n', para = 'SET SERVEROUTPUT ON\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: OK bloco_releitura.sql montado do B (131 linhas)
+E         
+E       assert (0 == 1)
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...usente_ou_repet5\\B_mudado.sql'], returncode=0, stdout='OK bloco_releitura.sql montado do B (131 linhas)\n', stderr='').returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_primeira_set_verify] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2805/test_marcador_ausente_ou_repet14')
+de = 'SET SERVEROUTPUT ON\nSET VERIFY OFF\n', para = 'SET SERVEROUTPUT ON\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: OK bloco_releitura.sql montado do B (131 linhas)
+E         
+E       assert (0 == 1)
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...sente_ou_repet14\\B_mudado.sql'], returncode=0, stdout='OK bloco_releitura.sql montado do B (131 linhas)\n', stderr='').returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_primeira_set_verify]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_primeira_set_verify]
+2 failed, 26 passed, 13 warnings in 11.29s

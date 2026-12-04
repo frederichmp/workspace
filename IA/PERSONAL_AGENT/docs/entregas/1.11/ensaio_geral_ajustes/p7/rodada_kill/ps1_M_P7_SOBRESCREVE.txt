@@ -1,0 +1,45 @@
+# controle M_P7_SOBRESCREVE: "if (Test-Path -LiteralPath $destino) { Parar 'bloco_releitura.sql ja existe na pasta' }" -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1 com 0 CRLF e 79 LF só
+
+.......................FF...                                             [100%]
+================================== FAILURES ===================================
+______________ test_recusa_pasta_ausente_e_bloco_existente[pwsh] ______________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2799/test_recusa_pasta_ausente_e_bl0')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+        assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+        (tmp_path / "bloco_releitura.sql").write_text("antigo\n", encoding="utf-8")
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 1 and "ja existe" in res.stdout
+E       AssertionError: assert (0 == 1)
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...test_recusa_pasta_ausente_e_bl0'], returncode=0, stdout='OK bloco_releitura.sql montado do B (27 linhas)\n', stderr='').returncode
+
+tests\test_ensaio_releitura.py:146: AssertionError
+___________ test_recusa_pasta_ausente_e_bloco_existente[powershell] ___________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2799/test_recusa_pasta_ausente_e_bl1')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+        assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+        (tmp_path / "bloco_releitura.sql").write_text("antigo\n", encoding="utf-8")
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 1 and "ja existe" in res.stdout
+E       AssertionError: assert (0 == 1)
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...test_recusa_pasta_ausente_e_bl1'], returncode=0, stdout='OK bloco_releitura.sql montado do B (27 linhas)\n', stderr='').returncode
+
+tests\test_ensaio_releitura.py:146: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[powershell]
+2 failed, 26 passed, 13 warnings in 10.32s

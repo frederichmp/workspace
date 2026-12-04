@@ -1,0 +1,57 @@
+[
+ {
+  "nome": "M_P7_SEM_ORDEM_GERAL",
+  "de": "if (-not ($cab1 -lt $sent -and $sent -lt $ger0 -and $ger1 -lt $rel0)) { Parar 'trechos fora da ordem do B' }",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_SEM_ORDEM_RELEITURA",
+  "de": "if ($relX -le $rel0) { Parar 'releitura fora de ordem' }",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_SEM_ORDEM_GERACAO",
+  "de": "if ($gerX -le $ger0) { Parar 'geracao da ref fora de ordem' }",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_CONTENDO_SEM_UNICIDADE",
+  "de": "if ($linhas[$i].Contains($texto)) { $i } })",
+  "para": "if ($linhas[$i].Contains($texto)) { $i } }) | Select-Object -First 1"
+ },
+ {
+  "nome": "M_P7_UNICO_SEM_UNICIDADE",
+  "de": "if ($linhas[$i].Trim() -eq $texto) { $i } })",
+  "para": "if ($linhas[$i].Trim() -eq $texto) { $i } }) | Select-Object -First 1"
+ },
+ {
+  "nome": "M_P7_SEGUNDA_SET_VERIFY",
+  "de": "$cab1 = Proxima 'SET VERIFY OFF' $cab0",
+  "para": "$cab1 = Proxima 'SET VERIFY OFF' ($cab0 + 8)"
+ },
+ {
+  "nome": "M_P7_SEM_SENTINELA",
+  "de": "$bloco += $linhas[$sent]",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_TRECHO_A_MAIS",
+  "de": "$bloco += $linhas[$rel0..$rel1]",
+  "para": "$bloco += $linhas[$rel0..($rel1 + 22)]"
+ },
+ {
+  "nome": "M_P7_SOBRESCREVE",
+  "de": "if (Test-Path -LiteralPath $destino) { Parar 'bloco_releitura.sql ja existe na pasta' }",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_SEM_SELECT_USER",
+  "de": "$bloco += 'SELECT USER AS conta FROM dual;'",
+  "para": ""
+ },
+ {
+  "nome": "M_P7_LEITURA_NET_A_MAIS",
+  "de": "[System.IO.File]::WriteAllLines($destino, [string[]]$bloco)",
+  "para": "$null = [System.IO.File]::ReadAllText($BChama); [System.IO.File]::WriteAllLines($destino, [string[]]$bloco)"
+ }
+]

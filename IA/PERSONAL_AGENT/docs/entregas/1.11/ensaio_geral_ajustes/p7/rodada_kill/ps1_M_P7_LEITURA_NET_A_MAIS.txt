@@ -1,0 +1,39 @@
+# controle M_P7_LEITURA_NET_A_MAIS: '[System.IO.File]::WriteAllLines($destino, [string[]]$bloco)' -> '$null = [System.IO.File]::ReadAllText($BChama); [System.IO.File]::WriteAllLines($destino, [string[]]$bloco)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1 com 0 CRLF e 79 LF só
+
+.........................F..                                             [100%]
+================================== FAILURES ===================================
+_______________________ test_script_so_monta_o_arquivo ________________________
+
+    def test_script_so_monta_o_arquivo():
+        """Sem SQL*Plus, sem leitura do script de conexão (só o texto do @ no bloco), em ASCII."""
+        dados = SCRIPT.read_bytes()
+        assert all(b <= 0x7F for b in dados)
+        codigo = [l for l in dados.decode("ascii").splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        assert not any("sqlplus" in l.lower() for l in codigo)
+        conn = [l for l in codigo if "conn_" in l]
+        assert conn == ["$bloco = @('SET ECHO OFF', '@C:\\app\\oracle\\conn_startup_kill.sql')"], conn
+        for leitor in ("Get-Content", "Select-String", "Get-FileHash", "Copy-Item", "Invoke-", "Start-Process"):
+            assert leitor not in "\n".join(codigo), leitor
+        assert "WriteAllLines($destino" in "\n".join(codigo)
+        # T5 (conferência do passo 7): só estas duas chamadas de .NET ao disco.
+        io = re.findall(r"\[(?:System\.)?IO\.\w+\]::\w+\([^)]*", "\n".join(codigo))
+>       assert io == ["[System.IO.File]::ReadAllLines($BChama",
+                      "[System.IO.File]::WriteAllLines($destino, [string[]]$bloco"], io
+E       AssertionError: ['[System.IO.File]::ReadAllLines($BChama', '[System.IO.File]::ReadAllText($BChama', '[System.IO.File]::WriteAllLines($destino, [string[]]$bloco']
+E       assert ['[System.IO....ing[]]$bloco'] == ['[System.IO....ing[]]$bloco']
+E         
+E         At index 1 diff: '[System.IO.File]::ReadAllText($BChama' != '[System.IO.File]::WriteAllLines($destino, [string[]]$bloco'
+E         Left contains one more item: '[System.IO.File]::WriteAllLines($destino, [string[]]$bloco'
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:163: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_script_so_monta_o_arquivo - Asser...
+1 failed, 27 passed, 13 warnings in 10.26s

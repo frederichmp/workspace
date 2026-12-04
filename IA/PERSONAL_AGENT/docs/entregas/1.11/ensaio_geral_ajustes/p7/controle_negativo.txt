@@ -1,0 +1,1147 @@
+.FFFFFFFFFFFFFFFFFFFFFFFFFFF                                             [100%]
+================================== FAILURES ===================================
+____________ test_bloco_montado_e_identico_aos_trechos_do_b[pwsh] _____________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_bloco_montado_e_identico_0')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 0, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert 64 == 0
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:90: AssertionError
+_________ test_bloco_montado_e_identico_aos_trechos_do_b[powershell] __________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_bloco_montado_e_identico_1')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 0, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert 4294770688 == 0
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:90: AssertionError
+_______________________ test_bloco_acompanha_o_b[pwsh] ________________________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_bloco_acompanha_o_b_pwsh_0')
+
+    def test_bloco_acompanha_o_b(motor, tmp_path):
+        """Uma comparação mudada no B muda o bloco: a prova vale para o texto atual do B."""
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(B.read_text(encoding="utf-8").replace(COMPARACAO, "  IF NVL('&ref', '-') = :v_ref THEN"),
+                     encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 0, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert 64 == 0
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:107: AssertionError
+____________________ test_bloco_acompanha_o_b[powershell] _____________________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_bloco_acompanha_o_b_power0')
+
+    def test_bloco_acompanha_o_b(motor, tmp_path):
+        """Uma comparação mudada no B muda o bloco: a prova vale para o texto atual do B."""
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(B.read_text(encoding="utf-8").replace(COMPARACAO, "  IF NVL('&ref', '-') = :v_ref THEN"),
+                     encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 0, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert 4294770688 == 0
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:107: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sentinela_repetida] __
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet0')
+de = 'DEFINE ref = NAO_DEFINIDO\n'
+para = 'DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_repetida] __
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet1')
+de = '@ref.sql\n', para = '@ref.sql\n@ref.sql\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+____ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_variable] _____
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet2')
+de = 'VARIABLE v_ref VARCHAR2(32)\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+____ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_cabecalho] ____
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet3')
+de = 'WHENEVER OSERROR EXIT FAILURE\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+______ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_20004] ______
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet4')
+de = 'RAISE_APPLICATION_ERROR(-20004', para = 'RAISE_APPLICATION_ERROR(-20099'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_primeira_set_verify] _
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet5')
+de = 'SET SERVEROUTPUT ON\nSET VERIFY OFF\n', para = 'SET SERVEROUTPUT ON\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_fora_de_ordem] _
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet6')
+de = "@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,"
+para = "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20099,"
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-geracao_fora_de_ordem] _
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet7')
+de = 'VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));'
+para = 'BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-20004_em_duas_linhas] _
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet8')
+de = 'RAISE_APPLICATION_ERROR(-20004'
+para = "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sentinela_repetida] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet9')
+de = 'DEFINE ref = NAO_DEFINIDO\n'
+para = 'DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_repetida] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet10')
+de = '@ref.sql\n', para = '@ref.sql\n@ref.sql\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_variable] __
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet11')
+de = 'VARIABLE v_ref VARCHAR2(32)\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_cabecalho] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet12')
+de = 'WHENEVER OSERROR EXIT FAILURE\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+___ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_20004] ___
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet13')
+de = 'RAISE_APPLICATION_ERROR(-20004', para = 'RAISE_APPLICATION_ERROR(-20099'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_primeira_set_verify] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet14')
+de = 'SET SERVEROUTPUT ON\nSET VERIFY OFF\n', para = 'SET SERVEROUTPUT ON\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_fora_de_ordem] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet15')
+de = "@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,"
+para = "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20099,"
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-geracao_fora_de_ordem] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet16')
+de = 'VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));'
+para = 'BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-20004_em_duas_linhas] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_marcador_ausente_ou_repet17')
+de = 'RAISE_APPLICATION_ERROR(-20004'
+para = "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+        # Conferência do passo 7 (seguranca), T1 a T4: as checagens de ordem e de unicidade do "contendo".
+        ("SET SERVEROUTPUT ON\nSET VERIFY OFF\n", "SET SERVEROUTPUT ON\n"),
+        ("@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n    RAISE_APPLICATION_ERROR(-20004,",
+         "BEGIN RAISE_APPLICATION_ERROR(-20004, 'x'); END;\n/\n@ref.sql\nBEGIN\n  IF NVL('&ref', '-') <> :v_ref THEN\n"
+         "    RAISE_APPLICATION_ERROR(-20099,"),
+        ("VARIABLE v_ref VARCHAR2(32)\nBEGIN\n  :v_ref := LOWER(RAWTOHEX(SYS_GUID()));",
+         "BEGIN :v_ref := LOWER(RAWTOHEX(SYS_GUID())); END;\n/\nVARIABLE v_ref VARCHAR2(32)\nBEGIN\n"
+         "  :v_ref := LOWER(RAWTOHEX(SYS_GUID(1)));"),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20004, 'x');\n    RAISE_APPLICATION_ERROR(-20004"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004",
+            "sem_primeira_set_verify", "releitura_fora_de_ordem", "geracao_fora_de_ordem", "20004_em_duas_linhas"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:137: AssertionError
+______________ test_recusa_pasta_ausente_e_bloco_existente[pwsh] ______________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_recusa_pasta_ausente_e_bl0')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+>       assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:143: AssertionError
+___________ test_recusa_pasta_ausente_e_bloco_existente[powershell] ___________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_recusa_pasta_ausente_e_bl1')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+>       assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+E       assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...etro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.\n").returncode
+
+tests\test_ensaio_releitura.py:143: AssertionError
+_______________________ test_script_so_monta_o_arquivo ________________________
+
+    def test_script_so_monta_o_arquivo():
+        """Sem SQL*Plus, sem leitura do script de conexão (só o texto do @ no bloco), em ASCII."""
+>       dados = SCRIPT.read_bytes()
+                ^^^^^^^^^^^^^^^^^^^
+
+tests\test_ensaio_releitura.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p7b/neg_copia/IA/PERSONAL_AGENT/docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\db29872ef7336ab6\\46703f06-bbc2-4508-af41-06791141e4fc\\scratchpad\\neg_aj_p7b\\neg_copia\\IA\\PERSONAL_AGENT\\docs\\entregas\\1.11\\sqlv2\\kill_fechamento\\ensaio_releitura.ps1'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+_______ test_caminho_do_provedor_grava_onde_o_test_path_conferiu[pwsh] ________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_caminho_do_provedor_grava0')
+
+    def test_caminho_do_provedor_grava_onde_o_test_path_conferiu(motor, tmp_path):
+        """T6 e F2: com o caminho qualificado pelo provedor, o OK só sai se o arquivo foi gravado na pasta conferida."""
+        res = _rodar(motor, "Microsoft.PowerShell.Core\\FileSystem::" + str(tmp_path))
+        gravado = (tmp_path / "bloco_releitura.sql").exists()
+        assert (res.returncode == 0) == gravado and ("OK bloco" in (res.stdout or "")) == gravado, res
+>       assert gravado, res.stdout + res.stderr
+E       AssertionError: 
+E         Uso: pwsh[.exe] [-Login] [[-File] <filePath> [args]]
+E                           [-Command { - | <script-block> [-args <arg-array>]
+E                                         | <string> [<CommandParameters>] } ]
+E                           [-CommandWithArgs <string> [<CommandParameters>]
+E                           [-ConfigurationName <string>] [-ConfigurationFile <filePath>]
+E                           [-CustomPipeName <string>] [-EncodedCommand <Base64EncodedCommand>]
+E                           [-ExecutionPolicy <ExecutionPolicy>] [-InputFormat {Text | XML}]
+E                           [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+E                           [-NoProfileLoadTime] [-OutputFormat {Text | XML}]
+E                           [-SettingsFile <filePath>] [-SSHServerMode] [-STA]
+E                           [-Version] [-WindowStyle <style>]
+E                           [-WorkingDirectory <directoryPath>]
+E         
+E                pwsh[.exe] -h | -Help | -? | /?
+E         
+E         Ajuda Online do PowerShell https://aka.ms/powershell-docs
+E         
+E         Todos�os par�metros n�o diferenciam mai�sculas de min�sculas.
+E         The argument 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+E         
+E       assert False
+
+tests\test_ensaio_releitura.py:174: AssertionError
+____ test_caminho_do_provedor_grava_onde_o_test_path_conferiu[powershell] _____
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2818/test_caminho_do_provedor_grava1')
+
+    def test_caminho_do_provedor_grava_onde_o_test_path_conferiu(motor, tmp_path):
+        """T6 e F2: com o caminho qualificado pelo provedor, o OK só sai se o arquivo foi gravado na pasta conferida."""
+        res = _rodar(motor, "Microsoft.PowerShell.Core\\FileSystem::" + str(tmp_path))
+        gravado = (tmp_path / "bloco_releitura.sql").exists()
+        assert (res.returncode == 0) == gravado and ("OK bloco" in (res.stdout or "")) == gravado, res
+>       assert gravado, res.stdout + res.stderr
+E       AssertionError: Windows PowerShell 5.1
+E         Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+E         
+E         O argumento 'C:\Users\<usuario>\AppData\Local\Temp\claude\db29872ef7336ab6\46703f06-bbc2-4508-af41-06791141e4fc\scratchpad\neg_aj_p7b\neg_copia\IA\PERSONAL_AGENT\docs\entregas\1.11\sqlv2\kill_fechamento\ensaio_releitura.ps1' para o par�metro -File n�o existe. Forne�a o caminho para um arquivo '.ps1' existente como um argumento para o par�metro -File.
+E         
+E       assert False
+
+tests\test_ensaio_releitura.py:174: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[powershell]
+FAILED tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[pwsh] - Asser...
+FAILED tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[powershell]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sentinela_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_variable]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_cabecalho]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_20004]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_primeira_set_verify]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_fora_de_ordem]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-geracao_fora_de_ordem]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-20004_em_duas_linhas]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sentinela_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_variable]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_cabecalho]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_20004]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_primeira_set_verify]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_fora_de_ordem]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-geracao_fora_de_ordem]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-20004_em_duas_linhas]
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[powershell]
+FAILED tests/test_ensaio_releitura.py::test_script_so_monta_o_arquivo - FileN...
+FAILED tests/test_ensaio_releitura.py::test_caminho_do_provedor_grava_onde_o_test_path_conferiu[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_caminho_do_provedor_grava_onde_o_test_path_conferiu[powershell]
+27 failed, 1 passed, 13 warnings in 5.24s

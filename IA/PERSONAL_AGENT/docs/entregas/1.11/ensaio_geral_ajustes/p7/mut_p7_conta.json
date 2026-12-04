@@ -1,0 +1,7 @@
+[
+ {
+  "nome": "M_P7_CONTA_KILL",
+  "de": "conn_startup_diag.sql",
+  "para": "conn_startup_kill.sql"
+ }
+]

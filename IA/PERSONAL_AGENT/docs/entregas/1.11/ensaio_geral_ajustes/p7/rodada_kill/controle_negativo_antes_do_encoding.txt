@@ -1,0 +1,723 @@
+.FFFFFFFFFFFFFFFFF                                                       [100%]
+================================== FAILURES ===================================
+____________ test_bloco_montado_e_identico_aos_trechos_do_b[pwsh] _____________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_bloco_montado_e_identico_0')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 0, res.stdout + res.stderr
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:89: TypeError
+_________ test_bloco_montado_e_identico_aos_trechos_do_b[powershell] __________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_bloco_montado_e_identico_1')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+>       assert res.returncode == 0, res.stdout + res.stderr
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:89: TypeError
+_______________________ test_bloco_acompanha_o_b[pwsh] ________________________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_bloco_acompanha_o_b_pwsh_0')
+
+    def test_bloco_acompanha_o_b(motor, tmp_path):
+        """Uma comparação mudada no B muda o bloco: a prova vale para o texto atual do B."""
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(B.read_text(encoding="utf-8").replace(COMPARACAO, "  IF NVL('&ref', '-') = :v_ref THEN"),
+                     encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 0, res.stdout + res.stderr
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:106: TypeError
+____________________ test_bloco_acompanha_o_b[powershell] _____________________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_bloco_acompanha_o_b_power0')
+
+    def test_bloco_acompanha_o_b(motor, tmp_path):
+        """Uma comparação mudada no B muda o bloco: a prova vale para o texto atual do B."""
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(B.read_text(encoding="utf-8").replace(COMPARACAO, "  IF NVL('&ref', '-') = :v_ref THEN"),
+                     encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 0, res.stdout + res.stderr
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:106: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sentinela_repetida] __
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet0')
+de = 'DEFINE ref = NAO_DEFINIDO\n'
+para = 'DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:126: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_repetida] __
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet1')
+de = '@ref.sql\n', para = '@ref.sql\n@ref.sql\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:126: TypeError
+____ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_variable] _____
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet2')
+de = 'VARIABLE v_ref VARCHAR2(32)\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:126: TypeError
+____ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_cabecalho] ____
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet3')
+de = 'WHENEVER OSERROR EXIT FAILURE\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:126: TypeError
+______ test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_20004] ______
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet4')
+de = 'RAISE_APPLICATION_ERROR(-20004', para = 'RAISE_APPLICATION_ERROR(-20099'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_ensaio_releitura.py:126: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sentinela_repetida] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet5')
+de = 'DEFINE ref = NAO_DEFINIDO\n'
+para = 'DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:126: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_repetida] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet6')
+de = '@ref.sql\n', para = '@ref.sql\n@ref.sql\n'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:126: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_variable] __
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet7')
+de = 'VARIABLE v_ref VARCHAR2(32)\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:126: TypeError
+_ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_cabecalho] _
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet8')
+de = 'WHENEVER OSERROR EXIT FAILURE\n', para = ''
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:126: TypeError
+___ test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_20004] ___
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_marcador_ausente_ou_repet9')
+de = 'RAISE_APPLICATION_ERROR(-20004', para = 'RAISE_APPLICATION_ERROR(-20099'
+
+    @pytest.mark.parametrize("de,para", [
+        ("DEFINE ref = NAO_DEFINIDO\n", "DEFINE ref = NAO_DEFINIDO\nDEFINE ref = NAO_DEFINIDO\n"),
+        ("@ref.sql\n", "@ref.sql\n@ref.sql\n"),
+        ("VARIABLE v_ref VARCHAR2(32)\n", ""),
+        ("WHENEVER OSERROR EXIT FAILURE\n", ""),
+        ("RAISE_APPLICATION_ERROR(-20004", "RAISE_APPLICATION_ERROR(-20099"),
+    ], ids=["sentinela_repetida", "releitura_repetida", "sem_variable", "sem_cabecalho", "sem_20004"])
+    def test_marcador_ausente_ou_repetido_para_sem_gravar(motor, tmp_path, de, para):
+        original = B.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert original.count(de) == 1, de
+        b = tmp_path / "B_mudado.sql"
+        b.write_text(original.replace(de, para, 1), encoding="utf-8")
+        pasta = tmp_path / "rodada"
+        pasta.mkdir()
+        res = _rodar(motor, pasta, b)
+>       assert res.returncode == 1 and "PARAR:" in res.stdout, res.stdout + res.stderr
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: can only concatenate str (not "NoneType") to str
+
+tests\test_ensaio_releitura.py:126: TypeError
+______________ test_recusa_pasta_ausente_e_bloco_existente[pwsh] ______________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_recusa_pasta_ausente_e_bl0')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+>       assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+E       assert (64 == 1)
+E        +  where 64 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ipt file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n").returncode
+
+tests\test_ensaio_releitura.py:132: AssertionError
+___________ test_recusa_pasta_ausente_e_bloco_existente[powershell] ___________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2754/test_recusa_pasta_ausente_e_bl1')
+
+    def test_recusa_pasta_ausente_e_bloco_existente(motor, tmp_path):
+        res = _rodar(motor, tmp_path / "nao_existe")
+>       assert res.returncode == 1 and "pasta da rodada ausente" in res.stdout
+E       AssertionError: assert (4294770688 == 1)
+E        +  where 4294770688 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...70688, stdout='Windows PowerShell 5.1\nDireitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.\n\n').returncode
+
+tests\test_ensaio_releitura.py:132: AssertionError
+_______________________ test_script_so_monta_o_arquivo ________________________
+
+    def test_script_so_monta_o_arquivo():
+        """Sem SQL*Plus, sem leitura do script de conexão (só o texto do @ no bloco), em ASCII."""
+>       dados = SCRIPT.read_bytes()
+                ^^^^^^^^^^^^^^^^^^^
+
+tests\test_ensaio_releitura.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/claude/db29872ef7336ab6/46703f06-bbc2-4508-af41-06791141e4fc/scratchpad/neg_aj_p7/neg_copia/IA/PERSONAL_AGENT/docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\db29872ef7336ab6\\46703f06-bbc2-4508-af41-06791141e4fc\\scratchpad\\neg_aj_p7\\neg_copia\\IA\\PERSONAL_AGENT\\docs\\entregas\\1.11\\sqlv2\\kill_fechamento\\ensaio_releitura.ps1'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[pwsh]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[powershell]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-4 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[pwsh]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-5 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[powershell]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-8 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sentinela_repetida]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-9 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_repetida]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-11 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_variable]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-13 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_cabecalho]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-15 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_20004]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-17 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sentinela_repetida]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-20 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_repetida]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-22 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_variable]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-24 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_cabecalho]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-26 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_20004]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-28 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[pwsh]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-29 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 965: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[powershell]
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-32 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1219, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py", line 1161, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\subprocess.py", line 1780, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0x83 in position 234: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[powershell]
+FAILED tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[pwsh] - TypeE...
+FAILED tests/test_ensaio_releitura.py::test_bloco_acompanha_o_b[powershell]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sentinela_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-releitura_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_variable]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_cabecalho]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[pwsh-sem_20004]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sentinela_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-releitura_repetida]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_variable]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_cabecalho]
+FAILED tests/test_ensaio_releitura.py::test_marcador_ausente_ou_repetido_para_sem_gravar[powershell-sem_20004]
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_recusa_pasta_ausente_e_bloco_existente[powershell]
+FAILED tests/test_ensaio_releitura.py::test_script_so_monta_o_arquivo - FileN...
+17 failed, 1 passed, 29 warnings in 3.35s

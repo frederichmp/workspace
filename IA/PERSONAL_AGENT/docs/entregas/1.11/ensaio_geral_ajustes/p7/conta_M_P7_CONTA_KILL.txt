@@ -1,0 +1,65 @@
+# controle M_P7_CONTA_KILL: 'conn_startup_diag.sql' -> 'conn_startup_kill.sql'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/kill_fechamento/ensaio_releitura.ps1 com 0 CRLF e 80 LF só
+
+.FF......................F..                                             [100%]
+================================== FAILURES ===================================
+____________ test_bloco_montado_e_identico_aos_trechos_do_b[pwsh] _____________
+
+motor = 'C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2817/test_bloco_montado_e_identico_0')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+        assert res.returncode == 0, res.stdout + res.stderr
+        bloco = _ler_bloco(tmp_path)
+>       assert bloco == _esperado(B.read_text(encoding="utf-8").splitlines())
+E       AssertionError: assert ['SET ECHO OF...APE OFF', ...] == ['SET ECHO OF...APE OFF', ...]
+E         
+E         At index 1 diff: '@C:\\app\\oracle\\conn_startup_kill.sql' != '@C:\\app\\oracle\\conn_startup_diag.sql'
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:92: AssertionError
+_________ test_bloco_montado_e_identico_aos_trechos_do_b[powershell] __________
+
+motor = 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE'
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-2817/test_bloco_montado_e_identico_1')
+
+    def test_bloco_montado_e_identico_aos_trechos_do_b(motor, tmp_path):
+        res = _rodar(motor, tmp_path)
+        assert res.returncode == 0, res.stdout + res.stderr
+        bloco = _ler_bloco(tmp_path)
+>       assert bloco == _esperado(B.read_text(encoding="utf-8").splitlines())
+E       AssertionError: assert ['SET ECHO OF...APE OFF', ...] == ['SET ECHO OF...APE OFF', ...]
+E         
+E         At index 1 diff: '@C:\\app\\oracle\\conn_startup_kill.sql' != '@C:\\app\\oracle\\conn_startup_diag.sql'
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:92: AssertionError
+_______________________ test_script_so_monta_o_arquivo ________________________
+
+    def test_script_so_monta_o_arquivo():
+        """Sem SQL*Plus, sem leitura do script de conexão (só o texto do @ no bloco), em ASCII."""
+        dados = SCRIPT.read_bytes()
+        assert all(b <= 0x7F for b in dados)
+        codigo = [l for l in dados.decode("ascii").splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        assert not any("sqlplus" in l.lower() for l in codigo)
+        conn = [l for l in codigo if "conn_" in l]
+>       assert conn == ["$bloco = @('SET ECHO OFF', '@C:\\app\\oracle\\conn_startup_diag.sql')"], conn
+E       AssertionError: ["$bloco = @('SET ECHO OFF', '@C:\\app\\oracle\\conn_startup_kill.sql')"]
+E       assert ["$bloco = @(...p_kill.sql')"] == ["$bloco = @(...p_diag.sql')"]
+E         
+E         At index 0 diff: "$bloco = @('SET ECHO OFF', '@C:\\app\\oracle\\conn_startup_kill.sql')" != "$bloco = @('SET ECHO OFF', '@C:\\app\\oracle\\conn_startup_diag.sql')"
+E         Use -v to get more diff
+
+tests\test_ensaio_releitura.py:157: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[pwsh]
+FAILED tests/test_ensaio_releitura.py::test_bloco_montado_e_identico_aos_trechos_do_b[powershell]
+FAILED tests/test_ensaio_releitura.py::test_script_so_monta_o_arquivo - Asser...
+3 failed, 25 passed, 13 warnings in 11.05s
