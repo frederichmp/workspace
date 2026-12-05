@@ -1,0 +1,29 @@
+# controle M_WEB_RETOMADA_SEM_CMD: '(a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`), conferir que o aviso' -> '(a Web pelo comando de sempre), conferir que o aviso'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+....F...                                                                 [100%]
+================================== FAILURES ===================================
+_________ test_r5_06_retomada_depois_do_9b_com_o_comando_de_loopback __________
+
+    def test_r5_06_retomada_depois_do_9b_com_o_comando_de_loopback():
+        """Plano 1.11-residuais-9b, Gemini R5-06: a Web volta a subir depois de uma falha do 9b pelo comando de loopback."""
+        texto = _ler(ROTEIRO)
+        criterios = texto[texto.index("## Critérios de rollback"):]
+        criterios = criterios[:criterios.index("\n## ", 3)]
+        classif = [l for l in criterios.split("\n") if l.startswith("| 9b | Qualquer falha ou aborto do 9b")]
+        assert len(classif) == 1, classif
+>       assert classif[0].count(CMD) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x00000228DFD83B80>('streamlit run app.py --server.address 127.0.0.1 --server.port 8501')
+E        +    where <built-in method count of str object at 0x00000228DFD83B80> = '| 9b | Qualquer falha ou aborto do 9b: **classificar pelo critério D1** (plano `1.11-ensaio-geral`, §5) | **Contrato ... passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem sobrescrever o `j7_` da 7c nem os `j9b_` do 9b |'.count
+
+tests\test_web_loopback.py:94: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_web_loopback.py::test_r5_06_retomada_depois_do_9b_com_o_comando_de_loopback
+1 failed, 7 passed, 13 warnings in 2.09s

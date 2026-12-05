@@ -1,0 +1,40 @@
+# controle M_G_SEM_CARTAO: 'o turno termina sem cartão HITL (recusa antes do HITL, resposta só em texto ou o Gemini no lugar do Ollama); ' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+..........................................................F......        [100%]
+================================== FAILURES ===================================
+_________ test_r5_gatilhos_de_aborto_cobrem_os_desfechos_reais_da_web _________
+
+    def test_r5_gatilhos_de_aborto_cobrem_os_desfechos_reais_da_web():
+        """R5-04 e R5-05: os desfechos que não dizem "resultado desconhecido" também abortam, sem nova tentativa."""
+        situacao = _criterios_9b()[0].split(" | ")[1]
+        for trecho in ["(`exit`) só no fim da ordem ao lado",
+                       "o turno termina sem cartão HITL (recusa antes do HITL, resposta só em texto ou o Gemini no lugar do "
+                       "Ollama)",
+                       "(algum dos 7 campos ou a instância diferente do `defs.sql`)",
+                       "o cartão expira (\"Aprovação expirada\", TIMEOUT), e aí **não** se segue o \"Peça ao agente para "
+                       "reconsultar a sessão\" da tela",
+                       "aparece \"resultado desconhecido\", \"estado desconhecido\", \"NÃO executada\" ou \"a linha "
+                       "RESULTADO não foi gravada\"",
+                       "a Web trava (spinner por mais de 3 min depois do ✅, porque o banner depende da resposta do "
+                       "LLM), cai, é parada ou a página é recarregada (F5) depois do ✅",
+                       "o banner ✅ aparece, mas as conferências da linha 9b dos passos não fecham como ENCERRADA",
+                       "falta o registro do aviso SMTP, o 📧 Alertas HITL difere dos destinatários avisados ou a hora saiu "
+                       "da faixa avisada"]:
+>           assert situacao.count(trecho) == 1, trecho
+E           AssertionError: o turno termina sem cartão HITL (recusa antes do HITL, resposta só em texto ou o Gemini no lugar do Ollama)
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000001CA2E92B8C0>('o turno termina sem cartão HITL (recusa antes do HITL, resposta só em texto ou o Gemini no lugar do Ollama)')
+E            +    where <built-in method count of str object at 0x000001CA2E92B8C0> = '**Abortar,** sem nova tentativa e com a janela do alvo fechada (`exit`) só no fim da ordem ao lado, se: o HITL não ap... ou falta o registro do aviso SMTP, o 📧 Alertas HITL difere dos destinatários avisados ou a hora saiu da faixa avisada'.count
+
+tests\test_roteiros_janela.py:1561: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_gatilhos_de_aborto_cobrem_os_desfechos_reais_da_web
+1 failed, 136 passed, 13 warnings in 2.86s

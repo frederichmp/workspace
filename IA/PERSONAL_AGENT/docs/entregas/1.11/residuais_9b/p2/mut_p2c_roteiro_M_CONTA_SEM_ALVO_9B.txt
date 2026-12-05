@@ -1,0 +1,30 @@
+# controle M_CONTA_SEM_ALVO_9B: ' e o alvo dedicado do passo 9b' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+.............................................................F...        [100%]
+================================== FAILURES ===================================
+______________________ test_r5_linha_163_e_conta_do_alvo ______________________
+
+    def test_r5_linha_163_e_conta_do_alvo():
+        """R5-10: os passos 8, 9 e 9b sem rollback automático e com a ordem 1 → 2 → 3; a conta do alvo do 9b na tabela."""
+        l163 = _linha_163()
+        assert "As linhas 8 e 9 também não disparam rollback automático." in l163
+        assert "a ordem 1 → 2 → 3 continua obrigatória (depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`)" in l163
+        contas = _secao_roteiro("## Contas e scripts de conexão")
+        diag = [l for l in contas.split("\n") if l.startswith("| `conn_startup_diag.sql`")]
+>       assert len(diag) == 1 and "o alvo dedicado do passo 9b" in diag[0], diag
+E       AssertionError: ['| `conn_startup_diag.sql` | STARTUP_DIAG | a pré-checagem (`janela/pre/pre_checagem.sql`), a janela A do fechamento manual |']
+E       assert (1 == 1 and 'o alvo dedicado do passo 9b' in '| `conn_startup_diag.sql` | STARTUP_DIAG | a pré-checagem (`janela/pre/pre_checagem.sql`), a janela A do fechamento manual |')
+E        +  where 1 = len(['| `conn_startup_diag.sql` | STARTUP_DIAG | a pré-checagem (`janela/pre/pre_checagem.sql`), a janela A do fechamento manual |'])
+
+tests\test_roteiros_janela.py:1606: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_linha_163_e_conta_do_alvo - Ass...
+1 failed, 136 passed, 13 warnings in 2.54s

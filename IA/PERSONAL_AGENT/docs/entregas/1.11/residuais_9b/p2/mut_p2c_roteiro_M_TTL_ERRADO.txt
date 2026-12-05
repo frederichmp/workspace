@@ -1,0 +1,25 @@
+# controle M_TTL_ERRADO: '**O cartão expira em 5 min** (TTL de 300 s)' -> '**O cartão expira em 15 min** (TTL de 900 s)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+......................................................F..........        [100%]
+================================== FAILURES ===================================
+_______________ test_r5_ttl_do_cartao_no_texto_igual_ao_codigo ________________
+
+    def test_r5_ttl_do_cartao_no_texto_igual_ao_codigo():
+        """R5-04: o roteiro avisa o TTL do cartão, e o número é o do código."""
+        ttl = re.findall(r"^APROVACAO_TTL_SEGUNDOS = (\d+)$", _ORACLE_DBA.read_text(encoding="utf-8"), re.MULTILINE)
+        assert ttl == ["300"], ttl
+>       assert "**O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT" in _p9b()[1]
+E       AssertionError: assert '**O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no pla...po diferente: linha 9b de aborto. **O cartão expira em 15 min** (TTL de 900 s): depois disso, a aprovação vira TIMEOUT'
+
+tests\test_roteiros_janela.py:1445: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_ttl_do_cartao_no_texto_igual_ao_codigo
+1 failed, 136 passed, 13 warnings in 2.60s

@@ -84,6 +84,16 @@ def test_comando_nos_lugares_do_roteiro_e_da_docstring():
     assert CMD in _ler(OPERACAO)
 
 
+def test_r5_06_retomada_depois_do_9b_com_o_comando_de_loopback():
+    """Plano 1.11-residuais-9b, Gemini R5-06: a Web volta a subir depois de uma falha do 9b pelo comando de loopback."""
+    texto = _ler(ROTEIRO)
+    criterios = texto[texto.index("## Critérios de rollback"):]
+    criterios = criterios[:criterios.index("\n## ", 3)]
+    classif = [l for l in criterios.split("\n") if l.startswith("| 9b | Qualquer falha ou aborto do 9b")]
+    assert len(classif) == 1, classif
+    assert classif[0].count(CMD) == 1
+
+
 def test_c3_config_toml_hosts_e_origens_so_de_loopback():
     """Plano 1.11-residuais-9b, C3: contra DNS rebinding, Host e origem só de loopback; API de agente desligada."""
     server = _config()["server"]

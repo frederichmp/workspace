@@ -1,0 +1,3 @@
+[
+  {"nome": "M_WEB_RETOMADA_SEM_CMD", "de": "(a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`), conferir que o aviso", "para": "(a Web pelo comando de sempre), conferir que o aviso"}
+]

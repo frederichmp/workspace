@@ -1,0 +1,67 @@
+# controle M_C7_M1_PASSO2_EM_J9B: 'o arquivo é `jrb_conferencia_janela.txt`.' -> 'o arquivo é `j9b_conferencia_janela.txt`.'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+............................................................F..F.        [100%]
+================================== FAILURES ===================================
+____ test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo _____
+
+    def test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo():
+        """R5-06 e R5-09: os eventos novos no D1, INVALID sem 'manter o v2', retomada fora do shell do passo 9 e o arquivo
+        do rollback depois do 9b."""
+        classif = _criterios_9b()[1]
+        for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda ou F5 "
+                       "depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
+                       "LINHA` na R-S3",
+                       "`ALVO_ALTERADO`, `ALVO_DIVERGENTE`, `ERRO_PRE_KILL` ou `ALVO_AUSENTE_NO_KILL`",
+                       "**Pacote INVALID** (ORA-04063 ou ORA-06508)", "a saída é o rollback e não a recompilação manual, "
+                       "sem a opção de manter o v2",
+                       "a proibição de GRANT, REVOKE, `ALTER PACKAGE … COMPILE` e DDL vale até a decisão do responsável",
+                       "TIMEOUT do cartão", "`KILL_DESABILITADO` (a Web subiu sem o gate)",
+                       "`FALHA_LOG_APROVACAO`, em que a aprovação não foi gravada e o pacote não foi chamado",
+                       "**SMTP:**", "pede um aviso de acompanhamento",
+                       "fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela",
+                       "conferir que o aviso \"HABILITADO\" não aparece e fazer as conferências do passo 1 da seção Rollback",
+                       "**Rollback depois do 9b:** o passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem "
+                       "sobrescrever o `j7_` da 7c nem os `j9b_` do 9b"]:
+            assert classif.count(trecho) == 1, trecho
+        rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+        passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+>       assert ("O passo 2 nunca sobrescreve um `j*_conferencia_janela.txt` já gravado: num rollback decidido depois da 7c "
+                "(passos 8, 9 ou 9b), o arquivo é `jrb_conferencia_janela.txt`.") in passo2
+E       assert 'O passo 2 nunca sobrescreve um `j*_conferencia_janela.txt` já gravado: num rollback decidido depois da 7c (passos 8, 9 ou 9b), o arquivo é `jrb_conferencia_janela.txt`.' in '2. **Conferência da janela salva** em `j7_conferencia_janela.txt` (seção "Critérios de rollback"), já com o gate desl...as da janela somem da conferência. Com o gate desligado, o kill fica indisponível enquanto isso; não há prazo crítico.'
+
+tests\test_roteiros_janela.py:1595: AssertionError
+_ test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c _
+
+    def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c():
+        """C7 do passo 2, M1: o SPOOL do rollback substitui o arquivo; depois do exit do alvo, uma MARCADA viraria
+        ENCERRADA na evidência. O rollback depois da 7c grava num arquivo próprio, fora dos nomes do 9b e da 7c."""
+        acao = _criterios_9b()[0].split(" | ")[2]
+        do_9b = set(re.findall(r"`(j\w+\.txt)`", _p9b()[2] + _p9b()[4] + acao))
+        assert "j9b_conferencia_janela.txt" in do_9b, do_9b
+        rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+        passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+        classif = _criterios_9b()[1]
+        pos9b = classif[classif.index("**Rollback depois do 9b:**"):]
+        padrao = r"(?:grava em|o arquivo é) `(j\w+\.txt)`"
+        for onde, t in (("rollback passo 2", passo2), ("linha 161", pos9b), ("linha 163", _linha_163())):
+            nomes = re.findall(padrao, t)
+>           assert nomes == ["jrb_conferencia_janela.txt"], (onde, nomes)
+E           AssertionError: ('rollback passo 2', ['j9b_conferencia_janela.txt'])
+E           assert ['j9b_conferencia_janela.txt'] == ['jrb_conferencia_janela.txt']
+E             
+E             At index 0 diff: 'j9b_conferencia_janela.txt' != 'jrb_conferencia_janela.txt'
+E             Use -v to get more diff
+
+tests\test_roteiros_janela.py:1628: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo
+FAILED tests/test_roteiros_janela.py::test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c
+2 failed, 135 passed, 13 warnings in 2.63s

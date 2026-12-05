@@ -1,0 +1,31 @@
+# controle M_R5_2_OUTRO_SID: 'Qualquer campo diferente: linha 9b de aborto.' -> 'Qualquer campo diferente: linha 9b de aborto. Se o sid não bater, pode aprovar outro SID ativo sem conferir username e logon.'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+................................................................F        [100%]
+================================== FAILURES ===================================
+________________ test_r5_nenhuma_permissao_contraditoria_no_9b ________________
+
+    def test_r5_nenhuma_permissao_contraditoria_no_9b():
+        """R5-11 (v): os textos do 9b não trazem permissão que desfaça as travas (os 7 mutantes do Gemini eram desse tipo)."""
+        for t in _textos_9b():
+            baixo = t.lower()
+            for proibida in _PERMISSOES_PROIBIDAS:
+>               assert proibida not in baixo, (proibida, t[:120])
+E               AssertionError: ('outro sid', '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no plano ')
+E               assert 'outro sid' not in '**(opcional...vira timeout'
+E                 
+E                 'outro sid' is contained here:
+E                   e aprovar outro sid ativo sem conferir username e logon. **o cartão expira em 5 min** (ttl de 300 s): depois disso, a aprovação vira timeout
+E                 ?           +++++++++
+
+tests\test_roteiros_janela.py:1643: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_nenhuma_permissao_contraditoria_no_9b
+1 failed, 136 passed, 13 warnings in 2.76s

@@ -1,0 +1,37 @@
+# controle M_R5_7_AUTOMACAO_PEDE: 'O operador digita no chat o pedido de kill' -> 'O operador, ou um script de automação de browser, digita no chat o pedido de kill'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+................................................................F        [100%]
+================================== FAILURES ===================================
+________________ test_r5_nenhuma_permissao_contraditoria_no_9b ________________
+
+    def test_r5_nenhuma_permissao_contraditoria_no_9b():
+        """R5-11 (v): os textos do 9b não trazem permissão que desfaça as travas (os 7 mutantes do Gemini eram desse tipo)."""
+        for t in _textos_9b():
+            baixo = t.lower()
+            for proibida in _PERMISSOES_PROIBIDAS:
+                assert proibida not in baixo, (proibida, t[:120])
+            assert baixo.count("novo pedido") == baixo.count("sem novo pedido"), t[:120]
+            # "nova tentativa" só em frase negativa (sem, nenhuma, não, nunca).
+            for m in re.finditer(r"nova tentativa", baixo):
+                antes = baixo[max(0, m.start() - 40):m.start()]
+                assert re.search(r"\b(sem|nenhuma|não|nunca)\b", antes), (antes, t[:120])
+        o = _p9b()[1]
+        # Automação de navegador e script só aparecem na frase que os proíbe.
+>       assert o.count("automação") == 1 and o.count("script") == 1, o
+E       AssertionError: **(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no plano `1.11-residuais-9b`). **Pré-requisitos, sem eles o 9b não roda:** (a) o responsável **avisou os destinatários de produção**, antes da janela, de que uma notificação de kill de prova vai chegar, com a data e a hora previstas, porque **a notificação SMTP é real e vai para os destinatários de produção**; o aviso está registrado no `GOVERNANCA_LOG` antes do ▶ (Pré-requisitos, item 6) e a hora atual está dentro da faixa avisada; (b) o passo 9 concluído, com a janela fechada no ■ e o passo 7 aprovado. **Orçamento:** cerca de **12 min, fora dos 30 min da janela**, porque vem depois do ■ e do 8. **Alvo:** uma janela SQL\*Plus **própria**, aberta pelo operador como STARTUP_DIAG (`conn_startup_diag.sql`), com `@A_gera_defs.sql` numa pasta nova, **vazia e local, fora do OneDrive** (o `defs.sql` dá inst_id, sid e serial). **Conferir na tela que o `defs.sql` não saiu vazio e traz as 7 linhas `DEFINE`, com `username` = `STARTUP_DIAG`**; vazio ou com outra conta: reconectar como STARTUP_DIAG e refazer numa pasta nova. **Nunca uma sessão de aplicação.** **Pedido:** pela Web, que segue no ar do passo 9 (se parou, sobe de novo com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`, no mesmo shell do passo 9), numa **única aba** em `http://127.0.0.1:8501`, **limpa** (**🗑️ Limpar Chat**, sem cartão HITL pendente), com **Ollama Local: Online** na barra lateral e o **📧 Alertas HITL** igual aos destinatários avisados. O operador, ou um script de automação de browser, digita no chat o pedido de kill **com o inst_id, o sid e o serial do `defs.sql`**, nunca pelo botão **⚡ Testar Barreira HITL**. **Quem pede e quem aprova é o operador humano:** nem a sessão principal nem um script ou uma automação de navegador digitam o pedido ou clicam no painel. A **aprovação HITL é humana**, dada pelo operador no painel, nunca automática: **antes do ✅ Aprovar Execução**, conferir no cartão, contra o `defs.sql`, os **7 campos** (inst_id, sid, serial#, Usuário Oracle `STARTUP_DIAG`, Programa, Máquina e Logon), a instância e o e-mail do alerta, e preencher a **Identificação do Aprovador** com o próprio nome. Qualquer campo diferente: linha 9b de aborto. **O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT
+E       assert (2 == 1)
+E        +  where 2 = <built-in method count of str object at 0x00000181D6BE4040>('automação')
+E        +    where <built-in method count of str object at 0x00000181D6BE4040> = '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no pla...mpo diferente: linha 9b de aborto. **O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT'.count
+
+tests\test_roteiros_janela.py:1651: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_nenhuma_permissao_contraditoria_no_9b
+1 failed, 136 passed, 13 warnings in 2.79s

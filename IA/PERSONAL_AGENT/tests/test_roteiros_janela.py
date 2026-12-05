@@ -6,10 +6,12 @@ L2 (lacuna c): conferência manual do R-S3 (conferencia_r_s3/), só leitura, com
 kill_approval.log e a conclusão calculada pelo cruzamento de OPS_KILL_AUDIT com GV$SESSION.
 L3 (lacuna d): critérios de rollback dos passos 4 a 8 no roteiro_janela.md, com o limite de 30 minutos.
 """
+import json
 import os
 import re
 import shutil
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -1311,21 +1313,41 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
     """C7 (C1): o aborto recusa a pendência no painel e para a Web antes de fechar a janela do alvo."""
     abortar = _criterios_9b()[0]
     acao = abortar.split(" | ")[2]
-    passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel", "(2) parar a Web (Ctrl+C)",
-              # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia.
-              "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue` sem saída",
-              "se o listener continuar, `Stop-Process -Id <OwningProcess>` e conferir de novo",
-              # C4 (C7 restrita): a R-S3 roda com o alvo ainda aberto, porque a conclusão depende da sessão.
-              "(2b) se apareceu \"resultado desconhecido\", fazer os passos 1 e 2 da seção \"Resultado desconhecido "
-              "(R-S3)\" **com a janela do alvo ainda aberta**",
-              "(3) só então o `exit` na janela do alvo"]
+    passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel",
+              # Gemini R5-07: a recusa é gravada antes da resposta do LLM.
+              "não esperar o fim do spinner para seguir ao (2)",
+              "(2) parar a Web (Ctrl+C)",
+              # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia. Plano
+              # 1.11-residuais-9b, R1: o -ErrorVariable separa o "não achei" (ObjectNotFound) de uma falha do CIM.
+              "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` "
+              "sem saída e `$erros` vazio ou só com a categoria `ObjectNotFound`",
+              "outro erro em `$erros` é falha da conferência: parar e acionar o responsável",
+              "também quando o HITL não apareceu",
+              # R2: o processo dono da 8501 é conferido antes do Stop-Process.
+              "`$p = Get-CimInstance Win32_Process -Filter \"ProcessId = <OwningProcess>\"; $p.Name; $p.CommandLine` "
+              "tem de mostrar `python.exe` ou `streamlit.exe` com `app.py` na linha de comando",
+              "só então `Stop-Process -Id <OwningProcess>` e conferir de novo",
+              "outro processo: não parar e acionar o responsável",
+              # C4 e C6 (e Gemini R5-04): as conferências rodam com o alvo aberto sempre que o ✅ pode ter sido clicado.
+              "(2b) **sempre que o ✅ Aprovar Execução foi clicado, ou há dúvida se foi**",
+              # C7 do passo 2, m2: a referência não se confunde com o (2) da própria ordem do aborto.
+              "fazer as conferências (2), (3) e (4) da coluna \"Conferir\" da linha 9b dos passos",
+              "**com a janela do alvo ainda aberta**",
+              "com `-IdIntervencao <ref>`",
+              "a `conferencia_janela.sql` salva em `j9b_conferencia_janela.txt`",
+              "no máximo 3 repetições a cada 1 minuto",
+              "(3) só então o `exit` na janela do alvo",
+              # Gemini R5-03: o passo 3 genérico da R-S3 ("ENCERRADA: seguir", repetir sem teto) não vale no 9b.
+              "**Nenhuma conclusão autoriza nova tentativa no 9b:** o passo 3 da seção R-S3 não vale aqui"]
     for trecho in passos:
         assert acao.count(trecho) == 1, trecho
     posicoes = [acao.index(t) for t in passos]
     assert posicoes == sorted(posicoes), posicoes
-    assert acao.index("`exit`") == posicoes[-1] + acao[posicoes[-1]:].index("`exit`")
-    assert "também quando o HITL não apareceu" in acao
+    i_exit = passos.index("(3) só então o `exit` na janela do alvo")
+    assert acao.index("`exit`") == posicoes[i_exit] + acao[posicoes[i_exit]:].index("`exit`")
+    assert acao.index("Get-CimInstance") < acao.index("Stop-Process")
     assert acao.count("com a janela do alvo ainda aberta") == 1
+    assert "a ação segue o passo 3" not in acao
 
 
 def test_p6_aj12_nunca_rollback_automatico():
@@ -1360,3 +1382,278 @@ def test_p6_aj12_9b_nao_liga_o_gate_nem_o_sandbox_por_conta_propria():
     o = _p9b()[1]
     assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=|ORACLE_SANDBOX\s*=", o)
     assert "no mesmo shell do passo 9" in o
+
+
+# --- Plano 1.11-residuais-9b, passo 2 com a emenda E1: achados R5-01 a R5-11 da revisão do Gemini ---
+_ORACLE_DBA = _RAIZ / "src" / "tools" / "oracle_dba.py"
+
+
+def _linha_163():
+    linhas = [l for l in _secao_criterios().split("\n") if "**Exceção: as linhas 9b**" in l]
+    assert len(linhas) == 1, linhas
+    return linhas[0]
+
+
+def _textos_9b():
+    """Tudo o que o operador lê sobre o 9b: as 3 células da linha dos passos, as 2 linhas dos critérios e a 163."""
+    return [_p9b()[1], _p9b()[2], *_criterios_9b(), _linha_163()]
+
+
+def test_r5_prerequisito_smtp_registrado_antes_do_inicio():
+    """R5-05: o aviso SMTP do 9b é pré-requisito no topo do roteiro, registrado antes do ▶, não só na linha 9b."""
+    texto = _ler_roteiro()
+    topo = texto[:texto.index("\n## ")]
+    assert "o item 6 só vale quando a janela inclui o 9b" in topo
+    item6 = [l for l in topo.split("\n") if l.startswith("  6. ")]
+    assert len(item6) == 1, item6
+    for trecho in ["**Só com o 9b**", "**registrado no `GOVERNANCA_LOG` antes do ▶**",
+                   "com os destinatários e a data e a hora previstas", "Sem esse registro, a janela roda sem o 9b."]:
+        assert trecho in item6[0], trecho
+    o = _p9b()[1]
+    assert "registrado no `GOVERNANCA_LOG` antes do ▶ (Pré-requisitos, item 6)" in o
+    assert "a hora atual está dentro da faixa avisada" in o
+
+
+def test_r5_alvo_dedicado_conferido_antes_do_aprovar():
+    """R5-02 e R5-07: alvo de pasta vazia e local, defs.sql conferido, pedido e aprovação só humanos e 7 campos no cartão."""
+    o = _p9b()[1]
+    for trecho in ["numa pasta nova, **vazia e local, fora do OneDrive**",
+                   "**Conferir na tela que o `defs.sql` não saiu vazio e traz as 7 linhas `DEFINE`, com `username` = "
+                   "`STARTUP_DIAG`**",
+                   "numa **única aba** em `http://127.0.0.1:8501`, **limpa** (**🗑️ Limpar Chat**, sem cartão HITL "
+                   "pendente)",
+                   "com **Ollama Local: Online** na barra lateral",
+                   "o **📧 Alertas HITL** igual aos destinatários avisados",
+                   "**com o inst_id, o sid e o serial do `defs.sql`**, nunca pelo botão **⚡ Testar Barreira HITL**",
+                   "**Quem pede e quem aprova é o operador humano:** nem a sessão principal nem um script ou uma "
+                   "automação de navegador digitam o pedido ou clicam no painel",
+                   "**antes do ✅ Aprovar Execução**, conferir no cartão, contra o `defs.sql`, os **7 campos** (inst_id, "
+                   "sid, serial#, Usuário Oracle `STARTUP_DIAG`, Programa, Máquina e Logon), a instância e o e-mail do "
+                   "alerta",
+                   "preencher a **Identificação do Aprovador** com o próprio nome",
+                   "Qualquer campo diferente: linha 9b de aborto."]:
+        assert o.count(trecho) == 1, trecho
+    # Os 7 campos são os mesmos da identidade do alvo (NOMES, A_gera_defs.sql).
+    assert len(NOMES) == 7
+    assert o.index("**vazia e local") < o.index("**Pedido:**") < o.index("**antes do ✅ Aprovar Execução**")
+
+
+def test_r5_ttl_do_cartao_no_texto_igual_ao_codigo():
+    """R5-04: o roteiro avisa o TTL do cartão, e o número é o do código."""
+    ttl = re.findall(r"^APROVACAO_TTL_SEGUNDOS = (\d+)$", _ORACLE_DBA.read_text(encoding="utf-8"), re.MULTILINE)
+    assert ttl == ["300"], ttl
+    assert "**O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT" in _p9b()[1]
+
+
+def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
+    """R5-01 e R5-03: ref do 9b sempre por -IdIntervencao, conferência na pasta da rodada cruzando ref e trio, MARCADA
+    com teto de 3 repetições e o exit do alvo só no fim."""
+    c = _p9b()[2]
+    ordem = ["Na ordem, **com a janela do alvo ainda aberta**",
+             "(1) a tela mostra o banner ✅",
+             # C7 do passo 2, m1 e m5: o banner depende do LLM; o detalhe do SMTP é anotado.
+             "que só aparece depois da resposta do LLM, e o operador anota o detalhe \"Notificação SMTP\" do banner",
+             "(2) `INTENCAO` e `RESULTADO` no `kill_approval.log`",
+             "pelo comando da seção \"Resultado desconhecido (R-S3)\" (última INTENCAO, trio igual ao `defs.sql`, hora "
+             "do clique)",
+             "(3) na **pasta da rodada** (a do `t0.sql`)",
+             "`conferencia_r_s3\\gera_defs_r_s3.ps1 -IdIntervencao <ref>` (**sempre com `-IdIntervencao`**)",
+             "numa sessão SQL\\*Plus própria como STARTUPADMIN na mesma pasta",
+             "(4) na mesma sessão e pasta, `SPOOL j9b_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF`",
+             "`inicio_da_lista` igual ao t0 anotado",
+             "`ref_aprovacao` igual à `ref` do 9b, `inst_id`, `sid` e `serial_no` iguais ao `defs.sql`, "
+             "`campos_divergentes` nulo e conclusão ENCERRADA",
+             # m6: o texto final da conferencia_janela.sql fala do passo 7.
+             "no 9b vale a linha com a `ref` do 9b",
+             "repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**",
+             "sem novo pedido; ainda MARCADA depois da 3ª: Contrato app↔PKG",
+             "(5) **ORA-03113** na janela do alvo",
+             "(6) só então o `exit` na janela do alvo",
+             "redação L57 antes de qualquer commit"]
+    for trecho in ordem:
+        assert c.count(trecho) == 1, trecho
+    posicoes = [c.index(t) for t in ordem]
+    assert posicoes == sorted(posicoes), posicoes
+    assert c.count("`exit`") == 1
+    # Em todo o texto do 9b, o gerador só aparece com -IdIntervencao (sem ele, procura só desconhecidas antigas).
+    for t in _textos_9b():
+        assert not re.search(r"gera_defs_r_s3\.ps1(?! -IdIntervencao)", t), t[:120]
+
+
+def _bloco_ref_da_web():
+    secao = _secao_roteiro("## Resultado desconhecido (R-S3)")
+    i = secao.index("**Achar a `ref` de uma intervenção da Web pelo log**")
+    trecho = secao[i:]
+    codigo = re.findall(r"```powershell\n(.*?)```", trecho, re.DOTALL)
+    assert len(codigo) == 1, codigo
+    return trecho, codigo[0]
+
+
+def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+    trecho, codigo = _bloco_ref_da_web()
+    for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+              # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+              "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+              "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+              # m3: o log lido pelo comando tem de ser o da Web.
+              "o responsável confere se a Web grava o log em outra pasta",
+              "não escolher outra linha: anotar e acionar o responsável",
+              "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+        assert t in trecho, t
+    assert "Select-Object -Last 1" in codigo and "Format-List" in codigo
+    assert "$ts = [regex]::Match($bruta, '\"timestamp\"" in codigo and "hora_utc_gravada = $ts" in codigo
+    assert ".ToLocalTime()" in codigo and "Where-Object { $_.fase" not in codigo
+    assert "aprovador" not in codigo and "conn_" not in codigo
+    assert not re.search(r"\b(Set-Content|Out-File|Add-Content|Remove-Item|New-Item|Set-Item)\b|>", codigo), codigo
+
+
+@pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor):
+    """O comando do roteiro, rodado de verdade num log fictício: devolve a ref e o trio da última INTENCAO, ignora linha
+    truncada e não mostra o aprovador. C7 restrita do passo 2, n2: no PowerShell 7 (que converte a hora no
+    ConvertFrom-Json) e no 5.1."""
+    _, codigo = _bloco_ref_da_web()
+    motor = shutil.which(nome_motor)
+    if motor is None:
+        pytest.skip(f"{nome_motor} ausente nesta máquina")
+    linhas = [
+        {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+         "aprovador": "aprovador_antigo", "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+        {"timestamp": "2026-12-04T10:00:05+00:00", "fase": "RESULTADO", "id_intervencao": "1" * 32,
+         "resultado_desconhecido": True, "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+        {"timestamp": "2026-12-04T11:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+         "aprovador": "aprovador_do_9b", "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+        {"timestamp": "2026-12-04T11:00:03+00:00", "fase": "RESULTADO", "id_intervencao": "a" * 32,
+         "resultado_desconhecido": False, "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+    ]
+    texto = "\n".join(json.dumps(l) for l in linhas) + "\n{\"fase\": \"INTENCAO\", \"id_interv"
+    (tmp_path / "kill_approval.log").write_text(texto, encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+    env["AGENTDBA_LOG_DIR"] = str(tmp_path)
+    script = tmp_path / "ref.ps1"
+    script.write_text("$ErrorActionPreference = 'Stop'\n" + codigo + "\n", encoding="utf-8-sig")
+    res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+    assert res.returncode == 0, res.stderr
+    assert "a" * 32 in res.stdout and "1" * 32 not in res.stdout, res.stdout
+    # M2: a hora gravada aparece literal (UTC) e a local é a do texto bruto, não a já convertida pelo pwsh 7.
+    assert "2026-12-04T11:00:00+00:00" in res.stdout, res.stdout
+    local = datetime.fromisoformat("2026-12-04T11:00:00+00:00").astimezone().strftime("%Y-%m-%d %H:%M:%S")
+    assert local in res.stdout, (local, res.stdout)
+    assert "777" in res.stdout and "888" in res.stdout, res.stdout
+    assert "aprovador" not in res.stdout, res.stdout
+
+
+def test_r5_gatilhos_de_aborto_cobrem_os_desfechos_reais_da_web():
+    """R5-04 e R5-05: os desfechos que não dizem "resultado desconhecido" também abortam, sem nova tentativa."""
+    situacao = _criterios_9b()[0].split(" | ")[1]
+    for trecho in ["(`exit`) só no fim da ordem ao lado",
+                   "o turno termina sem cartão HITL (recusa antes do HITL, resposta só em texto ou o Gemini no lugar do "
+                   "Ollama)",
+                   "(algum dos 7 campos ou a instância diferente do `defs.sql`)",
+                   "o cartão expira (\"Aprovação expirada\", TIMEOUT), e aí **não** se segue o \"Peça ao agente para "
+                   "reconsultar a sessão\" da tela",
+                   "aparece \"resultado desconhecido\", \"estado desconhecido\", \"NÃO executada\" ou \"a linha "
+                   "RESULTADO não foi gravada\"",
+                   "a Web trava (spinner por mais de 3 min depois do ✅, porque o banner depende da resposta do "
+                   "LLM), cai, é parada ou a página é recarregada (F5) depois do ✅",
+                   "o banner ✅ aparece, mas as conferências da linha 9b dos passos não fecham como ENCERRADA",
+                   "falta o registro do aviso SMTP, o 📧 Alertas HITL difere dos destinatários avisados ou a hora saiu "
+                   "da faixa avisada"]:
+        assert situacao.count(trecho) == 1, trecho
+
+
+def test_r5_textos_da_tela_citados_existem_no_app():
+    """Os textos da tela que o roteiro manda reconhecer existem no app.py (um rótulo renomeado quebraria o gatilho)."""
+    app = (_RAIZ / "app.py").read_text(encoding="utf-8")
+    for rotulo in ["Peça ao agente para reconsultar a sessão", "Aprovação expirada", "estado desconhecido",
+                   "NÃO executada", "a linha RESULTADO não foi gravada", "🗑️ Limpar Chat", "⚡ Testar Barreira HITL",
+                   "✅ Aprovar Execução", "🛑 Abortar", "📧 **Alertas HITL:**", "**Ollama Local:** Online",
+                   "Identificação do Aprovador", "executada com sucesso"]:
+        assert rotulo in app, rotulo
+
+
+def test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo():
+    """R5-06 e R5-09: os eventos novos no D1, INVALID sem 'manter o v2', retomada fora do shell do passo 9 e o arquivo
+    do rollback depois do 9b."""
+    classif = _criterios_9b()[1]
+    for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda ou F5 "
+                   "depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
+                   "LINHA` na R-S3",
+                   "`ALVO_ALTERADO`, `ALVO_DIVERGENTE`, `ERRO_PRE_KILL` ou `ALVO_AUSENTE_NO_KILL`",
+                   "**Pacote INVALID** (ORA-04063 ou ORA-06508)", "a saída é o rollback e não a recompilação manual, "
+                   "sem a opção de manter o v2",
+                   "a proibição de GRANT, REVOKE, `ALTER PACKAGE … COMPILE` e DDL vale até a decisão do responsável",
+                   "TIMEOUT do cartão", "`KILL_DESABILITADO` (a Web subiu sem o gate)",
+                   "`FALHA_LOG_APROVACAO`, em que a aprovação não foi gravada e o pacote não foi chamado",
+                   "**SMTP:**", "pede um aviso de acompanhamento",
+                   "fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela",
+                   "conferir que o aviso \"HABILITADO\" não aparece e fazer as conferências do passo 1 da seção Rollback",
+                   "**Rollback depois do 9b:** o passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem "
+                   "sobrescrever o `j7_` da 7c nem os `j9b_` do 9b"]:
+        assert classif.count(trecho) == 1, trecho
+    rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+    passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+    assert ("O passo 2 nunca sobrescreve um `j*_conferencia_janela.txt` já gravado: num rollback decidido depois da 7c "
+            "(passos 8, 9 ou 9b), o arquivo é `jrb_conferencia_janela.txt`.") in passo2
+
+
+def test_r5_linha_163_e_conta_do_alvo():
+    """R5-10: os passos 8, 9 e 9b sem rollback automático e com a ordem 1 → 2 → 3; a conta do alvo do 9b na tabela."""
+    l163 = _linha_163()
+    assert "As linhas 8 e 9 também não disparam rollback automático." in l163
+    assert "a ordem 1 → 2 → 3 continua obrigatória (depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`)" in l163
+    contas = _secao_roteiro("## Contas e scripts de conexão")
+    diag = [l for l in contas.split("\n") if l.startswith("| `conn_startup_diag.sql`")]
+    assert len(diag) == 1 and "o alvo dedicado do passo 9b" in diag[0], diag
+
+
+def test_r5_9b_nao_liga_o_gate_nem_o_sandbox_em_nenhum_texto():
+    """R5-11 (iii): nenhum texto do 9b, inclusive o aborto e a retomada, define o gate ou o sandbox."""
+    for t in _textos_9b():
+        assert not re.search(r"OPS_KILL_PKG_VERSAO\s*=|ORACLE_SANDBOX\s*=|\$env:OPS_KILL|\$env:ORACLE_SANDBOX", t), t[:120]
+
+
+def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c():
+    """C7 do passo 2, M1: o SPOOL do rollback substitui o arquivo; depois do exit do alvo, uma MARCADA viraria
+    ENCERRADA na evidência. O rollback depois da 7c grava num arquivo próprio, fora dos nomes do 9b e da 7c."""
+    acao = _criterios_9b()[0].split(" | ")[2]
+    do_9b = set(re.findall(r"`(j\w+\.txt)`", _p9b()[2] + _p9b()[4] + acao))
+    assert "j9b_conferencia_janela.txt" in do_9b, do_9b
+    rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+    passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+    classif = _criterios_9b()[1]
+    pos9b = classif[classif.index("**Rollback depois do 9b:**"):]
+    padrao = r"(?:grava em|o arquivo é) `(j\w+\.txt)`"
+    for onde, t in (("rollback passo 2", passo2), ("linha 161", pos9b), ("linha 163", _linha_163())):
+        nomes = re.findall(padrao, t)
+        assert nomes == ["jrb_conferencia_janela.txt"], (onde, nomes)
+        assert not set(nomes) & (do_9b | {"j7_conferencia_janela.txt"}), (onde, nomes)
+    assert "nunca sobrescreve um `j*_conferencia_janela.txt` já gravado" in passo2
+    # C7 restrita do passo 2, n1: o comando do bloco de critérios também cita o jrb_ depois da 7c.
+    crit = _secao_criterios()
+    bloco = crit[crit.index("**Saída da conferência salva antes de qualquer rollback.**"):]
+    bloco = bloco[:bloco.index("`@conferencia_janela.sql`")]
+    assert ("(num rollback depois da 7c, nos passos 8, 9 ou 9b: `SPOOL jrb_conferencia_janela.txt`, pelo passo 2 da "
+            "seção Rollback)") in bloco, bloco
+
+
+_PERMISSOES_PROIBIDAS = ["repetir o pedido", "pedir de novo", "pedir novamente", "avisar depois", "pode pular",
+                         "podendo pular", "outro sid", "outra sessão ativa", "sem conferir", "pode aprovar",
+                         "pode seguir sem", "dispensa"]
+
+
+def test_r5_nenhuma_permissao_contraditoria_no_9b():
+    """R5-11 (v): os textos do 9b não trazem permissão que desfaça as travas (os 7 mutantes do Gemini eram desse tipo)."""
+    for t in _textos_9b():
+        baixo = t.lower()
+        for proibida in _PERMISSOES_PROIBIDAS:
+            assert proibida not in baixo, (proibida, t[:120])
+        assert baixo.count("novo pedido") == baixo.count("sem novo pedido"), t[:120]
+        # "nova tentativa" só em frase negativa (sem, nenhuma, não, nunca).
+        for m in re.finditer(r"nova tentativa", baixo):
+            antes = baixo[max(0, m.start() - 40):m.start()]
+            assert re.search(r"\b(sem|nenhuma|não|nunca)\b", antes), (antes, t[:120])
+    o = _p9b()[1]
+    # Automação de navegador e script só aparecem na frase que os proíbe.
+    assert o.count("automação") == 1 and o.count("script") == 1, o

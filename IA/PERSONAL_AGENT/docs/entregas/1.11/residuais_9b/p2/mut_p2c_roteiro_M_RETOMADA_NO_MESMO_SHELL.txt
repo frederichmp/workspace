@@ -1,0 +1,42 @@
+# controle M_RETOMADA_NO_MESMO_SHELL: 'fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela' -> 'subir de novo no mesmo shell'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 191 LF só
+
+........................................................................ [ 52%]
+............................................................F....        [100%]
+================================== FAILURES ===================================
+____ test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo _____
+
+    def test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo():
+        """R5-06 e R5-09: os eventos novos no D1, INVALID sem 'manter o v2', retomada fora do shell do passo 9 e o arquivo
+        do rollback depois do 9b."""
+        classif = _criterios_9b()[1]
+        for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda ou F5 "
+                       "depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
+                       "LINHA` na R-S3",
+                       "`ALVO_ALTERADO`, `ALVO_DIVERGENTE`, `ERRO_PRE_KILL` ou `ALVO_AUSENTE_NO_KILL`",
+                       "**Pacote INVALID** (ORA-04063 ou ORA-06508)", "a saída é o rollback e não a recompilação manual, "
+                       "sem a opção de manter o v2",
+                       "a proibição de GRANT, REVOKE, `ALTER PACKAGE … COMPILE` e DDL vale até a decisão do responsável",
+                       "TIMEOUT do cartão", "`KILL_DESABILITADO` (a Web subiu sem o gate)",
+                       "`FALHA_LOG_APROVACAO`, em que a aprovação não foi gravada e o pacote não foi chamado",
+                       "**SMTP:**", "pede um aviso de acompanhamento",
+                       "fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela",
+                       "conferir que o aviso \"HABILITADO\" não aparece e fazer as conferências do passo 1 da seção Rollback",
+                       "**Rollback depois do 9b:** o passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem "
+                       "sobrescrever o `j7_` da 7c nem os `j9b_` do 9b"]:
+>           assert classif.count(trecho) == 1, trecho
+E           AssertionError: fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x0000020AADD4DB30>('fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela')
+E            +    where <built-in method count of str object at 0x0000020AADD4DB30> = '| 9b | Qualquer falha ou aborto do 9b: **classificar pelo critério D1** (plano `1.11-ensaio-geral`, §5) | **Contrato ... passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem sobrescrever o `j7_` da 7c nem os `j9b_` do 9b |'.count
+
+tests\test_roteiros_janela.py:1592: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo
+1 failed, 136 passed, 13 warnings in 2.56s
