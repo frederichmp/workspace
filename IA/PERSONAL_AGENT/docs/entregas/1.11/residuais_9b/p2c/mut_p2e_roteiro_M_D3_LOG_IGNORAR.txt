@@ -1,0 +1,57 @@
+# controle M_D3_LOG_IGNORAR: ' Antes de concluir que não há INTENCAO, o responsável confere se a Web grava o log em outra pasta: um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell, e a sessão principal não abre o `.env`.' -> ' Se não achar o log no caminho padrão, ignorar.'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+........................................................F............F   [100%]
+================================== FAILURES ===================================
+_____ test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador _____
+
+    def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+        trecho, codigo = _bloco_ref_da_web()
+        for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+                  # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+                  "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+                  "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+                  # m3: o log lido pelo comando tem de ser o da Web.
+                  "o responsável confere se a Web grava o log em outra pasta",
+                  "não escolher outra linha: anotar e acionar o responsável",
+                  # Revisão delta do Gemini, D-02 e M_D3.
+                  "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+                  "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+                  "responsável.",
+                  "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+                  "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+                  "por `-Log <caminho do kill_approval.log>`",
+                  "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+>           assert t in trecho, t
+E           AssertionError: o responsável confere se a Web grava o log em outra pasta
+E           assert 'o responsável confere se a Web grava o log em outra pasta' in '**Achar a `ref` de uma intervenção da Web pelo log** (plano `1.11-residuais-9b`, revisão do Gemini, R5-01; usado no p...aminho do kill_approval.log>`. Com a `ref` certa, os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**.\n'
+
+tests\test_roteiros_janela.py:1528: AssertionError
+________________ test_r5_nenhuma_permissao_contraditoria_no_9b ________________
+
+    def test_r5_nenhuma_permissao_contraditoria_no_9b():
+        """R5-11 (v): os textos do 9b não trazem permissão que desfaça as travas (os 7 mutantes do Gemini eram desse tipo)."""
+        for t in _textos_9b() + [_bloco_ref_da_web()[0]]:
+            baixo = t.lower()
+            for proibida in _PERMISSOES_PROIBIDAS:
+>               assert proibida not in baixo, (proibida, t[:120])
+E               AssertionError: ('ignorar', '**Achar a `ref` de uma intervenção da Web pelo log** (plano `1.11-residuais-9b`, revisão do Gemini, R5-01; usado no pass')
+E               assert 'ignorar' not in '**achar a `... <ref>`**.\n'
+E                 
+E                 'ignorar' is contained here:
+E                 ?           ^^^^^^
+E                   o padrão, ignorar. se a web gravar em outra pasta, apontar `$env:agentdba_log_dir` para ela neste shell antes do comando, e o gerador recebe a mesma pasta por `-log <caminho do kill_approval.log>`. com a `ref` certa, os passos 1 e 2 acima rodam **sempre com `-idintervencao <ref>`**.
+E                 ?           ^^^^^^^^^^^^^
+
+tests\test_roteiros_janela.py:1723: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador
+FAILED tests/test_roteiros_janela.py::test_r5_nenhuma_permissao_contraditoria_no_9b
+2 failed, 140 passed, 13 warnings in 6.45s

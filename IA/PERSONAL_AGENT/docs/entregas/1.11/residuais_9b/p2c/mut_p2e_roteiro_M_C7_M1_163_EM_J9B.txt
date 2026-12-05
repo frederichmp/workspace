@@ -1,0 +1,49 @@
+# controle M_C7_M1_163_EM_J9B: '(depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`)' -> '(depois do 9b, com o passo 2 em `j9b_conferencia_janela.txt`)'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+..................................................................F.F.   [100%]
+================================== FAILURES ===================================
+______________________ test_r5_linha_163_e_conta_do_alvo ______________________
+
+    def test_r5_linha_163_e_conta_do_alvo():
+        """R5-10: os passos 8, 9 e 9b sem rollback automático e com a ordem 1 → 2 → 3; a conta do alvo do 9b na tabela."""
+        l163 = _linha_163()
+        assert "As linhas 8 e 9 também não disparam rollback automático." in l163
+>       assert "a ordem 1 → 2 → 3 continua obrigatória (depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`)" in l163
+E       assert 'a ordem 1 → 2 → 3 continua obrigatória (depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`)' in 'Rollback, em toda linha acima, inclusive "rollback imediato": seguir a seção abaixo **na ordem 1 → 2 → 3** (gate desl..., do 9 ou do 9b, a ordem 1 → 2 → 3 continua obrigatória (depois do 9b, com o passo 2 em `j9b_conferencia_janela.txt`).'
+
+tests\test_roteiros_janela.py:1671: AssertionError
+_ test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c _
+
+    def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c():
+        """C7 do passo 2, M1: o SPOOL do rollback substitui o arquivo; depois do exit do alvo, uma MARCADA viraria
+        ENCERRADA na evidência. O rollback depois da 7c grava num arquivo próprio, fora dos nomes do 9b e da 7c."""
+        acao = _criterios_9b()[0].split(" | ")[2]
+        do_9b = set(re.findall(r"`(j\w+\.txt)`", _p9b()[2] + _p9b()[4] + acao))
+        assert "j9b_conferencia_janela.txt" in do_9b, do_9b
+        rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+        passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+        classif = _criterios_9b()[1]
+        pos9b = classif[classif.index("**Rollback depois do 9b:**"):]
+        padrao = r"(?:grava em|o arquivo é) `(j\w+\.txt)`"
+        for onde, t in (("rollback passo 2", passo2), ("linha 161", pos9b), ("linha 163", _linha_163())):
+            nomes = re.findall(padrao, t)
+>           assert nomes == ["jrb_conferencia_janela.txt"], (onde, nomes)
+E           AssertionError: ('linha 163', [])
+E           assert [] == ['jrb_conferencia_janela.txt']
+E             
+E             Right contains one more item: 'jrb_conferencia_janela.txt'
+E             Use -v to get more diff
+
+tests\test_roteiros_janela.py:1696: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_linha_163_e_conta_do_alvo - ass...
+FAILED tests/test_roteiros_janela.py::test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c
+2 failed, 140 passed, 13 warnings in 5.86s

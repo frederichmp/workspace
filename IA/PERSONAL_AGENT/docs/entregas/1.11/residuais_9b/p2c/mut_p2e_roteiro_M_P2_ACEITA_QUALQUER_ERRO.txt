@@ -1,0 +1,63 @@
+# controle M_P2_ACEITA_QUALQUER_ERRO: '`$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` não mostra a categoria); outra categoria é falha da conferência' -> '`$erros` ignorado'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+...............................................F......................   [100%]
+================================== FAILURES ===================================
+_______ test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit ________
+
+    def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
+        """C7 (C1): o aborto recusa a pendência no painel e para a Web antes de fechar a janela do alvo."""
+        abortar = _criterios_9b()[0]
+        acao = abortar.split(" | ")[2]
+        passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel",
+                  # Gemini R5-07: a recusa é gravada antes da resposta do LLM.
+                  "não esperar o fim do spinner para seguir ao (2)",
+                  "(2) parar a Web (Ctrl+C)",
+                  # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia. Plano
+                  # 1.11-residuais-9b, R1: o -ErrorVariable separa o "não achei" (ObjectNotFound) de uma falha do CIM.
+                  "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` "
+                  # Revisão delta do Gemini, D-05: no pwsh 7, imprimir $erros não mostra a categoria.
+                  "sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` "
+                  "não mostra a categoria)",
+                  "outra categoria é falha da conferência: parar e acionar o responsável",
+                  "também quando o HITL não apareceu",
+                  # R2: o processo dono da 8501 é conferido antes do Stop-Process.
+                  "`$p = Get-CimInstance Win32_Process -Filter \"ProcessId = <OwningProcess>\"; $p.Name; $p.CommandLine` "
+                  "tem de mostrar `python.exe` ou `streamlit.exe` com `app.py` na linha de comando",
+                  "só então `Stop-Process -Id <OwningProcess>` e conferir de novo",
+                  "outro processo: não parar e acionar o responsável",
+                  # C4 e C6 (e Gemini R5-04): as conferências rodam com o alvo aberto sempre que o ✅ pode ter sido clicado.
+                  "(2b) **sempre que o ✅ Aprovar Execução foi clicado, ou há dúvida se foi**",
+                  # C7 do passo 2, m2: a referência não se confunde com o (2) da própria ordem do aborto.
+                  "fazer as conferências (2), (3) e (4) da coluna \"Conferir\" da linha 9b dos passos",
+                  "**com a janela do alvo ainda aberta**",
+                  "com `-IdIntervencao <ref>`",
+                  "a `conferencia_janela.sql` salva em `j9b_conferencia_janela.txt`",
+                  "no máximo 3 repetições a cada 1 minuto",
+                  # Revisão delta do Gemini, D-01: o (2b) não refaz nem sobrescreve o que a linha 9b dos passos salvou.
+                  # C7 restrita do passo 2c: a guarda vale por conferência, e o teto de repetições é no total.
+                  "**cada conferência (2), (3) ou (4) que já rodou e foi salva pela linha 9b dos passos não se refaz**",
+                  "inclusive o `j9b_conferencia_r_s3.txt`",
+                  "**a que ainda não rodou roda agora**",
+                  "**até 3 no total, contando as já feitas**",
+                  "(3) só então o `exit` na janela do alvo",
+                  # Gemini R5-03: o passo 3 genérico da R-S3 ("ENCERRADA: seguir", repetir sem teto) não vale no 9b.
+                  "**Nenhuma conclusão autoriza nova tentativa no 9b:** o passo 3 da seção R-S3 não vale aqui"]
+        for trecho in passos:
+>           assert acao.count(trecho) == 1, trecho
+E           AssertionError: `Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` não mostra a categoria)
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x0000023BB45D1DE0>('`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` não mostra a categoria)')
+E            +    where <built-in method count of str object at 0x0000023BB45D1DE0> = '**Ordem do aborto** (C7 do plano `1.11-ensaio-geral-ajustes`, C1; plano `1.11-residuais-9b`, C6, R1, R2 e revisão do ...chou no ■, com o passo 7 aprovado, e o 9b é só uma prova do canal do agente. Segue a classificação da linha seguinte |'.count
+
+tests\test_roteiros_janela.py:1351: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit
+1 failed, 141 passed, 13 warnings in 5.40s

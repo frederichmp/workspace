@@ -1,0 +1,54 @@
+# controle M_MARCADA_SEM_TETO: 'repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**' -> 'repetir só as conferências a cada 1 minuto'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+.......................................................F..............   [100%]
+================================== FAILURES ===================================
+______ test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem _______
+
+    def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
+        """R5-01 e R5-03: ref do 9b sempre por -IdIntervencao, conferência na pasta da rodada cruzando ref e trio, MARCADA
+        com teto de 3 repetições e o exit do alvo só no fim."""
+        c = _p9b()[2]
+        ordem = ["Na ordem, **com a janela do alvo ainda aberta**",
+                 "(1) a tela mostra o banner ✅",
+                 # C7 do passo 2, m1 e m5: o banner depende do LLM; o detalhe do SMTP é anotado.
+                 "que só aparece depois da resposta do LLM, e o operador anota o detalhe \"Notificação SMTP\" do banner",
+                 "(2) `INTENCAO` e `RESULTADO` no `kill_approval.log`",
+                 "pelo comando da seção \"Resultado desconhecido (R-S3)\" (última INTENCAO, trio igual ao `defs.sql`, hora "
+                 "do clique)",
+                 # Revisão delta do Gemini, D-02: o RESULTADO da ref é conferido na saída do gerador.
+                 "conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log",
+                 "(3) na **pasta da rodada** (a do `t0.sql`)",
+                 "`conferencia_r_s3\\gera_defs_r_s3.ps1 -IdIntervencao <ref>` (**sempre com `-IdIntervencao`**)",
+                 "numa sessão SQL\\*Plus própria como STARTUPADMIN na mesma pasta",
+                 # D-04: a saída da R-S3 tem nome próprio.
+                 "`SPOOL j9b_conferencia_r_s3.txt`, `@conferencia_r_s3.sql` (só leitura) e `SPOOL OFF`",
+                 "(4) na mesma sessão e pasta, `SPOOL j9b_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF`",
+                 "`inicio_da_lista` igual ao t0 anotado",
+                 "`ref_aprovacao` igual à `ref` do 9b, `inst_id`, `sid` e `serial_no` iguais ao `defs.sql`, "
+                 "`campos_divergentes` nulo e conclusão ENCERRADA",
+                 # m6: o texto final da conferencia_janela.sql fala do passo 7.
+                 "no 9b vale a linha com a `ref` do 9b",
+                 "repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**",
+                 "sem novo pedido; ainda MARCADA depois da 3ª: Contrato app↔PKG",
+                 "(5) **ORA-03113** na janela do alvo",
+                 "(6) só então o `exit` na janela do alvo",
+                 "redação L57 antes de qualquer commit"]
+        for trecho in ordem:
+>           assert c.count(trecho) == 1, trecho
+E           AssertionError: repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x0000026699564FD0>('repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**')
+E            +    where <built-in method count of str object at 0x0000026699564FD0> = 'Na ordem, **com a janela do alvo ainda aberta** e cada saída salva em `j9b_*.txt`: (1) a tela mostra o banner ✅ "exec...do aprovador: redação L57 antes de qualquer commit. Falha ou aborto: ver as linhas 9b da seção "Critérios de rollback"'.count
+
+tests\test_roteiros_janela.py:1487: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem
+1 failed, 141 passed, 13 warnings in 5.59s

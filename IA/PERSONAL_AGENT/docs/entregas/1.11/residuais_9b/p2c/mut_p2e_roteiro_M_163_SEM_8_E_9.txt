@@ -1,0 +1,24 @@
+# controle M_163_SEM_8_E_9: ' As linhas 8 e 9 também não disparam rollback automático.' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+..................................................................F...   [100%]
+================================== FAILURES ===================================
+______________________ test_r5_linha_163_e_conta_do_alvo ______________________
+
+    def test_r5_linha_163_e_conta_do_alvo():
+        """R5-10: os passos 8, 9 e 9b sem rollback automático e com a ordem 1 → 2 → 3; a conta do alvo do 9b na tabela."""
+        l163 = _linha_163()
+>       assert "As linhas 8 e 9 também não disparam rollback automático." in l163
+E       assert 'As linhas 8 e 9 também não disparam rollback automático.' in 'Rollback, em toda linha acima, inclusive "rollback imediato": seguir a seção abaixo **na ordem 1 → 2 → 3** (gate desl...do 9 ou do 9b, a ordem 1 → 2 → 3 continua obrigatória (depois da 7c, o passo 2 grava em `jrb_conferencia_janela.txt`).'
+
+tests\test_roteiros_janela.py:1670: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_linha_163_e_conta_do_alvo - ass...
+1 failed, 141 passed, 13 warnings in 6.17s

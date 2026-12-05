@@ -1,0 +1,471 @@
+F...FFFFFFFF..F..F..                                                     [100%]
+================================== FAILURES ===================================
+_______ test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit ________
+
+    def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
+        """C7 (C1): o aborto recusa a pendência no painel e para a Web antes de fechar a janela do alvo."""
+        abortar = _criterios_9b()[0]
+        acao = abortar.split(" | ")[2]
+        passos = ["(1) se houver cartão HITL, clicar **🛑 Abortar** no painel",
+                  # Gemini R5-07: a recusa é gravada antes da resposta do LLM.
+                  "não esperar o fim do spinner para seguir ao (2)",
+                  "(2) parar a Web (Ctrl+C)",
+                  # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia. Plano
+                  # 1.11-residuais-9b, R1: o -ErrorVariable separa o "não achei" (ObjectNotFound) de uma falha do CIM.
+                  "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` "
+                  # Revisão delta do Gemini, D-05: no pwsh 7, imprimir $erros não mostra a categoria.
+                  "sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` "
+                  "não mostra a categoria)",
+                  "outra categoria é falha da conferência: parar e acionar o responsável",
+                  "também quando o HITL não apareceu",
+                  # R2: o processo dono da 8501 é conferido antes do Stop-Process.
+                  "`$p = Get-CimInstance Win32_Process -Filter \"ProcessId = <OwningProcess>\"; $p.Name; $p.CommandLine` "
+                  "tem de mostrar `python.exe` ou `streamlit.exe` com `app.py` na linha de comando",
+                  "só então `Stop-Process -Id <OwningProcess>` e conferir de novo",
+                  "outro processo: não parar e acionar o responsável",
+                  # C4 e C6 (e Gemini R5-04): as conferências rodam com o alvo aberto sempre que o ✅ pode ter sido clicado.
+                  "(2b) **sempre que o ✅ Aprovar Execução foi clicado, ou há dúvida se foi**",
+                  # C7 do passo 2, m2: a referência não se confunde com o (2) da própria ordem do aborto.
+                  "fazer as conferências (2), (3) e (4) da coluna \"Conferir\" da linha 9b dos passos",
+                  "**com a janela do alvo ainda aberta**",
+                  "com `-IdIntervencao <ref>`",
+                  "a `conferencia_janela.sql` salva em `j9b_conferencia_janela.txt`",
+                  "no máximo 3 repetições a cada 1 minuto",
+                  # Revisão delta do Gemini, D-01: o (2b) não refaz nem sobrescreve o que a linha 9b dos passos salvou.
+                  # C7 restrita do passo 2c: a guarda vale por conferência, e o teto de repetições é no total.
+                  "**cada conferência (2), (3) ou (4) que já rodou e foi salva pela linha 9b dos passos não se refaz**",
+                  "inclusive o `j9b_conferencia_r_s3.txt`",
+                  "**a que ainda não rodou roda agora**",
+                  "**até 3 no total, contando as já feitas**",
+                  "(3) só então o `exit` na janela do alvo",
+                  # Gemini R5-03: o passo 3 genérico da R-S3 ("ENCERRADA: seguir", repetir sem teto) não vale no 9b.
+                  "**Nenhuma conclusão autoriza nova tentativa no 9b:** o passo 3 da seção R-S3 não vale aqui"]
+        for trecho in passos:
+>           assert acao.count(trecho) == 1, trecho
+E           AssertionError: `Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` não mostra a categoria)
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000002446B8054F0>('`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` não mostra a categoria)')
+E            +    where <built-in method count of str object at 0x000002446B8054F0> = '**Ordem do aborto** (C7 do plano `1.11-ensaio-geral-ajustes`, C1; plano `1.11-residuais-9b`, C6, R1, R2 e revisão do ...chou no ■, com o passo 7 aprovado, e o 9b é só uma prova do canal do agente. Segue a classificação da linha seguinte |'.count
+
+tests\test_roteiros_janela.py:1351: AssertionError
+______ test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem _______
+
+    def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
+        """R5-01 e R5-03: ref do 9b sempre por -IdIntervencao, conferência na pasta da rodada cruzando ref e trio, MARCADA
+        com teto de 3 repetições e o exit do alvo só no fim."""
+        c = _p9b()[2]
+        ordem = ["Na ordem, **com a janela do alvo ainda aberta**",
+                 "(1) a tela mostra o banner ✅",
+                 # C7 do passo 2, m1 e m5: o banner depende do LLM; o detalhe do SMTP é anotado.
+                 "que só aparece depois da resposta do LLM, e o operador anota o detalhe \"Notificação SMTP\" do banner",
+                 "(2) `INTENCAO` e `RESULTADO` no `kill_approval.log`",
+                 "pelo comando da seção \"Resultado desconhecido (R-S3)\" (última INTENCAO, trio igual ao `defs.sql`, hora "
+                 "do clique)",
+                 # Revisão delta do Gemini, D-02: o RESULTADO da ref é conferido na saída do gerador.
+                 "conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log",
+                 "(3) na **pasta da rodada** (a do `t0.sql`)",
+                 "`conferencia_r_s3\\gera_defs_r_s3.ps1 -IdIntervencao <ref>` (**sempre com `-IdIntervencao`**)",
+                 "numa sessão SQL\\*Plus própria como STARTUPADMIN na mesma pasta",
+                 # D-04: a saída da R-S3 tem nome próprio.
+                 "`SPOOL j9b_conferencia_r_s3.txt`, `@conferencia_r_s3.sql` (só leitura) e `SPOOL OFF`",
+                 "(4) na mesma sessão e pasta, `SPOOL j9b_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF`",
+                 "`inicio_da_lista` igual ao t0 anotado",
+                 "`ref_aprovacao` igual à `ref` do 9b, `inst_id`, `sid` e `serial_no` iguais ao `defs.sql`, "
+                 "`campos_divergentes` nulo e conclusão ENCERRADA",
+                 # m6: o texto final da conferencia_janela.sql fala do passo 7.
+                 "no 9b vale a linha com a `ref` do 9b",
+                 "repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**",
+                 "sem novo pedido; ainda MARCADA depois da 3ª: Contrato app↔PKG",
+                 "(5) **ORA-03113** na janela do alvo",
+                 "(6) só então o `exit` na janela do alvo",
+                 "redação L57 antes de qualquer commit"]
+        for trecho in ordem:
+>           assert c.count(trecho) == 1, trecho
+E           AssertionError: conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000002446B819ED0>('conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log')
+E            +    where <built-in method count of str object at 0x000002446B819ED0> = 'Na ordem, **com a janela do alvo ainda aberta** e cada saída salva em `j9b_*.txt`: (1) a tela mostra o banner ✅ "exec...do aprovador: redação L57 antes de qualquer commit. Falha ou aborto: ver as linhas 9b da seção "Critérios de rollback"'.count
+
+tests\test_roteiros_janela.py:1487: AssertionError
+_____ test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador _____
+
+    def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+        trecho, codigo = _bloco_ref_da_web()
+        for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+                  # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+                  "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+                  "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+                  # m3: o log lido pelo comando tem de ser o da Web.
+                  "o responsável confere se a Web grava o log em outra pasta",
+                  "não escolher outra linha: anotar e acionar o responsável",
+                  # Revisão delta do Gemini, D-02 e M_D3.
+                  "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+                  "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+                  "responsável.",
+                  "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+                  "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+                  "por `-Log <caminho do kill_approval.log>`",
+                  "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+>           assert t in trecho, t
+E           AssertionError: O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o responsável.
+E           assert 'O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o responsável.' in '**Achar a `ref` de uma intervenção da Web pelo log** (plano `1.11-residuais-9b`, revisão do Gemini, R5-01; usado no p...o principal não abre o `.env`. Com a `ref` certa, os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**.\n'
+
+tests\test_roteiros_janela.py:1528: AssertionError
+________ test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[pwsh] _________
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_r5_comando_da_ref_roda_e_0')
+nome_motor = 'pwsh'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor):
+        """O comando do roteiro, rodado de verdade num log fictício: devolve a ref e o trio da última INTENCAO, ignora linha
+        truncada e não mostra o aprovador. C7 restrita do passo 2, n2: no PowerShell 7 (que converte a hora no
+        ConvertFrom-Json) e no 5.1."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        linhas = [
+            {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+             "aprovador": "aprovador_antigo", "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T10:00:05+00:00", "fase": "RESULTADO", "id_intervencao": "1" * 32,
+             "resultado_desconhecido": True, "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T11:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+             "aprovador": "aprovador_do_9b", "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            {"timestamp": "2026-12-04T11:00:03+00:00", "fase": "RESULTADO", "id_intervencao": "a" * 32,
+             "resultado_desconhecido": False, "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+        ]
+        texto = "\n".join(json.dumps(l) for l in linhas) + "\n{\"fase\": \"INTENCAO\", \"id_interv"
+        (tmp_path / "kill_approval.log").write_text(texto, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(tmp_path)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+        assert res.returncode == 0, res.stderr
+        assert "a" * 32 in res.stdout and "1" * 32 not in res.stdout, res.stdout
+        # M2: a hora gravada aparece literal (UTC) e a local é a do texto bruto, não a já convertida pelo pwsh 7.
+        assert "2026-12-04T11:00:00+00:00" in res.stdout, res.stdout
+        local = datetime.fromisoformat("2026-12-04T11:00:00+00:00").astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        assert local in res.stdout, (local, res.stdout)
+        assert "777" in res.stdout and "888" in res.stdout, res.stdout
+        assert "aprovador" not in res.stdout, res.stdout
+        # D-02: a linha truncada do fim do log avisa com o número (aqui a 5ª), sem mudar a escolha.
+>       assert "Linha 5 do log ignorada" in res.stdout + res.stderr, (res.stdout, res.stderr)
+E       AssertionError: ('
+E         \x1b[32;1mhora_utc_gravada : \x1b[0m2026-12-04T11:00:00+00:00
+E         \x1b[32;1mhora_local       : \x1b[0m2026-12-04 08:0...inst_id          : \x1b[0m1
+E         \x1b[32;1msid              : \x1b[0m777
+E         \x1b[32;1mserial           : \x1b[0m888
+E         
+E         ', '')
+E       assert 'Linha 5 do log ignorada' in ('\n\x1b[32;1mhora_utc_gravada : \x1b[0m2026-12-04T11:00:00+00:00\n\x1b[32;1mhora_local       : \x1b[0m2026-12-04 08:00...32;1minst_id          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n' + '')
+E        +  where '\n\x1b[32;1mhora_utc_gravada : \x1b[0m2026-12-04T11:00:00+00:00\n\x1b[32;1mhora_local       : \x1b[0m2026-12-04 08:00...32;1minst_id          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n' = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n', stderr='').stdout
+E        +  and   '' = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n', stderr='').stderr
+
+tests\test_roteiros_janela.py:1575: AssertionError
+_____ test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[powershell] ______
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_r5_comando_da_ref_roda_e_1')
+nome_motor = 'powershell'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor):
+        """O comando do roteiro, rodado de verdade num log fictício: devolve a ref e o trio da última INTENCAO, ignora linha
+        truncada e não mostra o aprovador. C7 restrita do passo 2, n2: no PowerShell 7 (que converte a hora no
+        ConvertFrom-Json) e no 5.1."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        linhas = [
+            {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+             "aprovador": "aprovador_antigo", "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T10:00:05+00:00", "fase": "RESULTADO", "id_intervencao": "1" * 32,
+             "resultado_desconhecido": True, "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T11:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+             "aprovador": "aprovador_do_9b", "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            {"timestamp": "2026-12-04T11:00:03+00:00", "fase": "RESULTADO", "id_intervencao": "a" * 32,
+             "resultado_desconhecido": False, "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+        ]
+        texto = "\n".join(json.dumps(l) for l in linhas) + "\n{\"fase\": \"INTENCAO\", \"id_interv"
+        (tmp_path / "kill_approval.log").write_text(texto, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(tmp_path)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+        assert res.returncode == 0, res.stderr
+        assert "a" * 32 in res.stdout and "1" * 32 not in res.stdout, res.stdout
+        # M2: a hora gravada aparece literal (UTC) e a local é a do texto bruto, não a já convertida pelo pwsh 7.
+        assert "2026-12-04T11:00:00+00:00" in res.stdout, res.stdout
+        local = datetime.fromisoformat("2026-12-04T11:00:00+00:00").astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        assert local in res.stdout, (local, res.stdout)
+        assert "777" in res.stdout and "888" in res.stdout, res.stdout
+        assert "aprovador" not in res.stdout, res.stdout
+        # D-02: a linha truncada do fim do log avisa com o número (aqui a 5ª), sem mudar a escolha.
+>       assert "Linha 5 do log ignorada" in res.stdout + res.stderr, (res.stdout, res.stderr)
+E       AssertionError: ('
+E         
+E         hora_utc_gravada : 2026-12-04T11:00:00+00:00
+E         hora_local       : 2026-12-04 08:00:00 -03:00
+E         ref              : aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         inst_id          : 1
+E         sid              : 777
+E         serial           : 888
+E         
+E         
+E         
+E         ', '')
+E       assert 'Linha 5 do log ignorada' in ('\n\nhora_utc_gravada : 2026-12-04T11:00:00+00:00\nhora_local       : 2026-12-04 08:00:00 -03:00\nref              : aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninst_id          : 1\nsid              : 777\nserial           : 888\n\n\n\n' + '')
+E        +  where '\n\nhora_utc_gravada : 2026-12-04T11:00:00+00:00\nhora_local       : 2026-12-04 08:00:00 -03:00\nref              : aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninst_id          : 1\nsid              : 777\nserial           : 888\n\n\n\n' = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...aaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninst_id          : 1\nsid              : 777\nserial           : 888\n\n\n\n', stderr='').stdout
+E        +  and   '' = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...aaaaaaaaaaaaaaaaaaaaaaaaaaaa\ninst_id          : 1\nsid              : 777\nserial           : 888\n\n\n\n', stderr='').stderr
+
+tests\test_roteiros_janela.py:1575: AssertionError
+__ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-pwsh] __
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_p2c_comando_da_ref_para_s0')
+nome_motor = 'pwsh', caso = 'log_ausente'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...l.log' porque ele n�o existe.\x1b[0m\n\x1b[36;1m\x1b[31;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[0m\n").returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-powershell] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_p2c_comando_da_ref_para_s1')
+nome_motor = 'powershell', caso = 'log_ausente'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...FoundEx \n   ception\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand\n \n").returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-pwsh] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_p2c_comando_da_ref_para_s2')
+nome_motor = 'pwsh', caso = 'intencao_sem_hora'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '
+E         \x1b[32;1mhora_utc_gravada : \x1b[0m2026-12-04T10:00:00+00:00
+E         \x1b[32;1mhora_local       : \x1b[0m2026-12-04 0...2;1minst_id          : \x1b[0m1
+E         \x1b[32;1msid              : \x1b[0m111
+E         \x1b[32;1mserial           : \x1b[0m222
+E         
+E         ')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ord starting at index \'0\'."\x1b[0m\n\x1b[36;1m\x1b[31;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[0m\n').returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-powershell] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3154/test_p2c_comando_da_ref_para_s3')
+nome_motor = 'powershell', caso = 'intencao_sem_hora'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '
+E         
+E         hora_utc_gravada : 2026-12-04T10:00:00+00:00
+E         hora_local       : 2026-12-04 07:00:00 -03:00
+E         ref              : 11111111111111111111111111111111
+E         inst_id          : 1
+E         sid              : 111
+E         serial           : 222
+E         
+E         
+E         
+E         ')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...ryInfo          : NotSpecified: (:) [], MethodInvocationException\n    + FullyQualifiedErrorId : FormatException\n \n').returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+____ test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo _____
+
+    def test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo():
+        """R5-06 e R5-09: os eventos novos no D1, INVALID sem 'manter o v2', retomada fora do shell do passo 9 e o arquivo
+        do rollback depois do 9b."""
+        classif = _criterios_9b()[1]
+        for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda, trava "
+                       "(spinner) ou F5 depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
+                       "LINHA` na R-S3",
+                       "`ALVO_ALTERADO`, `ALVO_DIVERGENTE`, `ERRO_PRE_KILL` ou `ALVO_AUSENTE_NO_KILL`",
+                       "**Pacote INVALID** (ORA-04063, ORA-06508 ou `status` INVALID na 1ª consulta da "
+                       "`conferencia_janela.sql`)",
+                       # Revisão delta do Gemini, D-03.
+                       "aborto antes do ✅ sem chamada ao pacote, como o alvo divergente no cartão, a falta do aviso "
+                       "\"HABILITADO\" ou do pré-requisito SMTP",
+                       "e a retomada sem o gate abaixo vale também aqui, porque o 9b terminou",
+                       "a saída é o rollback e não a recompilação manual, "
+                       "sem a opção de manter o v2",
+                       "a proibição de GRANT, REVOKE, `ALTER PACKAGE … COMPILE` e DDL vale até a decisão do responsável",
+                       "TIMEOUT do cartão", "`KILL_DESABILITADO` (a Web subiu sem o gate)",
+                       "`FALHA_LOG_APROVACAO`, em que a aprovação não foi gravada e o pacote não foi chamado",
+                       "**SMTP:**", "pede um aviso de acompanhamento",
+                       "fechar o shell do passo 9, onde a variável do gate ficou definida, subir num shell novo sem ela",
+                       "conferir que o aviso \"HABILITADO\" não aparece e fazer as conferências do passo 1 da seção Rollback",
+                       "**Rollback depois do 9b:** o passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem "
+                       "sobrescrever o `j7_` da 7c nem os `j9b_` do 9b"]:
+>           assert classif.count(trecho) == 1, trecho
+E           AssertionError: "resultado desconhecido" ou "estado desconhecido", a linha RESULTADO não gravada, queda, trava (spinner) ou F5 depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA LINHA` na R-S3
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000002446B3EC090>('"resultado desconhecido" ou "estado desconhecido", a linha RESULTADO não gravada, queda, trava (spinner) ou F5 depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA LINHA` na R-S3')
+E            +    where <built-in method count of str object at 0x000002446B3EC090> = '| 9b | Qualquer falha ou aborto do 9b: **classificar pelo critério D1** (plano `1.11-ensaio-geral`, §5) | **Contrato ... passo 2 da seção Rollback grava em `jrb_conferencia_janela.txt`, sem sobrescrever o `j7_` da 7c nem os `j9b_` do 9b |'.count
+
+tests\test_roteiros_janela.py:1660: AssertionError
+_ test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c _
+
+    def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c():
+        """C7 do passo 2, M1: o SPOOL do rollback substitui o arquivo; depois do exit do alvo, uma MARCADA viraria
+        ENCERRADA na evidência. O rollback depois da 7c grava num arquivo próprio, fora dos nomes do 9b e da 7c."""
+        acao = _criterios_9b()[0].split(" | ")[2]
+        do_9b = set(re.findall(r"`(j\w+\.txt)`", _p9b()[2] + _p9b()[4] + acao))
+        assert "j9b_conferencia_janela.txt" in do_9b, do_9b
+        rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+        passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+        classif = _criterios_9b()[1]
+        pos9b = classif[classif.index("**Rollback depois do 9b:**"):]
+        padrao = r"(?:grava em|o arquivo é) `(j\w+\.txt)`"
+        for onde, t in (("rollback passo 2", passo2), ("linha 161", pos9b), ("linha 163", _linha_163())):
+            nomes = re.findall(padrao, t)
+            assert nomes == ["jrb_conferencia_janela.txt"], (onde, nomes)
+            assert not set(nomes) & (do_9b | {"j7_conferencia_janela.txt"}), (onde, nomes)
+        assert "nunca sobrescreve um `j*_conferencia_janela.txt` já gravado" in passo2
+        # C7 restrita do passo 2, n1: o comando do bloco de critérios também cita o jrb_ depois da 7c.
+        crit = _secao_criterios()
+        bloco = crit[crit.index("**Saída da conferência salva antes de qualquer rollback.**"):]
+        bloco = bloco[:bloco.index("`@conferencia_janela.sql`")]
+        assert ("(num rollback depois da 7c, nos passos 8, 9 ou 9b: `SPOOL jrb_conferencia_janela.txt`, pelo passo 2 da "
+                "seção Rollback)") in bloco, bloco
+        # Revisão delta do Gemini, D-04: o aborto da conferência por erro também vale para o jrb_ depois da 7c.
+        paragrafo = crit[crit.index("O rollback só começa com esse arquivo gravado."):]
+        paragrafo = paragrafo[:paragrafo.index("\n")]
+>       assert "(depois da 7c, o `jrb_conferencia_janela.txt` com o erro)" in paragrafo, paragrafo
+E       AssertionError: O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência roda numa **sessão SQL\*Plus própria**: o cabeçalho comum dos scripts da janela (`WHENEVER` e `SET`) continua valendo na sessão depois do `@`. Se a conferência **abortar por erro** (o cabeçalho encerra o SQL\*Plus no primeiro erro, por exemplo de privilégio), o `j7_conferencia_janela.txt` com o erro conta como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).
+E       assert '(depois da 7c, o `jrb_conferencia_janela.txt` com o erro)' in 'O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência ro...a como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).'
+
+tests\test_roteiros_janela.py:1708: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit
+FAILED tests/test_roteiros_janela.py::test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem
+FAILED tests/test_roteiros_janela.py::test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador
+FAILED tests/test_roteiros_janela.py::test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[pwsh]
+FAILED tests/test_roteiros_janela.py::test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[powershell]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-pwsh]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-powershell]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-pwsh]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-powershell]
+FAILED tests/test_roteiros_janela.py::test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo
+FAILED tests/test_roteiros_janela.py::test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c
+11 failed, 9 passed, 130 deselected, 13 warnings in 4.40s

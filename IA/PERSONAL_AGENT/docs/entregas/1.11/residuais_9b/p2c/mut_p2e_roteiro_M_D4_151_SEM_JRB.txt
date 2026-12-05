@@ -1,0 +1,47 @@
+# controle M_D4_151_SEM_JRB: ' (depois da 7c, o `jrb_conferencia_janela.txt` com o erro)' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+....................................................................F.   [100%]
+================================== FAILURES ===================================
+_ test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c _
+
+    def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c():
+        """C7 do passo 2, M1: o SPOOL do rollback substitui o arquivo; depois do exit do alvo, uma MARCADA viraria
+        ENCERRADA na evidência. O rollback depois da 7c grava num arquivo próprio, fora dos nomes do 9b e da 7c."""
+        acao = _criterios_9b()[0].split(" | ")[2]
+        do_9b = set(re.findall(r"`(j\w+\.txt)`", _p9b()[2] + _p9b()[4] + acao))
+        assert "j9b_conferencia_janela.txt" in do_9b, do_9b
+        rollback = _ler_roteiro()[_ler_roteiro().index("## Rollback (implantacao.md §4)"):]
+        passo2 = rollback[rollback.index("2. **Conferência da janela salva**"):rollback.index("\n3. ")]
+        classif = _criterios_9b()[1]
+        pos9b = classif[classif.index("**Rollback depois do 9b:**"):]
+        padrao = r"(?:grava em|o arquivo é) `(j\w+\.txt)`"
+        for onde, t in (("rollback passo 2", passo2), ("linha 161", pos9b), ("linha 163", _linha_163())):
+            nomes = re.findall(padrao, t)
+            assert nomes == ["jrb_conferencia_janela.txt"], (onde, nomes)
+            assert not set(nomes) & (do_9b | {"j7_conferencia_janela.txt"}), (onde, nomes)
+        assert "nunca sobrescreve um `j*_conferencia_janela.txt` já gravado" in passo2
+        # C7 restrita do passo 2, n1: o comando do bloco de critérios também cita o jrb_ depois da 7c.
+        crit = _secao_criterios()
+        bloco = crit[crit.index("**Saída da conferência salva antes de qualquer rollback.**"):]
+        bloco = bloco[:bloco.index("`@conferencia_janela.sql`")]
+        assert ("(num rollback depois da 7c, nos passos 8, 9 ou 9b: `SPOOL jrb_conferencia_janela.txt`, pelo passo 2 da "
+                "seção Rollback)") in bloco, bloco
+        # Revisão delta do Gemini, D-04: o aborto da conferência por erro também vale para o jrb_ depois da 7c.
+        paragrafo = crit[crit.index("O rollback só começa com esse arquivo gravado."):]
+        paragrafo = paragrafo[:paragrafo.index("\n")]
+>       assert "(depois da 7c, o `jrb_conferencia_janela.txt` com o erro)" in paragrafo, paragrafo
+E       AssertionError: O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência roda numa **sessão SQL\*Plus própria**: o cabeçalho comum dos scripts da janela (`WHENEVER` e `SET`) continua valendo na sessão depois do `@`. Se a conferência **abortar por erro** (o cabeçalho encerra o SQL\*Plus no primeiro erro, por exemplo de privilégio), o `j7_conferencia_janela.txt` com o erro conta como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).
+E       assert '(depois da 7c, o `jrb_conferencia_janela.txt` com o erro)' in 'O rollback só começa com esse arquivo gravado. A redação L57 vale para ele antes de qualquer commit. A conferência ro...a como gravado e o rollback segue dentro do limite de 30 minutos (decisão 2 da triagem do plano `1.11-janela-gemini`).'
+
+tests\test_roteiros_janela.py:1708: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_da_7c
+1 failed, 141 passed, 13 warnings in 5.78s

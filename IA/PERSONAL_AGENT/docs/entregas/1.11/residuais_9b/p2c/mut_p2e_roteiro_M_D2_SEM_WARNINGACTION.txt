@@ -1,0 +1,44 @@
+# controle M_D2_SEM_WARNINGACTION: 'Write-Warning -WarningAction Continue' -> 'Write-Warning'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+........................................................F.............   [100%]
+================================== FAILURES ===================================
+_____ test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador _____
+
+    def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+        trecho, codigo = _bloco_ref_da_web()
+        for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+                  # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+                  "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+                  "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+                  # m3: o log lido pelo comando tem de ser o da Web.
+                  "o responsável confere se a Web grava o log em outra pasta",
+                  "não escolher outra linha: anotar e acionar o responsável",
+                  # Revisão delta do Gemini, D-02 e M_D3.
+                  "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+                  "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+                  "responsável.",
+                  "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+                  "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+                  "por `-Log <caminho do kill_approval.log>`",
+                  "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+            assert t in trecho, t
+        assert "Select-Object -Last 1" in codigo and "Format-List" in codigo
+        assert "$ts = [regex]::Match($bruta, '\"timestamp\"" in codigo and "hora_utc_gravada = $ts" in codigo
+        assert ".ToLocalTime()" in codigo and "Where-Object { $_.fase" not in codigo
+        # D-02: o Stop vem no próprio bloco (o operador roda o mesmo que o teste) e a linha ignorada avisa com o número.
+        assert codigo.startswith("$ErrorActionPreference = 'Stop'\n"), codigo[:60]
+>       assert 'Write-Warning -WarningAction Continue "Linha $n do log ignorada' in codigo
+E       assert 'Write-Warning -WarningAction Continue "Linha $n do log ignorada' in "$ErrorActionPreference = 'Stop'\n$log = Join-Path $(if ($env:AGENTDBA_LOG_DIR) { $env:AGENTDBA_LOG_DIR } else { 'C:\\...rametros.inst_id; sid = $r.parametros.sid; serial = $r.parametros.serial } } } | Select-Object -Last 1 | Format-List\n"
+
+tests\test_roteiros_janela.py:1534: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador
+1 failed, 141 passed, 13 warnings in 5.76s

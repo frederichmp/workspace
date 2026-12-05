@@ -1320,8 +1320,10 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
               # C5 (C7 restrita): sem listener, o cmdlet sem -ErrorAction dá erro, não saída vazia. Plano
               # 1.11-residuais-9b, R1: o -ErrorVariable separa o "não achei" (ObjectNotFound) de uma falha do CIM.
               "`Get-NetTCPConnection -State Listen -LocalPort 8501 -ErrorAction SilentlyContinue -ErrorVariable erros` "
-              "sem saída e `$erros` vazio ou só com a categoria `ObjectNotFound`",
-              "outro erro em `$erros` é falha da conferência: parar e acionar o responsável",
+              # Revisão delta do Gemini, D-05: no pwsh 7, imprimir $erros não mostra a categoria.
+              "sem saída e `$erros.CategoryInfo.Category` vazio ou só `ObjectNotFound` (no pwsh 7, imprimir `$erros` "
+              "não mostra a categoria)",
+              "outra categoria é falha da conferência: parar e acionar o responsável",
               "também quando o HITL não apareceu",
               # R2: o processo dono da 8501 é conferido antes do Stop-Process.
               "`$p = Get-CimInstance Win32_Process -Filter \"ProcessId = <OwningProcess>\"; $p.Name; $p.CommandLine` "
@@ -1336,6 +1338,12 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
               "com `-IdIntervencao <ref>`",
               "a `conferencia_janela.sql` salva em `j9b_conferencia_janela.txt`",
               "no máximo 3 repetições a cada 1 minuto",
+              # Revisão delta do Gemini, D-01: o (2b) não refaz nem sobrescreve o que a linha 9b dos passos salvou.
+              # C7 restrita do passo 2c: a guarda vale por conferência, e o teto de repetições é no total.
+              "**cada conferência (2), (3) ou (4) que já rodou e foi salva pela linha 9b dos passos não se refaz**",
+              "inclusive o `j9b_conferencia_r_s3.txt`",
+              "**a que ainda não rodou roda agora**",
+              "**até 3 no total, contando as já feitas**",
               "(3) só então o `exit` na janela do alvo",
               # Gemini R5-03: o passo 3 genérico da R-S3 ("ENCERRADA: seguir", repetir sem teto) não vale no 9b.
               "**Nenhuma conclusão autoriza nova tentativa no 9b:** o passo 3 da seção R-S3 não vale aqui"]
@@ -1348,6 +1356,7 @@ def test_c7_c1_ordem_do_aborto_do_9b_painel_web_e_so_depois_o_exit():
     assert acao.index("Get-CimInstance") < acao.index("Stop-Process")
     assert acao.count("com a janela do alvo ainda aberta") == 1
     assert "a ação segue o passo 3" not in acao
+    assert "essas conferências já rodaram" not in acao
 
 
 def test_p6_aj12_nunca_rollback_automatico():
@@ -1456,9 +1465,13 @@ def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
              "(2) `INTENCAO` e `RESULTADO` no `kill_approval.log`",
              "pelo comando da seção \"Resultado desconhecido (R-S3)\" (última INTENCAO, trio igual ao `defs.sql`, hora "
              "do clique)",
+             # Revisão delta do Gemini, D-02: o RESULTADO da ref é conferido na saída do gerador.
+             "conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log",
              "(3) na **pasta da rodada** (a do `t0.sql`)",
              "`conferencia_r_s3\\gera_defs_r_s3.ps1 -IdIntervencao <ref>` (**sempre com `-IdIntervencao`**)",
              "numa sessão SQL\\*Plus própria como STARTUPADMIN na mesma pasta",
+             # D-04: a saída da R-S3 tem nome próprio.
+             "`SPOOL j9b_conferencia_r_s3.txt`, `@conferencia_r_s3.sql` (só leitura) e `SPOOL OFF`",
              "(4) na mesma sessão e pasta, `SPOOL j9b_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF`",
              "`inicio_da_lista` igual ao t0 anotado",
              "`ref_aprovacao` igual à `ref` do 9b, `inst_id`, `sid` e `serial_no` iguais ao `defs.sql`, "
@@ -1475,6 +1488,12 @@ def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
     posicoes = [c.index(t) for t in ordem]
     assert posicoes == sorted(posicoes), posicoes
     assert c.count("`exit`") == 1
+    assert "(`j9b_conferencia_r_s3_r2.txt` e `j9b_conferencia_janela_r2.txt`, `_r3` e `_r4`)" in c
+    # M_D2 do Gemini: a coluna Saída inteira, e o prazo de 12 min explicado (D-04).
+    assert _p9b()[4] == ("`j9b_kill_prova.txt`; `j9b_conferencia_r_s3.txt` e `j9b_conferencia_janela.txt` (e `_r2` a "
+                         "`_r4`, se houver repetição)"), _p9b()[4]
+    assert ("Os 12 min são o prazo para o cartão HITL aparecer; depois do ✅, as conferências seguem até um desfecho "
+            "definido (até 3 min de spinner e até 3 repetições de 1 minuto).") in _p9b()[1]
     # Em todo o texto do 9b, o gerador só aparece com -IdIntervencao (sem ele, procura só desconhecidas antigas).
     for t in _textos_9b():
         assert not re.search(r"gera_defs_r_s3\.ps1(?! -IdIntervencao)", t), t[:120]
@@ -1498,11 +1517,21 @@ def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
               # m3: o log lido pelo comando tem de ser o da Web.
               "o responsável confere se a Web grava o log em outra pasta",
               "não escolher outra linha: anotar e acionar o responsável",
+              # Revisão delta do Gemini, D-02 e M_D3.
+              "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+              "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+              "responsável.",
+              "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+              "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+              "por `-Log <caminho do kill_approval.log>`",
               "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
         assert t in trecho, t
     assert "Select-Object -Last 1" in codigo and "Format-List" in codigo
     assert "$ts = [regex]::Match($bruta, '\"timestamp\"" in codigo and "hora_utc_gravada = $ts" in codigo
     assert ".ToLocalTime()" in codigo and "Where-Object { $_.fase" not in codigo
+    # D-02: o Stop vem no próprio bloco (o operador roda o mesmo que o teste) e a linha ignorada avisa com o número.
+    assert codigo.startswith("$ErrorActionPreference = 'Stop'\n"), codigo[:60]
+    assert 'Write-Warning -WarningAction Continue "Linha $n do log ignorada' in codigo
     assert "aprovador" not in codigo and "conn_" not in codigo
     assert not re.search(r"\b(Set-Content|Out-File|Add-Content|Remove-Item|New-Item|Set-Item)\b|>", codigo), codigo
 
@@ -1531,7 +1560,7 @@ def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor)
     env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
     env["AGENTDBA_LOG_DIR"] = str(tmp_path)
     script = tmp_path / "ref.ps1"
-    script.write_text("$ErrorActionPreference = 'Stop'\n" + codigo + "\n", encoding="utf-8-sig")
+    script.write_text(codigo, encoding="utf-8-sig")
     res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
                          text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
     assert res.returncode == 0, res.stderr
@@ -1542,6 +1571,37 @@ def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor)
     assert local in res.stdout, (local, res.stdout)
     assert "777" in res.stdout and "888" in res.stdout, res.stdout
     assert "aprovador" not in res.stdout, res.stdout
+    # D-02: a linha truncada do fim do log avisa com o número (aqui a 5ª), sem mudar a escolha.
+    assert "Linha 5 do log ignorada" in res.stdout + res.stderr, (res.stdout, res.stderr)
+
+
+@pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+@pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+    """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+    comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+    _, codigo = _bloco_ref_da_web()
+    motor = shutil.which(nome_motor)
+    if motor is None:
+        pytest.skip(f"{nome_motor} ausente nesta máquina")
+    pasta = tmp_path / "logs"
+    pasta.mkdir()
+    if caso == "intencao_sem_hora":
+        linhas = [
+            {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+             "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+             "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+        ]
+        (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+    env["AGENTDBA_LOG_DIR"] = str(pasta)
+    script = tmp_path / "ref.ps1"
+    script.write_text(codigo, encoding="utf-8-sig")
+    res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+    assert res.returncode != 0, (res.returncode, res.stdout)
+    assert "1" * 32 not in res.stdout and "a" * 32 not in res.stdout, res.stdout
 
 
 def test_r5_gatilhos_de_aborto_cobrem_os_desfechos_reais_da_web():
@@ -1577,11 +1637,17 @@ def test_r5_classificacao_d1_mapeia_os_eventos_e_retomada_em_shell_limpo():
     """R5-06 e R5-09: os eventos novos no D1, INVALID sem 'manter o v2', retomada fora do shell do passo 9 e o arquivo
     do rollback depois do 9b."""
     classif = _criterios_9b()[1]
-    for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda ou F5 "
-                   "depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
+    for trecho in ["\"resultado desconhecido\" ou \"estado desconhecido\", a linha RESULTADO não gravada, queda, trava "
+                   "(spinner) ou F5 depois do ✅, MARCADA depois da 3ª repetição, `ERRO_ORACLE`, `SEM REGISTRO` ou `MAIS DE UMA "
                    "LINHA` na R-S3",
                    "`ALVO_ALTERADO`, `ALVO_DIVERGENTE`, `ERRO_PRE_KILL` ou `ALVO_AUSENTE_NO_KILL`",
-                   "**Pacote INVALID** (ORA-04063 ou ORA-06508)", "a saída é o rollback e não a recompilação manual, "
+                   "**Pacote INVALID** (ORA-04063, ORA-06508 ou `status` INVALID na 1ª consulta da "
+                   "`conferencia_janela.sql`)",
+                   # Revisão delta do Gemini, D-03.
+                   "aborto antes do ✅ sem chamada ao pacote, como o alvo divergente no cartão, a falta do aviso "
+                   "\"HABILITADO\" ou do pré-requisito SMTP",
+                   "e a retomada sem o gate abaixo vale também aqui, porque o 9b terminou",
+                   "a saída é o rollback e não a recompilação manual, "
                    "sem a opção de manter o v2",
                    "a proibição de GRANT, REVOKE, `ALTER PACKAGE … COMPILE` e DDL vale até a decisão do responsável",
                    "TIMEOUT do cartão", "`KILL_DESABILITADO` (a Web subiu sem o gate)",
@@ -1636,16 +1702,22 @@ def test_c7p2_m1_rollback_depois_da_7c_nao_sobrescreve_a_evidencia_do_9b_nem_a_d
     bloco = bloco[:bloco.index("`@conferencia_janela.sql`")]
     assert ("(num rollback depois da 7c, nos passos 8, 9 ou 9b: `SPOOL jrb_conferencia_janela.txt`, pelo passo 2 da "
             "seção Rollback)") in bloco, bloco
+    # Revisão delta do Gemini, D-04: o aborto da conferência por erro também vale para o jrb_ depois da 7c.
+    paragrafo = crit[crit.index("O rollback só começa com esse arquivo gravado."):]
+    paragrafo = paragrafo[:paragrafo.index("\n")]
+    assert "(depois da 7c, o `jrb_conferencia_janela.txt` com o erro)" in paragrafo, paragrafo
 
 
 _PERMISSOES_PROIBIDAS = ["repetir o pedido", "pedir de novo", "pedir novamente", "avisar depois", "pode pular",
                          "podendo pular", "outro sid", "outra sessão ativa", "sem conferir", "pode aprovar",
-                         "pode seguir sem", "dispensa"]
+                         "pode seguir sem", "dispensa",
+                         # Revisão delta do Gemini, M_D3 e M_D4.
+                         "ignorar", "gate ligado", "segue com o gate", "mantém o gate"]
 
 
 def test_r5_nenhuma_permissao_contraditoria_no_9b():
     """R5-11 (v): os textos do 9b não trazem permissão que desfaça as travas (os 7 mutantes do Gemini eram desse tipo)."""
-    for t in _textos_9b():
+    for t in _textos_9b() + [_bloco_ref_da_web()[0]]:
         baixo = t.lower()
         for proibida in _PERMISSOES_PROIBIDAS:
             assert proibida not in baixo, (proibida, t[:120])

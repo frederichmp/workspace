@@ -1,0 +1,5 @@
+# pytest completo, sem conexão (ORACLE_SANDBOX ausente), working tree do passo 2c sobre 1200ec7
+# comando: env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider
+=========================== short test summary info ===========================
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+2075 passed, 32 skipped, 16 warnings in 438.30s (0:07:18)

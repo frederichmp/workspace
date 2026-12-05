@@ -1,0 +1,29 @@
+# controle M_PRE_SEM_ITEM6: '  6. **Só com o 9b** (plano `1.11-residuais-9b`, revisão do Gemini, R5-05): o aviso aos destinatários do SMTP **registrado no `GOVERNANCA_LOG` antes do ▶**, com os destinatários e a data e a hora previstas. Sem esse registro, a janela roda sem o 9b.\n' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+....................................................F.................   [100%]
+================================== FAILURES ===================================
+____________ test_r5_prerequisito_smtp_registrado_antes_do_inicio _____________
+
+    def test_r5_prerequisito_smtp_registrado_antes_do_inicio():
+        """R5-05: o aviso SMTP do 9b é pré-requisito no topo do roteiro, registrado antes do ▶, não só na linha 9b."""
+        texto = _ler_roteiro()
+        topo = texto[:texto.index("\n## ")]
+        assert "o item 6 só vale quando a janela inclui o 9b" in topo
+        item6 = [l for l in topo.split("\n") if l.startswith("  6. ")]
+>       assert len(item6) == 1, item6
+E       AssertionError: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_roteiros_janela.py:1417: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_prerequisito_smtp_registrado_antes_do_inicio
+1 failed, 141 passed, 13 warnings in 6.02s

@@ -1,0 +1,42 @@
+# controle M_ABA_NAO_LIMPA: '**limpa** (**🗑️ Limpar Chat**, sem cartão HITL pendente), ' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+.....................................................F................   [100%]
+================================== FAILURES ===================================
+______________ test_r5_alvo_dedicado_conferido_antes_do_aprovar _______________
+
+    def test_r5_alvo_dedicado_conferido_antes_do_aprovar():
+        """R5-02 e R5-07: alvo de pasta vazia e local, defs.sql conferido, pedido e aprovação só humanos e 7 campos no cartão."""
+        o = _p9b()[1]
+        for trecho in ["numa pasta nova, **vazia e local, fora do OneDrive**",
+                       "**Conferir na tela que o `defs.sql` não saiu vazio e traz as 7 linhas `DEFINE`, com `username` = "
+                       "`STARTUP_DIAG`**",
+                       "numa **única aba** em `http://127.0.0.1:8501`, **limpa** (**🗑️ Limpar Chat**, sem cartão HITL "
+                       "pendente)",
+                       "com **Ollama Local: Online** na barra lateral",
+                       "o **📧 Alertas HITL** igual aos destinatários avisados",
+                       "**com o inst_id, o sid e o serial do `defs.sql`**, nunca pelo botão **⚡ Testar Barreira HITL**",
+                       "**Quem pede e quem aprova é o operador humano:** nem a sessão principal nem um script ou uma "
+                       "automação de navegador digitam o pedido ou clicam no painel",
+                       "**antes do ✅ Aprovar Execução**, conferir no cartão, contra o `defs.sql`, os **7 campos** (inst_id, "
+                       "sid, serial#, Usuário Oracle `STARTUP_DIAG`, Programa, Máquina e Logon), a instância e o e-mail do "
+                       "alerta",
+                       "preencher a **Identificação do Aprovador** com o próprio nome",
+                       "Qualquer campo diferente: linha 9b de aborto."]:
+>           assert o.count(trecho) == 1, trecho
+E           AssertionError: numa **única aba** em `http://127.0.0.1:8501`, **limpa** (**🗑️ Limpar Chat**, sem cartão HITL pendente)
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x0000017E4879C360>('numa **única aba** em `http://127.0.0.1:8501`, **limpa** (**🗑️ Limpar Chat**, sem cartão HITL pendente)')
+E            +    where <built-in method count of str object at 0x0000017E4879C360> = '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no pla...mpo diferente: linha 9b de aborto. **O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT'.count
+
+tests\test_roteiros_janela.py:1444: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_alvo_dedicado_conferido_antes_do_aprovar
+1 failed, 141 passed, 13 warnings in 5.78s

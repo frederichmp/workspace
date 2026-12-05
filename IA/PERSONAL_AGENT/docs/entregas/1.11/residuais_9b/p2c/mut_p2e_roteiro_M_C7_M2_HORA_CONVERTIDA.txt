@@ -1,0 +1,91 @@
+# controle M_C7_M2_HORA_CONVERTIDA: '$ts = [regex]::Match($bruta, \'"timestamp"\\s*:\\s*"([^"]+)"\').Groups[1].Value' -> '$ts = [string]$r.timestamp'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+........................................................FF............   [100%]
+================================== FAILURES ===================================
+_____ test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador _____
+
+    def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+        trecho, codigo = _bloco_ref_da_web()
+        for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+                  # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+                  "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+                  "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+                  # m3: o log lido pelo comando tem de ser o da Web.
+                  "o responsável confere se a Web grava o log em outra pasta",
+                  "não escolher outra linha: anotar e acionar o responsável",
+                  # Revisão delta do Gemini, D-02 e M_D3.
+                  "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+                  "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+                  "responsável.",
+                  "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+                  "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+                  "por `-Log <caminho do kill_approval.log>`",
+                  "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+            assert t in trecho, t
+        assert "Select-Object -Last 1" in codigo and "Format-List" in codigo
+>       assert "$ts = [regex]::Match($bruta, '\"timestamp\"" in codigo and "hora_utc_gravada = $ts" in codigo
+E       assert ('$ts = [regex]::Match($bruta, \'"timestamp"' in "$ErrorActionPreference = 'Stop'\n$log = Join-Path $(if ($env:AGENTDBA_LOG_DIR) { $env:AGENTDBA_LOG_DIR } else { 'C:\\...rametros.inst_id; sid = $r.parametros.sid; serial = $r.parametros.serial } } } | Select-Object -Last 1 | Format-List\n")
+
+tests\test_roteiros_janela.py:1530: AssertionError
+________ test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[pwsh] _________
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3125/test_r5_comando_da_ref_roda_e_0')
+nome_motor = 'pwsh'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao(tmp_path, nome_motor):
+        """O comando do roteiro, rodado de verdade num log fictício: devolve a ref e o trio da última INTENCAO, ignora linha
+        truncada e não mostra o aprovador. C7 restrita do passo 2, n2: no PowerShell 7 (que converte a hora no
+        ConvertFrom-Json) e no 5.1."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        linhas = [
+            {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+             "aprovador": "aprovador_antigo", "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T10:00:05+00:00", "fase": "RESULTADO", "id_intervencao": "1" * 32,
+             "resultado_desconhecido": True, "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+            {"timestamp": "2026-12-04T11:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+             "aprovador": "aprovador_do_9b", "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            {"timestamp": "2026-12-04T11:00:03+00:00", "fase": "RESULTADO", "id_intervencao": "a" * 32,
+             "resultado_desconhecido": False, "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+        ]
+        texto = "\n".join(json.dumps(l) for l in linhas) + "\n{\"fase\": \"INTENCAO\", \"id_interv"
+        (tmp_path / "kill_approval.log").write_text(texto, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(tmp_path)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+        assert res.returncode == 0, res.stderr
+        assert "a" * 32 in res.stdout and "1" * 32 not in res.stdout, res.stdout
+        # M2: a hora gravada aparece literal (UTC) e a local é a do texto bruto, não a já convertida pelo pwsh 7.
+>       assert "2026-12-04T11:00:00+00:00" in res.stdout, res.stdout
+E       AssertionError: [33;1mAVISO: Linha 5 do log ignorada: JSON invalido ou truncado.[0m
+E         
+E         [32;1mhora_utc_gravada : [0m12/04/2026 08:00:00
+E         [32;1mhora_local       : [0m2026-12-04 08:00:00 -03:00
+E         [32;1mref              : [0maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         [32;1minst_id          : [0m1
+E         [32;1msid              : [0m777
+E         [32;1mserial           : [0m888
+E         
+E         
+E       assert '2026-12-04T11:00:00+00:00' in '\x1b[33;1mAVISO: Linha 5 do log ignorada: JSON invalido ou truncado.\x1b[0m\n\n\x1b[32;1mhora_utc_gravada : \x1b[0m12...32;1minst_id          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n'
+E        +  where '\x1b[33;1mAVISO: Linha 5 do log ignorada: JSON invalido ou truncado.\x1b[0m\n\n\x1b[32;1mhora_utc_gravada : \x1b[0m12...32;1minst_id          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n' = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...          : \x1b[0m1\n\x1b[32;1msid              : \x1b[0m777\n\x1b[32;1mserial           : \x1b[0m888\n\n', stderr='').stdout
+
+tests\test_roteiros_janela.py:1569: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador
+FAILED tests/test_roteiros_janela.py::test_r5_comando_da_ref_roda_e_mostra_a_ultima_intencao[pwsh]
+2 failed, 140 passed, 13 warnings in 5.86s

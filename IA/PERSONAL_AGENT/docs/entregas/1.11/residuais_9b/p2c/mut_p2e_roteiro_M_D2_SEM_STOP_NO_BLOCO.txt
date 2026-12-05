@@ -1,0 +1,211 @@
+# controle M_D2_SEM_STOP_NO_BLOCO: "$ErrorActionPreference = 'Stop'\n$log = Join-Path" -> '$log = Join-Path'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+........................................................F..FFFF.......   [100%]
+================================== FAILURES ===================================
+_____ test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador _____
+
+    def test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador():
+        trecho, codigo = _bloco_ref_da_web()
+        for t in ["usado no passo 9b", "o gerador sem `-IdIntervencao` procura só desconhecidas",
+                  # C7 do passo 2, M2: o ConvertFrom-Json do pwsh 7 converte a hora; ela sai do texto bruto.
+                  "Mostra a hora como gravada no log (UTC) e a hora local calculada do texto bruto, como no gerador",
+                  "**Conferir o trio contra o `defs.sql` e a `hora_local` contra o clique no ✅.**",
+                  # m3: o log lido pelo comando tem de ser o da Web.
+                  "o responsável confere se a Web grava o log em outra pasta",
+                  "não escolher outra linha: anotar e acionar o responsável",
+                  # Revisão delta do Gemini, D-02 e M_D3.
+                  "O comando para no primeiro erro (log ausente, hora ilegível) sem mostrar nada; um aviso de **linha "
+                  "ignorada** quer dizer que a INTENCAO do 9b pode ser justamente a linha truncada: anotar e acionar o "
+                  "responsável.",
+                  "um `AGENTDBA_LOG_DIR` no `.env` vale para a Web e não para este shell",
+                  "apontar `$env:AGENTDBA_LOG_DIR` para ela neste shell antes do comando, e o gerador recebe a mesma pasta "
+                  "por `-Log <caminho do kill_approval.log>`",
+                  "os passos 1 e 2 acima rodam **sempre com `-IdIntervencao <ref>`**"]:
+            assert t in trecho, t
+        assert "Select-Object -Last 1" in codigo and "Format-List" in codigo
+        assert "$ts = [regex]::Match($bruta, '\"timestamp\"" in codigo and "hora_utc_gravada = $ts" in codigo
+        assert ".ToLocalTime()" in codigo and "Where-Object { $_.fase" not in codigo
+        # D-02: o Stop vem no próprio bloco (o operador roda o mesmo que o teste) e a linha ignorada avisa com o número.
+>       assert codigo.startswith("$ErrorActionPreference = 'Stop'\n"), codigo[:60]
+E       AssertionError: $log = Join-Path $(if ($env:AGENTDBA_LOG_DIR) { $env:AGENTDB
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x0000013A01BA3C00>("$ErrorActionPreference = 'Stop'\n")
+E        +    where <built-in method startswith of str object at 0x0000013A01BA3C00> = "$log = Join-Path $(if ($env:AGENTDBA_LOG_DIR) { $env:AGENTDBA_LOG_DIR } else { 'C:\\AgentDBA\\logs' }) 'kill_approval...rametros.inst_id; sid = $r.parametros.sid; serial = $r.parametros.serial } } } | Select-Object -Last 1 | Format-List\n".startswith
+
+tests\test_roteiros_janela.py:1533: AssertionError
+__ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-pwsh] __
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3139/test_p2c_comando_da_ref_para_s0')
+nome_motor = 'pwsh', caso = 'log_ausente'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...l.log' porque ele n�o existe.\x1b[0m\n\x1b[36;1m\x1b[31;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[0m\n").returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-powershell] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3139/test_p2c_comando_da_ref_para_s1')
+nome_motor = 'powershell', caso = 'log_ausente'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...FoundEx \n   ception\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand\n \n").returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-pwsh] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3139/test_p2c_comando_da_ref_para_s2')
+nome_motor = 'pwsh', caso = 'intencao_sem_hora'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '
+E         \x1b[32;1mhora_utc_gravada : \x1b[0m2026-12-04T10:00:00+00:00
+E         \x1b[32;1mhora_local       : \x1b[0m2026-12-04 0...2;1minst_id          : \x1b[0m1
+E         \x1b[32;1msid              : \x1b[0m111
+E         \x1b[32;1mserial           : \x1b[0m222
+E         
+E         ')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-Execu...ord starting at index \'0\'."\x1b[0m\n\x1b[36;1m\x1b[31;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[36;1m\x1b[31;1m\x1b[0m\n').returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+_ test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-powershell] _
+
+tmp_path = WindowsPath('C:/Users/<usuario>/AppData/Local/Temp/pytest-of-<usuario>/pytest-3139/test_p2c_comando_da_ref_para_s3')
+nome_motor = 'powershell', caso = 'intencao_sem_hora'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    @pytest.mark.parametrize("caso", ["log_ausente", "intencao_sem_hora"])
+    def test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao(tmp_path, nome_motor, caso):
+        """C7 restrita do passo 2c (D-02): com o Stop no bloco, log ausente ou INTENCAO nova com hora ilegível param o
+        comando (rc diferente de 0) sem mostrar a INTENCAO antiga."""
+        _, codigo = _bloco_ref_da_web()
+        motor = shutil.which(nome_motor)
+        if motor is None:
+            pytest.skip(f"{nome_motor} ausente nesta máquina")
+        pasta = tmp_path / "logs"
+        pasta.mkdir()
+        if caso == "intencao_sem_hora":
+            linhas = [
+                {"timestamp": "2026-12-04T10:00:00+00:00", "fase": "INTENCAO", "id_intervencao": "1" * 32,
+                 "parametros": {"inst_id": 1, "serial": 222, "sid": 111}},
+                {"timestamp": "hora-ilegivel", "fase": "INTENCAO", "id_intervencao": "a" * 32,
+                 "parametros": {"inst_id": 1, "serial": 888, "sid": 777}},
+            ]
+            (pasta / "kill_approval.log").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "ORACLE_SANDBOX"}
+        env["AGENTDBA_LOG_DIR"] = str(pasta)
+        script = tmp_path / "ref.ps1"
+        script.write_text(codigo, encoding="utf-8-sig")
+        res = subprocess.run([motor, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120, env=env, cwd=tmp_path)
+>       assert res.returncode != 0, (res.returncode, res.stdout)
+E       AssertionError: (0, '
+E         
+E         hora_utc_gravada : 2026-12-04T10:00:00+00:00
+E         hora_local       : 2026-12-04 07:00:00 -03:00
+E         ref              : 11111111111111111111111111111111
+E         inst_id          : 1
+E         sid              : 111
+E         serial           : 222
+E         
+E         
+E         
+E         ')
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-ExecutionPoli...ryInfo          : NotSpecified: (:) [], MethodInvocationException\n    + FullyQualifiedErrorId : FormatException\n \n').returncode
+
+tests\test_roteiros_janela.py:1603: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_r_s3_acha_a_ref_da_web_pela_ultima_intencao_sem_o_aprovador
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-pwsh]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[log_ausente-powershell]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-pwsh]
+FAILED tests/test_roteiros_janela.py::test_p2c_comando_da_ref_para_sem_mostrar_outra_intencao[intencao_sem_hora-powershell]
+5 failed, 137 passed, 13 warnings in 5.93s

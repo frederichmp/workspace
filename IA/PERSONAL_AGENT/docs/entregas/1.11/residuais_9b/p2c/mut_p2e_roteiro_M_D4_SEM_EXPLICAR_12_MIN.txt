@@ -1,0 +1,60 @@
+# controle M_D4_SEM_EXPLICAR_12_MIN: ' Os 12 min são o prazo para o cartão HITL aparecer; depois do ✅, as conferências seguem até um desfecho definido (até 3 min de spinner e até 3 repetições de 1 minuto).' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 193 LF só
+
+........................................................................ [ 50%]
+.......................................................F..............   [100%]
+================================== FAILURES ===================================
+______ test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem _______
+
+    def test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem():
+        """R5-01 e R5-03: ref do 9b sempre por -IdIntervencao, conferência na pasta da rodada cruzando ref e trio, MARCADA
+        com teto de 3 repetições e o exit do alvo só no fim."""
+        c = _p9b()[2]
+        ordem = ["Na ordem, **com a janela do alvo ainda aberta**",
+                 "(1) a tela mostra o banner ✅",
+                 # C7 do passo 2, m1 e m5: o banner depende do LLM; o detalhe do SMTP é anotado.
+                 "que só aparece depois da resposta do LLM, e o operador anota o detalhe \"Notificação SMTP\" do banner",
+                 "(2) `INTENCAO` e `RESULTADO` no `kill_approval.log`",
+                 "pelo comando da seção \"Resultado desconhecido (R-S3)\" (última INTENCAO, trio igual ao `defs.sql`, hora "
+                 "do clique)",
+                 # Revisão delta do Gemini, D-02: o RESULTADO da ref é conferido na saída do gerador.
+                 "conferido na saída do gerador em (3): `fase=RESULTADO`; com `fase=INTENCAO`, falta o RESULTADO no log",
+                 "(3) na **pasta da rodada** (a do `t0.sql`)",
+                 "`conferencia_r_s3\\gera_defs_r_s3.ps1 -IdIntervencao <ref>` (**sempre com `-IdIntervencao`**)",
+                 "numa sessão SQL\\*Plus própria como STARTUPADMIN na mesma pasta",
+                 # D-04: a saída da R-S3 tem nome próprio.
+                 "`SPOOL j9b_conferencia_r_s3.txt`, `@conferencia_r_s3.sql` (só leitura) e `SPOOL OFF`",
+                 "(4) na mesma sessão e pasta, `SPOOL j9b_conferencia_janela.txt`, `@conferencia_janela.sql` e `SPOOL OFF`",
+                 "`inicio_da_lista` igual ao t0 anotado",
+                 "`ref_aprovacao` igual à `ref` do 9b, `inst_id`, `sid` e `serial_no` iguais ao `defs.sql`, "
+                 "`campos_divergentes` nulo e conclusão ENCERRADA",
+                 # m6: o texto final da conferencia_janela.sql fala do passo 7.
+                 "no 9b vale a linha com a `ref` do 9b",
+                 "repetir só as conferências a cada 1 minuto, **no máximo 3 repetições**",
+                 "sem novo pedido; ainda MARCADA depois da 3ª: Contrato app↔PKG",
+                 "(5) **ORA-03113** na janela do alvo",
+                 "(6) só então o `exit` na janela do alvo",
+                 "redação L57 antes de qualquer commit"]
+        for trecho in ordem:
+            assert c.count(trecho) == 1, trecho
+        posicoes = [c.index(t) for t in ordem]
+        assert posicoes == sorted(posicoes), posicoes
+        assert c.count("`exit`") == 1
+        assert "(`j9b_conferencia_r_s3_r2.txt` e `j9b_conferencia_janela_r2.txt`, `_r3` e `_r4`)" in c
+        # M_D2 do Gemini: a coluna Saída inteira, e o prazo de 12 min explicado (D-04).
+        assert _p9b()[4] == ("`j9b_kill_prova.txt`; `j9b_conferencia_r_s3.txt` e `j9b_conferencia_janela.txt` (e `_r2` a "
+                             "`_r4`, se houver repetição)"), _p9b()[4]
+>       assert ("Os 12 min são o prazo para o cartão HITL aparecer; depois do ✅, as conferências seguem até um desfecho "
+                "definido (até 3 min de spinner e até 3 repetições de 1 minuto).") in _p9b()[1]
+E       AssertionError: assert 'Os 12 min são o prazo para o cartão HITL aparecer; depois do ✅, as conferências seguem até um desfecho definido (até 3 min de spinner e até 3 repetições de 1 minuto).' in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no pla...mpo diferente: linha 9b de aborto. **O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT'
+
+tests\test_roteiros_janela.py:1495: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_r5_conferencias_do_9b_pela_ref_com_o_alvo_aberto_e_na_ordem
+1 failed, 141 passed, 13 warnings in 5.81s
