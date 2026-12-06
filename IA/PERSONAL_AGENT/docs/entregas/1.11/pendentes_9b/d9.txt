@@ -1,0 +1,8 @@
+== D9 2026-12-06T12:54:12.4365911-03:00 conferencia antes do Stop-Process
+PID 20016: nome=bash.exe criado=2026-11-30 20:15:14 pai=1996
+pai vivo: False
+filhos: 0
+confere: True
+== Stop-Process -Id 20016 2026-12-06T12:54:15.8508126-03:00
+PID 20016 depois: ausente
+bash.exe restantes: 17808 2026-12-04 14:49:55
