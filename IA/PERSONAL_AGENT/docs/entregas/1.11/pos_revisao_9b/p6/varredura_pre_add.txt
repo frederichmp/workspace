@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-pos-revisao-9b)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: pos9b_p6.diff, c8_final.md, c8_final_perfil.txt, c8_final_git_status.txt, c8_final_pytest.txt, c8_final_greps.txt
+Resultado: sem achado
