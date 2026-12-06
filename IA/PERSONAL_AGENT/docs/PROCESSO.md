@@ -22,7 +22,7 @@ Origem de diff não commitado (etapa 0): reflog, stash e as transcrições em `~
 
 Tarefa só de leitura (revisão, diagnóstico, levantamento) pula as etapas 1, 6 e 7: saída curta no chat, longa em `docs/entregas/<tarefa>/` (não rastreada). Qualquer outra gravação no repositório volta ao `/plan`.
 
-Revisão do coordenador (etapa 1): plano que altera o MODELO vai ao coordenador **antes** da aprovação; os demais, ele revisa depois da execução. Regra em `docs/PROTOCOLO.md`.
+Revisão do coordenador (etapa 1): plano que altera o MODELO ou tem passo C7 vai ao coordenador **antes** da aprovação; os demais, ele revisa depois da execução. Regra em `docs/PROTOCOLO.md`.
 
 Push sem confirmação (etapa 8): só quando todos os commits do envio alteram apenas arquivos sob `docs/`, nenhum deles código ou SQL. Antes, a varredura roda em chamada separada, uma por commit, com os termos da redação do 9b (e-mail, usuário, máquina, organização, aprovador, credencial, IP fora de loopback); achado para o push. Com código ou SQL, o push segue por envio, com confirmação do responsável a cada um. O mesmo vale para commit que toque `docs/PROTOCOLO.md`, `docs/PROCESSO.md` ou arquivo de memória ou de regra do agente (`CLAUDE.md`, `.claude/`). Regra em `docs/PROTOCOLO.md`.
 
