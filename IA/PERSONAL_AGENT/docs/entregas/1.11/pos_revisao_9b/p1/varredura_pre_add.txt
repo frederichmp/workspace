@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-pos-revisao-9b)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: pos9b_p1_log.diff, a4_ancestral.txt, a4_protocolo_421e7e7.txt
+Resultado: sem achado

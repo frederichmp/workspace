@@ -1,0 +1,6 @@
+$ git log -1 --format="%H %ad %s" --date=iso d1b8e8d
+d1b8e8d4a6a2685689c4761429f9c6ca6638517b 2026-12-06 13:23:04 -0300 docs(log): push do 1.11-pendentes-9b e autorizacao de push sem perguntar
+$ git log -1 --format="%H %ad %s" --date=iso 421e7e7
+421e7e72b78cba3ed9791dc1d61597737150baa9 2026-12-06 13:39:37 -0300 docs(processo): regra de push sem confirmacao restrita a docs/
+$ git merge-base --is-ancestor d1b8e8d 421e7e7
+rc=0
