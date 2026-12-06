@@ -1,0 +1,27 @@
+base do controle: 55e5e69 (git archive)
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________________ test_pos_revisao_a1_dj4_so_no_modelo _____________________
+
+    def test_pos_revisao_a1_dj4_so_no_modelo():
+        """A1: a sessão só abre o alvo do 9b no MODELO, conferido sem conectar pelo service do script de conexão, lido de
+        forma filtrada; em produção, o operador abre o alvo. A restrição vem antes de qualquer permissão do parágrafo."""
+        titulo = "**Alvo do 9b aberto pela sessão principal**"
+        par = _paragrafo_passos(titulo)
+        abertura = "**Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): "
+>       assert par.count(abertura) == 1, par
+E       AssertionError: **Alvo do 9b aberto pela sessão principal** (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): quando a sessão principal executa, ela pode abrir o alvo em segundo plano, por um controlador que mantém o SQL\*Plus aberto como STARTUP_DIAG e lhe repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6). O `@A_gera_defs.sql` é chamado pelo caminho completo, entre aspas, numa pasta nova, **vazia e local, fora do OneDrive**, que fica só com o `defs.sql`. A sessão confere o `defs.sql` (7 linhas `DEFINE`, `username` = `STARTUP_DIAG`) e passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web). **Antes de liberar o pedido**, a sessão confere, só leitura e numa sessão própria como STARTUP_DIAG, que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os campos novos. **O pedido e a aprovação continuam com o operador humano**, como na linha 9b: a sessão principal não digita o pedido nem clica no painel.
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000001883ECBC230>('**Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): ')
+E        +    where <built-in method count of str object at 0x000001883ECBC230> = '**Alvo do 9b aberto pela sessão principal** (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): quando a sessão...vação continuam com o operador humano**, como na linha 9b: a sessão principal não digita o pedido nem clica no painel.'.count
+
+tests\test_roteiros_janela.py:1837: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_pos_revisao_a1_dj4_so_no_modelo - ...
+1 failed, 145 deselected, 13 warnings in 1.26s

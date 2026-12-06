@@ -1,0 +1,11 @@
+Varredura dirigida antes do git add (1.11-pos-revisao-9b)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: pos9b_p2.diff, conferencia_p2.md, conferencia_p2_r2.md, mut_p2_a1.md, mut_p2_a1b.md, mut_p2_a1.json, mut_p2_a1b.json, p2_controle_negativo.txt, p2_pytest.txt, p2b_controle_negativo.txt, p2b_pytest.txt
+ACHADO credencial conferencia_p2.md:33
+ACHADO credencial conferencia_p2.md:35
+Resultado: 2 achado(s)
+Triagem da sessao principal: os 2 achados de credencial em conferencia_p2.md (l.33 e l.35) sao as linhas
+ficticias da sonda do conferente, marcadas como ficticias no proprio arquivo; nenhum valor real. Falso
+positivo; a conferencia e evidencia e nao foi editada (recomendacao da sessao, aceita pela regra do
+responsavel de 2026-12-05: triagem dentro de plano aprovado).
+Saidas por mutante (mut_*_M_*.txt e *_m0.txt) tinham o usuario do Windows (L57): ficam so no bruto, fora do commit.

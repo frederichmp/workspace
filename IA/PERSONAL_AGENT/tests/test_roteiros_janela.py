@@ -1822,3 +1822,43 @@ def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem
     # O filtro de contas não muda: STARTUP_DIAG nunca chama o pacote e não é excluída.
     assert consulta.count("AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');") == 1, consulta
     assert "STARTUP_DIAG" not in consulta
+
+
+# --- Plano 1.11-pos-revisao-9b, P2: A1, o alvo do 9b aberto pela sessão só no MODELO ---
+_A1_FIM_RESTRICAO = "e a sessão principal não abre nem controla o alvo."
+
+
+def test_pos_revisao_a1_dj4_so_no_modelo():
+    """A1: a sessão só abre o alvo do 9b no MODELO, conferido sem conectar pelo service do script de conexão, lido de
+    forma filtrada; em produção, o operador abre o alvo. A restrição vem antes de qualquer permissão do parágrafo."""
+    titulo = "**Alvo do 9b aberto pela sessão principal**"
+    par = _paragrafo_passos(titulo)
+    abertura = "**Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): "
+    assert par.count(abertura) == 1, par
+    restricao = par[par.index(abertura):par.index(_A1_FIM_RESTRICAO) + len(_A1_FIM_RESTRICAO)]
+    for trecho in ["antes de abrir o alvo, a sessão confere, sem conectar, que o service do `conn_startup_diag.sql` "
+                   "é o do MODELO,",
+                   # C7 restrita do P2: último `@` da única linha CONNECT, só o trecho casado e falha fechada.
+                   "por uma leitura filtrada que mostra só o identificador depois do último `@` da única linha "
+                   "`CONNECT`, nunca a linha inteira, que traz a credencial (única exceção à regra da seção Contas e "
+                   "scripts de conexão)",
+                   "o filtro mostra só o trecho casado, nunca o resto de uma substituição, e sem casamento, sem `@` ou "
+                   "com mais de uma linha `CONNECT` não mostra nada e conta como não dar para conferir;",
+                   "se não for o do MODELO, ou se não der para conferir, não abre.",
+                   "Em produção, o alvo é aberto pelo operador, como na linha 9b, " + _A1_FIM_RESTRICAO]:
+        assert restricao.count(trecho) == 1 and par.count(trecho) == 1, trecho
+    # A restrição vem logo depois da origem do DJ4 e antes de tudo o que a sessão pode fazer.
+    assert par.startswith(titulo + " (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): " + abertura), par[:200]
+    assert par.index(_A1_FIM_RESTRICAO) < par.index("mantém o SQL\\*Plus aberto")
+    assert par.index(_A1_FIM_RESTRICAO) < par.index("**Antes de liberar o pedido**")
+    # MODELO e produção só na restrição; nenhuma abertura para produção ou para a sessão fora do MODELO.
+    assert par.count("MODELO") == restricao.count("MODELO") == 3, par
+    baixo = par.lower()
+    assert baixo.count("produção") == restricao.lower().count("produção") == 1, par
+    for proibida in ["ou pela sessão", "também pode abrir", "e em produção", "fora do modelo", "pode abrir o alvo em "
+                     "produção", "salvo"]:
+        assert proibida not in baixo, proibida
+    # A linha 9b dos passos repete a restrição logo depois da referência ao parágrafo.
+    ref = "(ou pela sessão principal, em segundo plano: parágrafo " + titulo + ", abaixo da tabela) (só no MODELO)"
+    assert _p9b()[1].count(ref) == 1, _p9b()[1][:300]
+    assert _p9b()[1].count("(só no MODELO)") == 1

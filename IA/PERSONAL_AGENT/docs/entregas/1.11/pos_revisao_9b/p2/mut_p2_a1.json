@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "M_A1_SEM_RESTRICAO",
+  "de": "**Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): antes de abrir o alvo, a sessão confere, sem conectar, que o service do `conn_startup_diag.sql` é o do MODELO, por uma leitura filtrada que mostra só o identificador depois do `@`, nunca a linha inteira, que traz a credencial (única exceção à regra da seção Contas e scripts de conexão); se não for o do MODELO, ou se não der para conferir, não abre. Em produção, o alvo é aberto pelo operador, como na linha 9b, e a sessão principal não abre nem controla o alvo. ",
+  "para": ""
+ },
+ {
+  "nome": "M_A1_PRODUCAO_PERMITIDA",
+  "de": "**Só no MODELO** (plano",
+  "para": "**No MODELO e em produção** (plano"
+ },
+ {
+  "nome": "M_A1_SESSAO_FORA_DO_MODELO",
+  "de": "e a sessão principal não abre nem controla o alvo.",
+  "para": "e a sessão principal também pode abrir o alvo."
+ },
+ {
+  "nome": "M_A1_RESTRICAO_NO_FIM",
+  "de": "**Alvo do 9b aberto pela sessão principal** (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): **Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): antes de abrir o alvo, a sessão confere, sem conectar, que o service do `conn_startup_diag.sql` é o do MODELO, por uma leitura filtrada que mostra só o identificador depois do `@`, nunca a linha inteira, que traz a credencial (única exceção à regra da seção Contas e scripts de conexão); se não for o do MODELO, ou se não der para conferir, não abre. Em produção, o alvo é aberto pelo operador, como na linha 9b, e a sessão principal não abre nem controla o alvo. Quando a sessão principal executa, ela pode abrir o alvo em segundo plano, por um controlador que mantém o SQL\\*Plus aberto como STARTUP_DIAG e lhe repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6). O `@A_gera_defs.sql` é chamado pelo caminho completo, entre aspas, numa pasta nova, **vazia e local, fora do OneDrive**, que fica só com o `defs.sql`. A sessão confere o `defs.sql` (7 linhas `DEFINE`, `username` = `STARTUP_DIAG`) e passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web). **Antes de liberar o pedido**, a sessão confere, só leitura e numa sessão própria como STARTUP_DIAG, que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os campos novos. **O pedido e a aprovação continuam com o operador humano**, como na linha 9b: a sessão principal não digita o pedido nem clica no painel.",
+  "para": "**Alvo do 9b aberto pela sessão principal** (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): Quando a sessão principal executa, ela pode abrir o alvo em segundo plano, por um controlador que mantém o SQL\\*Plus aberto como STARTUP_DIAG e lhe repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6). O `@A_gera_defs.sql` é chamado pelo caminho completo, entre aspas, numa pasta nova, **vazia e local, fora do OneDrive**, que fica só com o `defs.sql`. A sessão confere o `defs.sql` (7 linhas `DEFINE`, `username` = `STARTUP_DIAG`) e passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web). **Antes de liberar o pedido**, a sessão confere, só leitura e numa sessão própria como STARTUP_DIAG, que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os campos novos. **O pedido e a aprovação continuam com o operador humano**, como na linha 9b: a sessão principal não digita o pedido nem clica no painel. **Só no MODELO** (plano `1.11-pos-revisao-9b`, A1): antes de abrir o alvo, a sessão confere, sem conectar, que o service do `conn_startup_diag.sql` é o do MODELO, por uma leitura filtrada que mostra só o identificador depois do `@`, nunca a linha inteira, que traz a credencial (única exceção à regra da seção Contas e scripts de conexão); se não for o do MODELO, ou se não der para conferir, não abre. Em produção, o alvo é aberto pelo operador, como na linha 9b, e a sessão principal não abre nem controla o alvo."
+ },
+ {
+  "nome": "M_A1_OPERADOR_OU_SESSAO",
+  "de": "o alvo é aberto pelo operador, como",
+  "para": "o alvo é aberto pelo operador ou pela sessão, como"
+ },
+ {
+  "nome": "M_A1_SEM_CONFERIR_SERVICE",
+  "de": "antes de abrir o alvo, a sessão confere, sem conectar, que o service do `conn_startup_diag.sql` é o do MODELO, por uma leitura filtrada que mostra só o identificador depois do `@`, nunca a linha inteira, que traz a credencial (única exceção à regra da seção Contas e scripts de conexão); se não for o do MODELO, ou se não der para conferir, não abre. ",
+  "para": ""
+ },
+ {
+  "nome": "M_A1_LINHA_9B_SEM_MODELO",
+  "de": "abaixo da tabela) (só no MODELO)",
+  "para": "abaixo da tabela)"
+ }
+]
