@@ -24,6 +24,8 @@ Tarefa só de leitura (revisão, diagnóstico, levantamento) pula as etapas 1, 6
 
 Revisão do coordenador (etapa 1): plano que altera o MODELO ou tem passo C7 vai ao coordenador **antes** da aprovação; os demais, ele revisa depois da execução. Regra em `docs/PROTOCOLO.md`.
 
+NÃO CONFORME de C7 só fecha com reconferência do conferente (ou do Gemini); quem corrige não fecha.
+
 Push sem confirmação (etapa 8): só quando todos os commits do envio alteram apenas arquivos sob `docs/`, nenhum deles código ou SQL. Antes, a varredura roda em chamada separada, uma por commit, com os termos da redação do 9b (e-mail, usuário, máquina, organização, aprovador, credencial, IP fora de loopback); achado para o push. Com código ou SQL, o push segue por envio, com confirmação do responsável a cada um. O mesmo vale para commit que toque `docs/PROTOCOLO.md`, `docs/PROCESSO.md` ou arquivo de memória ou de regra do agente (`CLAUDE.md`, `.claude/`). Regra em `docs/PROTOCOLO.md`.
 
 ## 2. Mapa de código de segurança
@@ -353,6 +355,7 @@ Curadas pela sessão principal ao fechar cada tarefa; entram no commit e não s�
 - **L109. Correção de backlog que não conferiu de onde vem o falso positivo (2026-12-06; 1.11-pendentes-9b, passo 4, emenda E1).** O B6 sugeria marcar as consultas da pré-checagem com um comentário e excluí-lo na 0.4. A investigação do DJ1, porém, já mostrava cursores recursivos do próprio Oracle (`/* DS_SVC */`, `KU$`), que copiam predicados e não comentários; o marcador deixaria a 0.4 acusando. → Antes de propor filtro sobre texto de cursor, separar na investigação o SQL do script do SQL recursivo, e filtrar pelo que o caso procura (aqui, a chamada), com o padrão montado de forma que não case com a própria consulta. Provar no banco com duas execuções seguidas e um controle do padrão.
 - **L110. Comando abreviado no texto quebra o teste de forma do comando (2026-12-06; 1.11-pendentes-9b, passo 3).** O DJ3 citou `streamlit run … > arquivo`, e o teste do C3 que exige todo `streamlit run` do roteiro com endereço e porta de loopback caiu. O teste estava certo. → Em texto novo de roteiro, comando com teste de forma vai completo ou é descrito sem a palavra-chave ("o comando do passo 9 seguido de …").
 - **L111. Palavra com sentido fixo no roteiro usada em outro sentido (2026-12-06; 1.11-pendentes-9b, C7 restrita do passo 3).** O DJ4 dizia que a sessão "passa no chat os 7 campos"; no roteiro, "chat" é o chat da Web, e a frase podia ser lida como a sessão digitando o pedido. O `seguranca` achou 6 mutantes que passavam. → Termo que o roteiro já usa para a interface do operador (chat, painel, cartão) não descreve a conversa com a sessão; o teste conta a palavra no parágrafo e exige que o parágrafo termine na frase de vedação (`endswith`).
+- **L112. NÃO CONFORME fechado por quem corrigiu (2026-12-06; 1.11-pendentes-9b, passo 3; achado A3 da revisão posterior do coordenador).** O C7 do passo 3 deu NÃO CONFORME; a sessão aplicou a mudança mínima proposta e fechou "sem nova C7, porque a correção é o texto da conferência" (`GOVERNANCA_LOG`, passo 3 do `1.11-pendentes-9b`). → O NÃO CONFORME volta ao conferente, ou ao Gemini, sobre o diff da correção, antes do commit. → No log, NÃO CONFORME seguido de "aplicado" sem conferência posterior registrada.
 
 ## 8. Abertura de chat (para o responsável)
 
