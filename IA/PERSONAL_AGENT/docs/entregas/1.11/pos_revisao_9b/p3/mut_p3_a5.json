@@ -1,0 +1,27 @@
+[
+ {
+  "nome": "M_A5_QUALQUER_PYTHON",
+  "de": "**primeiro o `python.exe` do `app.py`** que é dono do listener da 8501 (o `OwningProcess` do (2) do aborto do 9b; pode haver dois, o lançador e o filho),",
+  "para": "**primeiro o `python.exe` do `app.py`**,"
+ },
+ {
+  "nome": "M_A5_OUTRA_PORTA",
+  "de": "que é dono do listener da 8501",
+  "para": "que é dono do listener da 8502"
+ },
+ {
+  "nome": "M_A5_STDOUT_SEM_PASTA",
+  "de": ", gravado na pasta da janela, `docs/entregas/1.11/sqlv2/janela/` da linha **Saídas brutas**,",
+  "para": ","
+ },
+ {
+  "nome": "M_A5_STDOUT_ONEDRIVE",
+  "de": "gravado na pasta da janela, `docs/entregas/1.11/sqlv2/janela/` da linha **Saídas brutas**,",
+  "para": "gravado em qualquer pasta,"
+ },
+ {
+  "nome": "M_A5_SEM_L57",
+  "de": " e redigido pela L57 antes de qualquer commit)",
+  "para": ")"
+ }
+]

@@ -1862,3 +1862,25 @@ def test_pos_revisao_a1_dj4_so_no_modelo():
     ref = "(ou pela sessão principal, em segundo plano: parágrafo " + titulo + ", abaixo da tabela) (só no MODELO)"
     assert _p9b()[1].count(ref) == 1, _p9b()[1][:300]
     assert _p9b()[1].count("(só no MODELO)") == 1
+
+
+# --- Plano 1.11-pos-revisao-9b, P3: A5 (R1 e R4 da conferência do passo 3 do 1.11-pendentes-9b) ---
+def test_pos_revisao_a5_dj3_dono_do_listener_e_pasta_do_stdout():
+    """A5: o python.exe que para primeiro é o dono do listener da 8501 (pode haver dois), e o j9_web_stdout.txt fica
+    na pasta da janela, redigido pela L57 antes de qualquer commit."""
+    par = _paragrafo_passos("**Saída da Web redirecionada a arquivo**")
+    dono = ("parar **primeiro o `python.exe` do `app.py`** que é dono do listener da 8501 (o `OwningProcess` do (2) do "
+            "aborto do 9b; pode haver dois, o lançador e o filho), conferido pela linha de comando")
+    assert par.count(dono) == 1, par
+    assert par.count("dono do listener da 8501") == 1 and par.count("`OwningProcess`") == 1, par
+    assert par.index("dono do listener da 8501") < par.index("e só depois o `pwsh`")
+    stdout = ("(o comando do passo 9 seguido de `> j9_web_stdout.txt`, gravado na pasta da janela, "
+              "`docs/entregas/1.11/sqlv2/janela/` da linha **Saídas brutas**, e redigido pela L57 antes de qualquer "
+              "commit)")
+    assert par.count(stdout) == 1, par
+    assert par.count("j9_web_stdout.txt") == 1 and par.count("redigido pela L57") == 1, par
+    # A pasta citada é a da linha Saídas brutas do topo do roteiro.
+    assert "- **Saídas brutas:** em `docs/entregas/1.11/sqlv2/janela/`" in _ler_roteiro()
+    # Nada depois da frase final abre exceção (MS5 da C7 do passo 3), e o texto novo não escreve o comando (L110).
+    assert par.endswith("Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).")
+    assert "streamlit run" not in par

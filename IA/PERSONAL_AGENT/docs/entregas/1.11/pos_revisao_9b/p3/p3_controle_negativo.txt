@@ -1,0 +1,27 @@
+base: 55e5e69 (git archive) + tests/test_roteiros_janela.py do working tree
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_pos_revisao_a5_dj3_dono_do_listener_e_pasta_do_stdout __________
+
+    def test_pos_revisao_a5_dj3_dono_do_listener_e_pasta_do_stdout():
+        """A5: o python.exe que para primeiro é o dono do listener da 8501 (pode haver dois), e o j9_web_stdout.txt fica
+        na pasta da janela, redigido pela L57 antes de qualquer commit."""
+        par = _paragrafo_passos("**Saída da Web redirecionada a arquivo**")
+        dono = ("parar **primeiro o `python.exe` do `app.py`** que é dono do listener da 8501 (o `OwningProcess` do (2) do "
+                "aborto do 9b; pode haver dois, o lançador e o filho), conferido pela linha de comando")
+>       assert par.count(dono) == 1, par
+E       AssertionError: **Saída da Web redirecionada a arquivo** (plano `1.11-pendentes-9b`, DJ3 da janela de 2026-12-06; L105): quando a sessão principal sobe a Web num `pwsh` com a saída redirecionada (o comando do passo 9 seguido de `> j9_web_stdout.txt`), o banner só é gravado quando o arquivo fecha, e `PYTHONUNBUFFERED=1` não basta. Para parar essa Web (aborto do 9b, fim do 9b ou passo 1 da seção Rollback), parar **primeiro o `python.exe` do `app.py`**, conferido pela linha de comando como no (2) do aborto do 9b, e só depois o `pwsh`, que então fecha o arquivo. Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x0000029CB9053850>('parar **primeiro o `python.exe` do `app.py`** que é dono do listener da 8501 (o `OwningProcess` do (2) do aborto do 9b; pode haver dois, o lançador e o filho), conferido pela linha de comando')
+E        +    where <built-in method count of str object at 0x0000029CB9053850> = '**Saída da Web redirecionada a arquivo** (plano `1.11-pendentes-9b`, DJ3 da janela de 2026-12-06; L105): quando a ses...orto do 9b, e só depois o `pwsh`, que então fecha o arquivo. Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).'.count
+
+tests\test_roteiros_janela.py:1874: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_pos_revisao_a5_dj3_dono_do_listener_e_pasta_do_stdout
+1 failed, 146 deselected, 13 warnings in 1.46s
