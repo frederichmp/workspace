@@ -1,0 +1,78 @@
+
+OWNER
+--------------------------------------------------------------------------------------------------------------------------------
+NAME                                                                                                                             TYPE
+-------------------------------------------------------------------------------------------------------------------------------- ------------------
+OPS_OWNER
+PKG_OPS_KILL                                                                                                                     PACKAGE BODY
+
+
+
+GRANTEE                                                                                                                          PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+STARTUP_KILL                                                                                                                     EXECUTE
+
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+DBA
+DV_REALM_OWNER
+EXP_FULL_DATABASE
+IMP_FULL_DATABASE
+OUTLN
+SYS
+WMSYS
+
+7 rows selected.
+
+
+USERNAME                                                                                                                         ACCOUNT_STATUS
+-------------------------------------------------------------------------------------------------------------------------------- --------------------------------
+OUTLN                                                                                                                            EXPIRED & LOCKED
+STARTUPADMIN                                                                                                                     OPEN
+SYS                                                                                                                              OPEN
+SYSTEM                                                                                                                           OPEN
+WMSYS                                                                                                                            EXPIRED & LOCKED
+
+
+GRANTEE                                                                                                                          PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+OPS_OWNER                                                                                                                        ALTER SYSTEM
+OPS_OWNER                                                                                                                        CREATE PROCEDURE
+OPS_OWNER                                                                                                                        CREATE SESSION
+OPS_OWNER                                                                                                                        CREATE TABLE
+STARTUP_DIAG                                                                                                                     CREATE SESSION
+STARTUP_KILL                                                                                                                     CREATE SESSION
+
+6 rows selected.
+
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+GRANTED_ROLE
+--------------------------------------------------------------------------------------------------------------------------------
+STARTUP_DIAG
+SELECT_CATALOG_ROLE
+
+
+
+no rows selected
+
+
+no rows selected
+
+
+no rows selected
+
+
+CURSORES_GV_SQL
+---------------
+           7075
+
+ WHERE UPPER(TRANSLATE(sql_fulltext, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ' || CHR(34), 'x'))
+                       *
+ERROR at line 2:
+ORA-22835: Buffer too small for CLOB to CHAR or BLOB to RAW conversion (actual: 5296, maximum: 4000)
+Help: https://docs.oracle.com/error-help/db/ora-22835/
+
+

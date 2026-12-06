@@ -55,8 +55,12 @@ SELECT job, log_user FROM dba_jobs
 --     de linha), nao qualquer mencao ao pacote. O padrao e montado por concatenacao para nao casar com o texto
 --     desta consulta; as demais consultas desta pre-checagem e o SQL recursivo delas (DS_SVC, KU$) nunca trazem
 --     a chamada. Nenhuma conta e excluida alem de STARTUP_KILL e STARTUPADMIN: STARTUP_DIAG nunca chama o pacote.
+--     A2 (plano 1.11-pos-revisao-9b, emenda E1): a coluna e o sql_fulltext, porque o sql_text guarda so os 1000
+--     primeiros caracteres; os brancos e a aspa dupla (CHR(34), identificadores entre aspas) saem por REPLACE
+--     encadeado, porque o TRANSLATE converte o CLOB em VARCHAR2 e da ORA-22835 acima de 4000 caracteres.
+--     Em producao, a 0.4 e so indicio: o gv$sql ve apenas o que ainda esta no shared pool.
 SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql
- WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))
+ WHERE UPPER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(sql_fulltext, CHR(9)), CHR(10)), CHR(13)), ' '), CHR(34)))
        LIKE '%PKG' || '\_OPS\_KILL.KILL\_SESSION%' ESCAPE '\'
    AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');
 -- 0.5 Privilegios de sistema do OPS_OWNER (documentar; ALTER SYSTEM nao esta em db/ops_kill.sql)

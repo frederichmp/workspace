@@ -1,0 +1,51 @@
+base: 55e5e69 (git archive) + tests/test_roteiros_janela.py do working tree
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem _
+
+    def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem():
+        """B6 (DJ1): a 0.4 procura PKG_OPS_KILL.KILL_SESSION, com o padrão montado por concatenação; nenhuma consulta da
+        pré-checagem, nem a própria 0.4, traz a chamada; o filtro de contas não exclui STARTUP_DIAG."""
+        sql = _ler(_PRE_CHECAGEM)
+        bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+        consulta = _sem_comentarios(bloco).strip()
+        assert consulta.startswith("SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql") and consulta.endswith(";")
+>       assert consulta.count(_TRANSLATE_04) == 1, consulta
+E       AssertionError: SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql
+E          WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))
+E                LIKE '%PKG' || '\_OPS\_KILL.KILL\_SESSION%' ESCAPE '\'
+E            AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002588182BC30>("UPPER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(sql_fulltext, CHR(9)), CHR(10)), CHR(13)), ' '), CHR(34)))")
+E        +    where <built-in method count of str object at 0x000002588182BC30> = "SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql\n WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) |...G' || '\\_OPS\\_KILL.KILL\\_SESSION%' ESCAPE '\\'\n   AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');".count
+
+tests\test_roteiros_janela.py:1806: AssertionError
+________________ test_pos_revisao_a2_0_4_aspas_e_sql_fulltext _________________
+
+    def test_pos_revisao_a2_0_4_aspas_e_sql_fulltext():
+        """A2: a 0.4 lê o sql_fulltext (o sql_text guarda só 1000 caracteres) e tira a aspa dupla antes de procurar a
+        chamada; casa a chamada com identificadores entre aspas e a que vem depois do caractere 1000. Emenda E1: a limpeza
+        é por REPLACE encadeado, porque o TRANSLATE dá ORA-22835 em CLOB acima de 4000 caracteres."""
+        sql = _ler(_PRE_CHECAGEM)
+        bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+        consulta = _sem_comentarios(bloco).strip()
+>       assert consulta.count("sql_fulltext") == 1 and "sql_text" not in consulta, consulta
+E       AssertionError: SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql
+E          WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))
+E                LIKE '%PKG' || '\_OPS\_KILL.KILL\_SESSION%' ESCAPE '\'
+E            AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');
+E       assert (0 == 1)
+E        +  where 0 = <built-in method count of str object at 0x0000025881BEC3F0>('sql_fulltext')
+E        +    where <built-in method count of str object at 0x0000025881BEC3F0> = "SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql\n WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) |...G' || '\\_OPS\\_KILL.KILL\\_SESSION%' ESCAPE '\\'\n   AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');".count
+
+tests\test_roteiros_janela.py:1900: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem
+FAILED tests/test_roteiros_janela.py::test_pos_revisao_a2_0_4_aspas_e_sql_fulltext
+2 failed, 146 deselected, 13 warnings in 1.31s

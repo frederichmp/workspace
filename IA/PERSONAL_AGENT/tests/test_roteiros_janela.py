@@ -1785,12 +1785,15 @@ def test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano():
 
 
 # --- Plano 1.11-pendentes-9b, passo 4 com a emenda E1: B6, a 0.4 da pre_checagem.sql ---
-_TRANSLATE_04 = "UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))"
+# Plano 1.11-pos-revisao-9b, P4 (A2, emenda E1): a expectativa muda de TRANSLATE sobre sql_text para REPLACE
+# encadeado sobre sql_fulltext, com o CHR(34) (aspa dupla); o TRANSLATE dá ORA-22835 em CLOB acima de 4000.
+_TRANSLATE_04 = ("UPPER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(sql_fulltext, CHR(9)), CHR(10)), CHR(13)), ' '), "
+                 "CHR(34)))")
 
 
 def _sem_brancos(texto):
-    """O que o TRANSLATE da 0.4 faz: tira tab, quebra de linha e espaço; o UPPER vem junto."""
-    return "".join(c for c in texto if c not in "\t\n\r ").upper()
+    """O que a 0.4 faz antes do LIKE: tira tab, quebra de linha, espaço e aspa dupla (A2); o UPPER vem junto."""
+    return "".join(c for c in texto if c not in "\t\n\r \"").upper()
 
 
 def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem():
@@ -1884,3 +1887,27 @@ def test_pos_revisao_a5_dj3_dono_do_listener_e_pasta_do_stdout():
     # Nada depois da frase final abre exceção (MS5 da C7 do passo 3), e o texto novo não escreve o comando (L110).
     assert par.endswith("Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).")
     assert "streamlit run" not in par
+
+
+# --- Plano 1.11-pos-revisao-9b, P4: A2, a 0.4 com aspas e sql_fulltext ---
+def test_pos_revisao_a2_0_4_aspas_e_sql_fulltext():
+    """A2: a 0.4 lê o sql_fulltext (o sql_text guarda só 1000 caracteres) e tira a aspa dupla antes de procurar a
+    chamada; casa a chamada com identificadores entre aspas e a que vem depois do caractere 1000. Emenda E1: a limpeza
+    é por REPLACE encadeado, porque o TRANSLATE dá ORA-22835 em CLOB acima de 4000 caracteres."""
+    sql = _ler(_PRE_CHECAGEM)
+    bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+    consulta = _sem_comentarios(bloco).strip()
+    assert consulta.count("sql_fulltext") == 1 and "sql_text" not in consulta, consulta
+    assert "TRANSLATE" not in consulta.upper(), consulta
+    limpeza = consulta[consulta.index("UPPER(REPLACE("):consulta.index("LIKE")]
+    assert limpeza.count("REPLACE(") == 5 and limpeza.count("CHR(34)") == 1, limpeza
+    assert consulta.count("CHR(34)") == 1, consulta  # só na limpeza, não no padrão do LIKE
+    # O comentário diz que, em produção, a 0.4 é só indício.
+    assert "Em producao, a 0.4 e so indicio" in bloco, bloco
+    chamada = "PKG_OPS_KILL.KILL_SESSION"
+    aspas = 'BEGIN "OPS_OWNER"."PKG_OPS_KILL"."KILL_SESSION"(1, 2, 3, 4); END;'
+    assert chamada not in aspas.upper() and chamada in _sem_brancos(aspas)
+    longo = "x" * 1200 + " BEGIN pkg_ops_kill.kill_session(1, 2, 3, 4); END;"
+    assert chamada not in _sem_brancos(longo[:1000]) and chamada in _sem_brancos(longo)
+    # Nenhuma consulta do arquivo, inclusive a 0.4, traz a chamada depois da limpeza nova.
+    assert chamada not in _sem_brancos(_sem_comentarios(sql))

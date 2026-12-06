@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-pos-revisao-9b)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: pos9b_p4.diff, a2_clob_investigacao.sql, a2_clob_investigacao.txt, a2_controle_padrao.sql, a2_controle_padrao.txt, a2_run1_translate_ora22835_pre_parte1.txt, a2_run2_translate_ora22835_pre_parte1.txt, a2e1_controle_padrao.sql, a2e1_controle_padrao.txt, a2e1_run1_pre_parte1.txt, a2e1_run1_stdout.txt, a2e1_run2_pre_parte1.txt, a2e1_run2_stdout.txt, mut_p4_a2.json, mut_p4_a2.md, mut_p4_a2e1.json, mut_p4_a2e1.md, p4_controle_negativo_translate.txt, p4_pytest_translate.txt, p4e1_controle_negativo.txt, p4e1_pytest.txt, sha256_aprovados.txt
+Resultado: sem achado

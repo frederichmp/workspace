@@ -1,0 +1,72 @@
+[
+ {
+  "nome": "M_A2_SEM_ASPAS_NO_TRANSLATE",
+  "de": " || ' ' || CHR(34), 'x'))",
+  "para": " || ' ', 'x'))"
+ },
+ {
+  "nome": "M_A2_VOLTA_A_SQL_TEXT",
+  "de": "TRANSLATE(sql_fulltext,",
+  "para": "TRANSLATE(sql_text,"
+ },
+ {
+  "nome": "M_A2_ASPAS_FORA_DO_TRANSLATE",
+  "de": "|| ' ' || CHR(34), 'x'))\n       LIKE '%PKG' || '\\_OPS",
+  "para": "|| ' ', 'x'))\n       LIKE '%PKG' || CHR(34) || '\\_OPS"
+ },
+ {
+  "nome": "M_A2_SEM_NOTA_DE_PRODUCAO",
+  "de": " Em producao, a 0.4 e so indicio: o gv$sql ve apenas o que ainda esta no shared pool.",
+  "para": ""
+ },
+ {
+  "nome": "M_B6_LITERAL_INTEIRO",
+  "de": "'%PKG' || '\\_OPS\\_KILL.KILL\\_SESSION%'",
+  "para": "'%PKG\\_OPS\\_KILL.KILL\\_SESSION%'"
+ },
+ {
+  "nome": "M_B6_SEM_ESCAPE",
+  "de": " ESCAPE '\\'",
+  "para": ""
+ },
+ {
+  "nome": "M_B6_SUBLINHADO_CURINGA",
+  "de": "'\\_OPS\\_KILL.KILL\\_SESSION%'",
+  "para": "'_OPS_KILL.KILL_SESSION%'"
+ },
+ {
+  "nome": "M_B6_EXCLUI_DIAG",
+  "de": "NOT IN ('STARTUP_KILL', 'STARTUPADMIN');",
+  "para": "NOT IN ('STARTUP_KILL', 'STARTUPADMIN', 'STARTUP_DIAG');"
+ },
+ {
+  "nome": "M_B6_VOLTA_A_MENCAO",
+  "de": "LIKE '%PKG' || '\\_OPS\\_KILL.KILL\\_SESSION%' ESCAPE '\\'",
+  "para": "LIKE '%PKG_OPS_KILL%'"
+ },
+ {
+  "nome": "M_B6_SEM_TRANSLATE",
+  "de": "UPPER(TRANSLATE(sql_fulltext, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ' || CHR(34), 'x'))",
+  "para": "UPPER(sql_fulltext)"
+ },
+ {
+  "nome": "M_B6_SO_ESPACO",
+  "de": "'x' || CHR(9) || CHR(10) || CHR(13) || ' ' || CHR(34), 'x'",
+  "para": "'x' || ' ' || CHR(34), 'x'"
+ },
+ {
+  "nome": "M_B6_OUTRA_PROCEDURE",
+  "de": "KILL.KILL\\_SESSION%'",
+  "para": "KILL.KILL\\_SESSAO%'"
+ },
+ {
+  "nome": "M_B6_SEM_FILTRO_DE_CONTA",
+  "de": "\n   AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');",
+  "para": ";"
+ },
+ {
+  "nome": "M_B6_CHAMADA_NUMA_CONSULTA",
+  "de": "SELECT privilege FROM dba_sys_privs WHERE grantee = 'OPS_OWNER';",
+  "para": "SELECT privilege FROM dba_sys_privs WHERE grantee = 'OPS_OWNER' AND 'PKG_OPS_KILL.KILL_SESSION' IS NOT NULL;"
+ }
+]

@@ -1,0 +1,22 @@
+
+CONTA                          HORA
+------------------------------ -------------------
+STARTUP_DIAG                   2026-12-06 20:18:13
+
+1 row selected.
+
+
+CASO                                     RESULTADO  ESPERADO   COMO_SQL_TEXT ESPERADO_SQL_TEXT
+---------------------------------------- ---------- ---------- ------------- -----------------
+chamada com dono                         CASA       CASA       CASA          CASA
+chamada com quebra antes do ponto        CASA       CASA       CASA          CASA
+chamada com tab e espaco                 CASA       CASA       CASA          CASA
+0.1 da pre-checagem                      NAO CASA   NAO CASA   NAO CASA      NAO CASA
+S1 da pre-checagem                       NAO CASA   NAO CASA   NAO CASA      NAO CASA
+texto da propria 0.4                     NAO CASA   NAO CASA   NAO CASA      NAO CASA
+outro pacote parecido                    NAO CASA   NAO CASA   NAO CASA      NAO CASA
+A2: identificadores entre aspas          CASA       CASA       CASA          CASA
+A2: chamada depois do caractere 1000     CASA       CASA       NAO CASA      NAO CASA
+
+9 rows selected.
+

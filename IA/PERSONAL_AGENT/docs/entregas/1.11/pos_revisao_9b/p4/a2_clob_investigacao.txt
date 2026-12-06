@@ -1,0 +1,44 @@
+
+CONTA                          HORA
+------------------------------ -------------------
+STARTUP_DIAG                   2026-12-06 20:28:54
+
+1 row selected.
+
+== C1: UPPER(TRANSLATE(clob, ..., 'x')) LIKE (forma aprovada)
+SELECT CASE WHEN UPPER(TRANSLATE(c, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ' || CHR(34), 'x'))
+                                 *
+ERROR at line 1:
+ORA-22835: Buffer too small for CLOB to CHAR or BLOB to RAW conversion (actual: 5247, maximum: 4000)
+Help: https://docs.oracle.com/error-help/db/ora-22835/
+
+
+== C2: UPPER(REPLACE encadeado (tab, LF, CR, espaco, aspa)) LIKE
+
+C2
+--------
+CASA
+
+1 row selected.
+
+== C2b: a mesma forma C2, chamada no inicio (controle de que casa em texto curto)
+
+C2B
+--------
+CASA
+
+1 row selected.
+
+== C2c: a mesma forma C2, outro pacote parecido (esperado NAO CASA)
+
+C2C
+--------
+NAO CASA
+
+1 row selected.
+
+== C3: a forma C2 sobre o gv$sql inteiro, com o tempo (esperado: no rows; so leitura)
+
+no rows selected
+
+Elapsed: 00:00:00.53
