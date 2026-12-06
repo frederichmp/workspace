@@ -1,0 +1,7 @@
+
+   INST_ID	  SID	 SERIAL# USERNAME			STATUS	 LOGON
+---------- ---------- ---------- ------------------------------ -------- -------------------
+	 1	  307	     932 STARTUP_DIAG			INACTIVE 2026-12-06 11:05:55
+
+1 row selected.
+

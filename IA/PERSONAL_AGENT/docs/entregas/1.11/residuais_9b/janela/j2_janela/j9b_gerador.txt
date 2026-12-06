@@ -1,0 +1,5 @@
+r_s3_defs.sql gerado a partir de: linha 4, fase=RESULTADO, timestamp (log, UTC)=2026-12-06T15:02:58.977479+00:00, hora local=2026-12-06 12:02:58 -03:00, resultado_banco=ENCERRADA, resultado_desconhecido=False
+DEFINE ref = c4fbdc5dc2be4bfd829dfb13e0eed5e1
+DEFINE inst_id = 1
+DEFINE sid = 307
+DEFINE serial = 932

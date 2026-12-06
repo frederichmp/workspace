@@ -1,0 +1,4 @@
+== 2026-12-06T11:03:51.6945521-03:00 Get-NetTCPConnection -State Listen -LocalPort 8501
+listeners: 1
+127.0.0.1:8501 processo python.exe app.py na linha de comando: True
+erros: []

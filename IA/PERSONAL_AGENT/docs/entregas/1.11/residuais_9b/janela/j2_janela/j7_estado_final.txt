@@ -1,0 +1,7 @@
+== J7 estado final 2026-12-06T12:08:14.6466104-03:00
+processos da CLI ou da Web: 0
+sqlplus abertos: 0
+listeners 8501: 0
+OPS_KILL_PKG_VERSAO User=[] Machine=[] shell=[]
+ORACLE_SANDBOX User=[] Machine=[] shell=[]
+PKG: v1 (jrb_5_estado.txt: VALID, 4 argumentos, DBA_ERRORS 0, grant so STARTUP_KILL)

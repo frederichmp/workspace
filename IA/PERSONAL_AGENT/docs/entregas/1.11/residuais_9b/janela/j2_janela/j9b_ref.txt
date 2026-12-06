@@ -1,0 +1,8 @@
+
+hora_utc_gravada : 2026-12-06T15:02:57.608460+00:00
+hora_local       : 2026-12-06 12:02:57 -03:00
+ref              : c4fbdc5dc2be4bfd829dfb13e0eed5e1
+inst_id          : 1
+sid              : 307
+serial           : 932
+

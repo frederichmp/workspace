@@ -1,0 +1,138 @@
+
+CONTA
+------------------------------
+STARTUPADMIN
+
+DEFINE t0 = "2026-12-06 10:52:29.459870"
+t0.sql gravado na pasta atual. Anotar o valor abaixo no j_veredito.md:
+DEFINE T0	       = "2026-12-06 10:52:29.459870" (CHAR)
+
+INICIO_JANELA
+---------------------------------------------------------------------------
+06-DEC-26 10.52.29.592044 AM -03:00
+
+1 row selected.
+
+
+Session altered.
+
+
+Package created.
+
+
+Package body created.
+
+No errors.
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+
+OBJECT_TYPE		STATUS
+----------------------- -------
+PACKAGE BODY		VALID
+PACKAGE 		VALID
+
+2 rows selected.
+
+
+  POSITION
+----------
+ARGUMENT_NAME
+--------------------------------------------------------------------------------
+DATA_TYPE		       IN_OUT
+------------------------------ ---------
+OVERLOAD				 D
+---------------------------------------- -
+	 1
+P_INST_ID
+NUMBER			       IN
+					 N
+
+	 2
+P_SID
+NUMBER			       IN
+					 N
+
+	 3
+P_SERIAL
+NUMBER			       IN
+					 N
+
+	 4
+P_USERNAME_ESPERADO
+VARCHAR2		       IN
+					 N
+
+	 5
+P_PROGRAM_ESPERADO
+VARCHAR2		       IN
+					 N
+
+	 6
+P_MACHINE_ESPERADO
+VARCHAR2		       IN
+					 N
+
+	 7
+P_LOGON_TIME_ESPERADO
+DATE			       IN
+					 N
+
+	 8
+P_REF_APROVACAO
+VARCHAR2		       IN
+					 N
+
+	 9
+P_STATUS
+VARCHAR2		       OUT
+					 N
+
+
+9 rows selected.
+
+
+GRANTEE
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+STARTUP_KILL
+EXECUTE
+
+
+1 row selected.
+
+
+CODIGO
+--------------------------------------------------------------------------------
+    LINHAS
+----------
+ALVO_AUSENTE_NO_KILL
+	 1
+
+ERRO_PRE_KILL
+	 1
+
+
+2 rows selected.
+
+
+LINHAS_V_PODE_ENCERRAR
+----------------------
+		     4
+
+1 row selected.
+
+
+FIM_PARTE2
+---------------------------------------------------------------------------
+06-DEC-26 10.52.30.815967 AM -03:00
+
+1 row selected.
+

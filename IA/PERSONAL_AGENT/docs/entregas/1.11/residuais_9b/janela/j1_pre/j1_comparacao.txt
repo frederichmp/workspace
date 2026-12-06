@@ -1,0 +1,1 @@
+IGUAIS (blocos de pacote, cabeçalho DBMS_METADATA normalizado): 491 lexemas

@@ -1,0 +1,59 @@
+
+CONTA			       HORA
+------------------------------ ---------------------------------------------------------------------------
+STARTUPADMIN		       06-DEC-26 12.06.16.754513 PM -03:00
+
+Instalacao atual do pacote:
+
+OBJECT_TYPE		STATUS	LAST_DDL_TIME
+----------------------- ------- -------------------
+PACKAGE BODY		VALID	2026-12-06 10:52:29
+PACKAGE 		VALID	2026-12-06 10:52:29
+
+Inicio da lista: o t0 da rodada (t0.sql) quando existe; sem ele, a ancora (MAX de LAST_DDL_TIME de PKG_OPS_KILL).
+Sem t0, DDL no pacote (permissoes, recompilacao manual ou automatica) ou rollback DEPOIS da tentativa movem a
+ancora e a tentativa some da lista (roteiro_janela.md).
+old   1: SELECT CASE WHEN '&t0' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+new   1: SELECT CASE WHEN '2026-12-06 10:52:29.459870' = 'NAO_DEFINIDO' THEN 'ANCORA LAST_DDL_TIME (sem t0.sql)' ELSE 'T0 (t0.sql)' END AS referencia,
+old   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   2:	TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-12-06 10:52:29.459870', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+
+REFERENCIA			   INICIO_DA_LISTA	      ANCORA
+---------------------------------- -------------------------- -------------------
+T0 (t0.sql)			   2026-12-06 10:52:29.459870 2026-12-06 10:52:29
+
+Tentativas desde o inicio da lista, com a conclusao de cada uma (nenhuma linha: o pacote nao registrou a chamada):
+old   1: SELECT TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+new   1: SELECT TO_CHAR(NVL(TO_TIMESTAMP(NULLIF('2026-12-06 10:52:29.459870', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'), (SELECT MAX(o.last_ddl_time) FROM sys.dba_objects o WHERE o.owner = 'OPS_OWNER' AND o.object_name = 'PKG_OPS_KILL')), 'YYYY-MM-DD HH24:MI:SS.FF6') AS inicio_da_lista,
+old  17:  WHERE a.dt_evento >= NVL(TO_TIMESTAMP(NULLIF('&t0', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'),
+new  17:  WHERE a.dt_evento >= NVL(TO_TIMESTAMP(NULLIF('2026-12-06 10:52:29.459870', 'NAO_DEFINIDO'), 'YYYY-MM-DD HH24:MI:SS.FF6'),
+
+INICIO_DA_LISTA 	   DT_EVENTO		      SOLICITANTE	  INST_ID	 SID  SERIAL_NO STATUS_CODIGO	       CAMPOS_DIVERGENTES	REF_APROVACAO			 SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO								MENSAGEM
+-------------------------- -------------------------- ---------------- ---------- ---------- ---------- ---------------------- ------------------------ -------------------------------- --------------- ------------- ------------------------------------------------------------------------ ------------------------------------------------------------
+2026-12-06 10:52:29.459870 2026-12-06 10:53:21.124509 STARTUP_KILL		1	 277	  42702 ENCERRADA					5eac54ef1dcf4648ab65bf7e360b02f8	       0	       ENCERRADA
+2026-12-06 10:52:29.459870 2026-12-06 10:53:26.732789 STARTUP_KILL		1	 277	  29766 ENCERRADA					0c99963a984f4d78b38a9d600883d176	       0	       ENCERRADA
+2026-12-06 10:52:29.459870 2026-12-06 10:53:28.522022 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				e492e763c82746578ca93b26e5bfae3b	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:31.614545 STARTUP_KILL		1	 277	  28963 USUARIO_PROTEGIDO				c6417d8bff8640d28c99dae2bfdea45d	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:38.030325 STARTUP_KILL		1	 277	  10535 ALVO_DIVERGENTE        PROGRAM			db7a5f90d6254dbc822a09a386fb9494	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho	divergente: PROGRAM | esperado:
+																																				program=T3_PROGRAMA_DIVERGENTE
+
+2026-12-06 10:52:29.459870 2026-12-06 10:53:40.444692 STARTUP_KILL		1	 277	  15625 ALVO_DIVERGENTE        LOGON_TIME		54e8a192004f47b1a36186a2e7f279c3	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho	divergente: LOGON_TIME | esperado: logon_time=2026-12-06
+																																				10:53:38
+
+2026-12-06 10:52:29.459870 2026-12-06 10:53:42.974635 STARTUP_KILL		1	 277	  27499 ALVO_DIVERGENTE        PROGRAM			293a54a527244547808dbb9c2ed45344	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho	divergente: PROGRAM | esperado: program=<null>
+2026-12-06 10:52:29.459870 2026-12-06 10:53:45.475525 STARTUP_KILL		1	 277	  57685 ALVO_DIVERGENTE        MACHINE			b2fa920a6f9b4eb18a6a0985d08515dc	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho	divergente: MACHINE | esperado: machine=<null>
+2026-12-06 10:52:29.459870 2026-12-06 10:53:47.564471 STARTUP_KILL		1     999999	      1 PARAM_INVALIDO					23d39024881746b78e369399ce9fb368	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:48.772242 STARTUP_KILL		1     999999	      1 PARAM_INVALIDO					89183a223962401080a819c0da9a9c62	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:49.992474 STARTUP_KILL		1     999999	      1 PARAM_INVALIDO					e6e71d284b8446e4887e47467922026a	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:51.251427 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				6de789d2bdce4b20bce779ee4f2ed494	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:52.589557 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				0e6bb6ccae0341b6b82556351e5e522e	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:54.080791 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				610e611690f14ce8b6ee3c282ffe0856	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:55.334399 STARTUP_KILL		1     999999	      1 PARAM_INVALIDO					F5AE245E338C4BFF978D29B6DA358365	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:57.176214 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				ae27fecd185046eca1264a374c3904af	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 10:53:58.905098 STARTUP_KILL		1     999999	      1 ALVO_NAO_ENCONTRADO				39ed611750c24ab090b661f705cc4014	       0	       NAO ENCERRADA PELO PACOTE (recusa); sessao ja ausente por outro caminho
+2026-12-06 10:52:29.459870 2026-12-06 12:02:58.614015 STARTUP_KILL		1	 307	    932 ENCERRADA					c4fbdc5dc2be4bfd829dfb13e0eed5e1	       0	       ENCERRADA
+
+18 rows selected.
+
+Leitura: a tentativa do passo 7 (ou do B_chama.sql) e a ultima, com solicitante STARTUP_KILL.
+Nenhuma linha depois de um resultado desconhecido: tratar como NAO ENCERRADA, conferir a sessao e decidir.

@@ -1,0 +1,6 @@
+== rollback passo 1 (gate desligado) 2026-12-06T12:06:14.8133658-03:00
+processos da CLI ou da Web: 0
+perfil User=[] Machine=[] shell=[]
+Test-Path src\main.py: True
+Select-String settings.json: 0 ocorrencias
+listeners 8501: 0

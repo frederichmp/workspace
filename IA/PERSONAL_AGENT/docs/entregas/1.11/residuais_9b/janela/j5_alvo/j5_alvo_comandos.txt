@@ -1,0 +1,3 @@
+SET FEEDBACK ON
+SELECT 1 FROM dual;
+exit

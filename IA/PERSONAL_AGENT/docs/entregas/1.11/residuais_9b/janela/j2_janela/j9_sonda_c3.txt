@@ -1,0 +1,5 @@
+== 2026-12-06T11:04:06.1737996-03:00 sonda C3 em 127.0.0.1:8501/_stcore/stream
+Host 127.0.0.1:8501 -> HTTP/1.1 101 Switching Protocols
+Host localhost:8501 -> HTTP/1.1 101 Switching Protocols
+Host evil.example:8501 -> HTTP/1.1 403 Forbidden
+Host 127.0.0.1.evil.example:8501 -> HTTP/1.1 403 Forbidden

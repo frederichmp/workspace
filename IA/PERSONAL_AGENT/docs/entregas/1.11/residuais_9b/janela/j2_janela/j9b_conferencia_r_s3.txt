@@ -1,0 +1,30 @@
+
+CONTA                          HORA                                                                                                                                                                                                                       
+------------------------------ ---------------------------------------------------------------------------                                                                                                                                                
+STARTUPADMIN                   06-DEC-26 12.05.27.012216 PM -03:00                                                                                                                                                                                        
+
+Valores conferidos (ref, inst_id, sid, serial):
+DEFINE REF             = "c4fbdc5dc2be4bfd829dfb13e0eed5e1" (CHAR)
+DEFINE INST_ID         = "1" (CHAR)
+DEFINE SID             = "307" (CHAR)
+DEFINE SERIAL          = "932" (CHAR)
+1) Linha(s) de auditoria da intervencao:
+
+DT_EVENTO           STATUS_CODIGO                            CAMPOS_DIVERGENTES                                                                                                                                             
+------------------- ---------------------------------------- ----------------------------------------------------------------                                                                                               
+MENSAGEM                                                                                                                                                                                                                    
+------------------------------------------------------------------------------------------------------------------------                                                                                                    
+2026-12-06 12:02:58 ENCERRADA                                                                                                                                                                                               
+                                                                                                                                                                                                                            
+                                                                                                                                                                                                                            
+
+2) Sessao alvo em GV$SESSION (mesmo inst_id, sid e serial#):
+
+no rows selected
+
+3) Conclusao (tabela do plano 1.11-janela-lacunas, L2):
+
+LINHAS_AUDITORIA STATUS_AUDITORIA                         SESSAO_PRESENTE STATUS_SESSAO CONCLUSAO                                                                                                                           
+---------------- ---------------------------------------- --------------- ------------- -----------------------------------------------------------------------                                                             
+               1 ENCERRADA                                              0               ENCERRADA                                                                                                                           
+

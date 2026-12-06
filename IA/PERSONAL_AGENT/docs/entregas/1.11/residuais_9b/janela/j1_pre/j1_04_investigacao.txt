@@ -1,0 +1,21 @@
+
+   INST_ID PARSING_SCHEMA_NAME            FIRST_LOAD_TIME     LAST_ACTIVE         EXECUTIONS TEXTO
+---------- ------------------------------ ------------------- ------------------- ---------- --------------------------------------------------------------------------------------------------------------
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:50          1 SELECT owner, name, type FROM dba_dependencies  WHERE referenced_owner = 'OPS_OWNER' AND referenced_name = 'PK
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:50          2 SELECT /* DS_SVC */ /*+ dynamic_sampling(0) no_sql_tune no_monitoring optimizer_features_enable(default) no_pa
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:50          1 SELECT grantee, privilege FROM dba_tab_privs  WHERE owner = 'OPS_OWNER' AND table_name = 'PKG_OPS_KILL'
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:51          1 SELECT owner, job_name FROM dba_scheduler_jobs  WHERE UPPER(job_action) LIKE '%PKG_OPS_KILL%'
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:51          1 SELECT owner, program_name FROM dba_scheduler_programs  WHERE UPPER(program_action) LIKE '%PKG_OPS_KILL%'
+         1 STARTUP_DIAG                   2026-11-30/21:58:43 2026-12-06 10:44:51          1 SELECT /* DS_SVC */ /*+ dynamic_sampling(0) no_sql_tune no_monitoring optimizer_features_enable(default) no_pa
+         1 STARTUP_DIAG                   2026-12-06/10:44:51 2026-12-06 10:44:51          1 SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql  WHERE UPPER(sql_text) LIKE '%PKG_OPS_KILL%'    AND p
+         1 STARTUP_DIAG                   2026-12-01/16:50:04 2026-12-06 10:44:52          1 SELECT /* DS_SVC */ /*+ dynamic_sampling(0) no_sql_tune no_monitoring optimizer_features_enable(default) no_pa
+         1 STARTUP_DIAG                   2026-12-01/16:50:04 2026-12-06 10:44:52          1 SELECT /* DS_SVC */ /*+ dynamic_sampling(0) no_sql_tune no_monitoring optimizer_features_enable(default) no_pa
+         1 STARTUP_DIAG                   2026-12-01/17:09:57 2026-12-06 10:44:52          1 SELECT COUNT(*), COUNT(CASE WHEN OVERLOAD IS NULL AND DEFAULTED = 'N' THEN 1 END) FROM SYS.DBA_ARGUMENTS WHERE
+         1 STARTUP_DIAG                   2026-12-01/17:09:57 2026-12-06 10:44:52          1 SELECT COUNT(*) FROM SYS.DBA_OBJECTS WHERE OWNER = 'OPS_OWNER' AND OBJECT_NAME = 'PKG_OPS_KILL' AND OBJECT_TYP
+         1 STARTUP_DIAG                   2026-12-06/10:44:52 2026-12-06 10:44:52          1 DECLARE   v_validos PLS_INTEGER;   v_args    PLS_INTEGER;   v_args_ok PLS_INTEGER; BEGIN   SELECT COUNT(*) INT
+         1 STARTUP_DIAG                   2026-12-06/10:44:52 2026-12-06 10:44:52          1 SELECT DBMS_METADATA.GET_DDL('PACKAGE_SPEC', 'PKG_OPS_KILL', 'OPS_OWNER') FROM dual
+         1 STARTUP_DIAG                   2026-11-30/21:58:48 2026-12-06 10:44:57          1 SELECT /*+all_rows*/ VALUE(KU$), 0 FROM SYS.KU$_OBJGRANT_VIEW KU$ WHERE NOT BITAND(KU$.BASE_OBJ.FLAGS,128)!=0
+         1 STARTUP_DIAG                   2026-12-06/10:44:57 2026-12-06 10:44:57          1 SELECT DBMS_METADATA.GET_DEPENDENT_DDL('OBJECT_GRANT', 'PKG_OPS_KILL', 'OPS_OWNER') FROM dual
+
+15 rows selected.
+
