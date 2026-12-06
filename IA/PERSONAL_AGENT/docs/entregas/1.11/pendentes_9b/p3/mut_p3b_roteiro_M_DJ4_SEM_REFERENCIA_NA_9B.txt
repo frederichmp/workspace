@@ -1,0 +1,25 @@
+# controle M_DJ4_SEM_REFERENCIA_NA_9B: ' (ou pela sessão principal, em segundo plano: parágrafo **Alvo do 9b aberto pela sessão principal**, abaixo da tabela)' -> ''
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 197 LF só
+
+........................................................................ [ 50%]
+.......................................................................F [100%]
+================================== FAILURES ===================================
+____ test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano ____
+
+    def test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano():
+        """DJ4: a sessão pode abrir o alvo em segundo plano, mas confere o alvo vivo antes do pedido, e o pedido e a
+        aprovação continuam humanos; a linha 9b aponta para o parágrafo."""
+        titulo = "**Alvo do 9b aberto pela sessão principal**"
+>       assert ("(ou pela sessão principal, em segundo plano: parágrafo " + titulo + ", abaixo da tabela)") in _p9b()[1]
+E       AssertionError: assert (('(ou pela sessão principal, em segundo plano: parágrafo ' + '**Alvo do 9b aberto pela sessão principal**') + ', abaixo da tabela)') in '**(Opcional) Kill de prova pelo agente, pela Web** (plano `1.11-ensaio-geral-ajustes`, AJ12; revisão do Gemini no pla...mpo diferente: linha 9b de aborto. **O cartão expira em 5 min** (TTL de 300 s): depois disso, a aprovação vira TIMEOUT'
+
+tests\test_roteiros_janela.py:1761: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano
+1 failed, 143 passed, 13 warnings in 5.50s

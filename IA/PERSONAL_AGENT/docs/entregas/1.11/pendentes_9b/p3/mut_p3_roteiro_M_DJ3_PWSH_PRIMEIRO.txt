@@ -1,0 +1,32 @@
+# controle M_DJ3_PWSH_PRIMEIRO: 'parar **primeiro o `python.exe` do `app.py`**, conferido pela linha de comando como no (2) do aborto do 9b, e só depois o `pwsh`, que então fecha o arquivo' -> 'parar primeiro o `pwsh` e depois o `python.exe` do `app.py`'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 197 LF só
+
+........................................................................ [ 50%]
+......................................................................F. [100%]
+================================== FAILURES ===================================
+__ test_dj3_web_redirecionada_para_primeiro_o_python_do_app_e_depois_o_pwsh ___
+
+    def test_dj3_web_redirecionada_para_primeiro_o_python_do_app_e_depois_o_pwsh():
+        """DJ3 (L105): o banner só é gravado quando o pwsh fecha o arquivo; parar primeiro o python.exe do app.py."""
+        par = _paragrafo_passos("**Saída da Web redirecionada a arquivo**")
+        for trecho in ["o banner só é gravado quando o arquivo fecha", "`PYTHONUNBUFFERED=1` não basta",
+                       "aborto do 9b, fim do 9b ou passo 1 da seção Rollback",
+                       "parar **primeiro o `python.exe` do `app.py`**",
+                       "conferido pela linha de comando como no (2) do aborto do 9b",
+                       "e só depois o `pwsh`, que então fecha o arquivo", "Parar primeiro o `pwsh` perde o banner"]:
+>           assert par.count(trecho) == 1, trecho
+E           AssertionError: parar **primeiro o `python.exe` do `app.py`**
+E           assert 0 == 1
+E            +  where 0 = <built-in method count of str object at 0x000001C89CC40A90>('parar **primeiro o `python.exe` do `app.py`**')
+E            +    where <built-in method count of str object at 0x000001C89CC40A90> = '**Saída da Web redirecionada a arquivo** (plano `1.11-pendentes-9b`, DJ3 da janela de 2026-12-06; L105): quando a ses...parar primeiro o `pwsh` e depois o `python.exe` do `app.py`. Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).'.count
+
+tests\test_roteiros_janela.py:1751: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_dj3_web_redirecionada_para_primeiro_o_python_do_app_e_depois_o_pwsh
+1 failed, 143 passed, 13 warnings in 5.72s

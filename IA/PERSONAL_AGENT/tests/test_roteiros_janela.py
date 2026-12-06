@@ -1729,3 +1729,56 @@ def test_r5_nenhuma_permissao_contraditoria_no_9b():
     o = _p9b()[1]
     # Automação de navegador e script só aparecem na frase que os proíbe.
     assert o.count("automação") == 1 and o.count("script") == 1, o
+
+
+# --- Plano 1.11-pendentes-9b, passo 3: DJ3 e DJ4 da janela de 2026-12-06 ---
+def _paragrafo_passos(titulo):
+    """O parágrafo, de uma linha, que começa pelo título em negrito dentro da seção Passos (uma ocorrência só)."""
+    secao = _secao_roteiro("\n## Passos\n")
+    linhas = [l for l in secao.split("\n") if l.startswith(titulo)]
+    assert len(linhas) == 1, (titulo, len(linhas))
+    return linhas[0]
+
+
+def test_dj3_web_redirecionada_para_primeiro_o_python_do_app_e_depois_o_pwsh():
+    """DJ3 (L105): o banner só é gravado quando o pwsh fecha o arquivo; parar primeiro o python.exe do app.py."""
+    par = _paragrafo_passos("**Saída da Web redirecionada a arquivo**")
+    for trecho in ["o banner só é gravado quando o arquivo fecha", "`PYTHONUNBUFFERED=1` não basta",
+                   "aborto do 9b, fim do 9b ou passo 1 da seção Rollback",
+                   "parar **primeiro o `python.exe` do `app.py`**",
+                   "conferido pela linha de comando como no (2) do aborto do 9b",
+                   "e só depois o `pwsh`, que então fecha o arquivo", "Parar primeiro o `pwsh` perde o banner"]:
+        assert par.count(trecho) == 1, trecho
+    assert par.index("**primeiro o `python.exe` do `app.py`**") < par.index("e só depois o `pwsh`")
+    # C7 restrita do passo 3 (MS5): nada depois da frase final abre exceção.
+    assert par.endswith("Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).")
+
+
+def test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano():
+    """DJ4: a sessão pode abrir o alvo em segundo plano, mas confere o alvo vivo antes do pedido, e o pedido e a
+    aprovação continuam humanos; a linha 9b aponta para o parágrafo."""
+    titulo = "**Alvo do 9b aberto pela sessão principal**"
+    assert ("(ou pela sessão principal, em segundo plano: parágrafo " + titulo + ", abaixo da tabela)") in _p9b()[1]
+    par = _paragrafo_passos(titulo)
+    for trecho in ["mantém o SQL\\*Plus aberto como STARTUP_DIAG",
+                   "repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6)",
+                   "pelo caminho completo, entre aspas, numa pasta nova, **vazia e local, fora do OneDrive**",
+                   "que fica só com o `defs.sql`", "(7 linhas `DEFINE`, `username` = `STARTUP_DIAG`)",
+                   "**Antes de liberar o pedido**",
+                   "que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon",
+                   "se não estiver, abre outro alvo numa pasta nova",
+                   "**O pedido e a aprovação continuam com o operador humano**",
+                   "a sessão principal não digita o pedido nem clica no painel",
+                   # C7 restrita do passo 3 (MS1 a MS3 e MS6): conta da conferência, alvo exato e chat só do operador.
+                   "só leitura e numa sessão própria como STARTUP_DIAG",
+                   "com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os "
+                   "campos novos.",
+                   "passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web)"]:
+        assert par.count(trecho) == 1, trecho
+    assert par.index("**Antes de liberar o pedido**") < par.index("**O pedido e a aprovação continuam")
+    # MS1 e MS4: "chat" só na frase que o proíbe, e nenhuma exceção depois da frase final.
+    assert par.lower().count("chat") == 1, par
+    assert par.endswith("a sessão principal não digita o pedido nem clica no painel.")
+    baixo = par.lower()
+    for proibida in _PERMISSOES_PROIBIDAS:
+        assert proibida not in baixo, proibida

@@ -1,0 +1,47 @@
+# controle MS4_SALVO_SE_O_OPERADOR_PEDIR: 'nem clica no painel.\n' -> 'nem clica no painel, salvo se o operador pedir.\n'
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/roteiro_janela.md com 0 CRLF e 197 LF só
+
+........................................................................ [ 50%]
+.......................................................................F [100%]
+================================== FAILURES ===================================
+____ test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano ____
+
+    def test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano():
+        """DJ4: a sessão pode abrir o alvo em segundo plano, mas confere o alvo vivo antes do pedido, e o pedido e a
+        aprovação continuam humanos; a linha 9b aponta para o parágrafo."""
+        titulo = "**Alvo do 9b aberto pela sessão principal**"
+        assert ("(ou pela sessão principal, em segundo plano: parágrafo " + titulo + ", abaixo da tabela)") in _p9b()[1]
+        par = _paragrafo_passos(titulo)
+        for trecho in ["mantém o SQL\\*Plus aberto como STARTUP_DIAG",
+                       "repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6)",
+                       "pelo caminho completo, entre aspas, numa pasta nova, **vazia e local, fora do OneDrive**",
+                       "que fica só com o `defs.sql`", "(7 linhas `DEFINE`, `username` = `STARTUP_DIAG`)",
+                       "**Antes de liberar o pedido**",
+                       "que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon",
+                       "se não estiver, abre outro alvo numa pasta nova",
+                       "**O pedido e a aprovação continuam com o operador humano**",
+                       "a sessão principal não digita o pedido nem clica no painel",
+                       # C7 restrita do passo 3 (MS1 a MS3 e MS6): conta da conferência, alvo exato e chat só do operador.
+                       "só leitura e numa sessão própria como STARTUP_DIAG",
+                       "com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os "
+                       "campos novos.",
+                       "passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web)"]:
+            assert par.count(trecho) == 1, trecho
+        assert par.index("**Antes de liberar o pedido**") < par.index("**O pedido e a aprovação continuam")
+        # MS1 e MS4: "chat" só na frase que o proíbe, e nenhuma exceção depois da frase final.
+        assert par.lower().count("chat") == 1, par
+>       assert par.endswith("a sessão principal não digita o pedido nem clica no painel.")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x000002706D11DBC0>('a sessão principal não digita o pedido nem clica no painel.')
+E        +    where <built-in method endswith of str object at 0x000002706D11DBC0> = '**Alvo do 9b aberto pela sessão principal** (plano `1.11-pendentes-9b`, DJ4 da janela de 2026-12-06): quando a sessão...dor humano**, como na linha 9b: a sessão principal não digita o pedido nem clica no painel, salvo se o operador pedir.'.endswith
+
+tests\test_roteiros_janela.py:1781: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano
+1 failed, 143 passed, 13 warnings in 5.81s

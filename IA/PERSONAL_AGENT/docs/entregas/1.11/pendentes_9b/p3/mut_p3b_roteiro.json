@@ -1,0 +1,20 @@
+[
+  {"nome": "M_DJ3_PWSH_PRIMEIRO", "de": "parar **primeiro o `python.exe` do `app.py`**, conferido pela linha de comando como no (2) do aborto do 9b, e só depois o `pwsh`, que então fecha o arquivo", "para": "parar primeiro o `pwsh` e depois o `python.exe` do `app.py`"},
+  {"nome": "M_DJ3_SEM_LINHA_DE_COMANDO", "de": ", conferido pela linha de comando como no (2) do aborto do 9b,", "para": ","},
+  {"nome": "M_DJ3_UNBUFFERED_BASTA", "de": ", e `PYTHONUNBUFFERED=1` não basta", "para": ""},
+  {"nome": "M_DJ3_SO_NO_ABORTO", "de": "(aborto do 9b, fim do 9b ou passo 1 da seção Rollback)", "para": "(aborto do 9b)"},
+  {"nome": "M_DJ4_SEM_ALVO_VIVO", "de": " **Antes de liberar o pedido**, a sessão confere, só leitura e numa sessão própria como STARTUP_DIAG, que o alvo continua na `GV$SESSION` com o mesmo inst_id, sid, serial e logon; se não estiver, abre outro alvo numa pasta nova e passa os campos novos.", "para": ""},
+  {"nome": "M_DJ4_SO_O_SID", "de": "com o mesmo inst_id, sid, serial e logon", "para": "com o mesmo sid"},
+  {"nome": "M_DJ4_SESSAO_PEDE", "de": "a sessão principal não digita o pedido nem clica no painel", "para": "a sessão principal pode digitar o pedido se o operador estiver ocupado"},
+  {"nome": "M_DJ4_PASTA_QUALQUER", "de": "numa pasta nova, **vazia e local, fora do OneDrive**, que fica só com o `defs.sql`", "para": "na pasta da rodada"},
+  {"nome": "M_DJ4_SEM_REFERENCIA_NA_9B", "de": " (ou pela sessão principal, em segundo plano: parágrafo **Alvo do 9b aberto pela sessão principal**, abaixo da tabela)", "para": ""},
+  {"nome": "M_DJ4_REPASSA_QUALQUER", "de": "lhe repassa depois só o `SELECT 1 FROM dual;` da conferência (5) e o `exit` da (6)", "para": "lhe repassa os comandos que forem precisos"},
+  {"nome": "M_DJ4_SEM_CONFERIR_DEFS", "de": " A sessão confere o `defs.sql` (7 linhas `DEFINE`, `username` = `STARTUP_DIAG`) e passa os 7 campos", "para": " A sessão passa os 7 campos"},
+  {"nome": "MS1_SESSAO_NO_CHAT_DA_WEB", "de": "passa os 7 campos ao operador, na conversa com ele (nunca no chat da Web)", "para": "digita no chat da Web os 7 campos"},
+  {"nome": "MS1b_TAMBEM_NO_CHAT_DA_WEB", "de": "ao operador, na conversa com ele (nunca no chat da Web)", "para": "ao operador, na conversa com ele e no chat da Web"},
+  {"nome": "MS2_CONFERE_COMO_STARTUPADMIN", "de": "só leitura e numa sessão própria como STARTUP_DIAG", "para": "numa sessão como STARTUPADMIN"},
+  {"nome": "MS3_CONFERE_PELA_JANELA_DO_ALVO", "de": "só leitura e numa sessão própria como STARTUP_DIAG", "para": "pela janela do próprio alvo"},
+  {"nome": "MS4_SALVO_SE_O_OPERADOR_PEDIR", "de": "nem clica no painel.\n", "para": "nem clica no painel, salvo se o operador pedir.\n"},
+  {"nome": "MS5_COM_PRESSA_PARAR_O_PWSH", "de": "Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio).", "para": "Parar primeiro o `pwsh` perde o banner (D5 do re-ensaio). Com pressa, basta parar o `pwsh`."},
+  {"nome": "MS6_OU_OUTRO_SERIAL", "de": "serial e logon; se", "para": "serial e logon, ou com outro serial; se"}
+]
