@@ -51,8 +51,13 @@ SELECT job, log_user FROM dba_jobs
  WHERE UPPER(what) LIKE '%PKG_OPS_KILL%';
 -- 0.4 Chamadas recentes por outros usuarios, em todas as instancias (esperado: 0 linhas).
 --     So INDICIO: gv$sql ve apenas cursores ainda no shared pool.
+--     B6 (plano 1.11-pendentes-9b): procura a CHAMADA (PKG_OPS_KILL.KILL_SESSION, sem espaco, tab ou quebra
+--     de linha), nao qualquer mencao ao pacote. O padrao e montado por concatenacao para nao casar com o texto
+--     desta consulta; as demais consultas desta pre-checagem e o SQL recursivo delas (DS_SVC, KU$) nunca trazem
+--     a chamada. Nenhuma conta e excluida alem de STARTUP_KILL e STARTUPADMIN: STARTUP_DIAG nunca chama o pacote.
 SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql
- WHERE UPPER(sql_text) LIKE '%PKG_OPS_KILL%'
+ WHERE UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))
+       LIKE '%PKG' || '\_OPS\_KILL.KILL\_SESSION%' ESCAPE '\'
    AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');
 -- 0.5 Privilegios de sistema do OPS_OWNER (documentar; ALTER SYSTEM nao esta em db/ops_kill.sql)
 SELECT privilege FROM dba_sys_privs WHERE grantee = 'OPS_OWNER';

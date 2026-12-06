@@ -1,0 +1,35 @@
+# controle M_B6_SO_ESPACO: "'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'" -> "'x' || ' ', 'x'"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_checagem.sql com 0 CRLF e 102 LF só
+
+........................................................................ [ 49%]
+........................................................................ [ 99%]
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem _
+
+    def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem():
+        """B6 (DJ1): a 0.4 procura PKG_OPS_KILL.KILL_SESSION, com o padrão montado por concatenação; nenhuma consulta da
+        pré-checagem, nem a própria 0.4, traz a chamada; o filtro de contas não exclui STARTUP_DIAG."""
+        sql = _ler(_PRE_CHECAGEM)
+        bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+        consulta = _sem_comentarios(bloco).strip()
+        assert consulta.startswith("SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql") and consulta.endswith(";")
+>       assert consulta.count(_TRANSLATE_04) == 1, consulta
+E       AssertionError: SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql
+E          WHERE UPPER(TRANSLATE(sql_text, 'x' || ' ', 'x'))
+E                LIKE '%PKG' || '\_OPS\_KILL.KILL\_SESSION%' ESCAPE '\'
+E            AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000001F657A5A0D0>("UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))")
+E        +    where <built-in method count of str object at 0x000001F657A5A0D0> = "SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql\n WHERE UPPER(TRANSLATE(sql_text, 'x' || ' ', 'x'))\n       ...G' || '\\_OPS\\_KILL.KILL\\_SESSION%' ESCAPE '\\'\n   AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');".count
+
+tests\test_roteiros_janela.py:1803: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem
+1 failed, 144 passed, 13 warnings in 6.09s

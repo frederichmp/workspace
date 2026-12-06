@@ -1,0 +1,12 @@
+[
+  {"nome": "M_B6_LITERAL_INTEIRO", "de": "'%PKG' || '\\_OPS\\_KILL.KILL\\_SESSION%'", "para": "'%PKG\\_OPS\\_KILL.KILL\\_SESSION%'"},
+  {"nome": "M_B6_SEM_ESCAPE", "de": " ESCAPE '\\'", "para": ""},
+  {"nome": "M_B6_SUBLINHADO_CURINGA", "de": "'\\_OPS\\_KILL.KILL\\_SESSION%'", "para": "'_OPS_KILL.KILL_SESSION%'"},
+  {"nome": "M_B6_EXCLUI_DIAG", "de": "NOT IN ('STARTUP_KILL', 'STARTUPADMIN');", "para": "NOT IN ('STARTUP_KILL', 'STARTUPADMIN', 'STARTUP_DIAG');"},
+  {"nome": "M_B6_VOLTA_A_MENCAO", "de": "LIKE '%PKG' || '\\_OPS\\_KILL.KILL\\_SESSION%' ESCAPE '\\'", "para": "LIKE '%PKG_OPS_KILL%'"},
+  {"nome": "M_B6_SEM_TRANSLATE", "de": "UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))", "para": "UPPER(sql_text)"},
+  {"nome": "M_B6_SO_ESPACO", "de": "'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'", "para": "'x' || ' ', 'x'"},
+  {"nome": "M_B6_OUTRA_PROCEDURE", "de": "KILL.KILL\\_SESSION%'", "para": "KILL.KILL\\_SESSAO%'"},
+  {"nome": "M_B6_SEM_FILTRO_DE_CONTA", "de": "\n   AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');", "para": ";"},
+  {"nome": "M_B6_CHAMADA_NUMA_CONSULTA", "de": "SELECT privilege FROM dba_sys_privs WHERE grantee = 'OPS_OWNER';", "para": "SELECT privilege FROM dba_sys_privs WHERE grantee = 'OPS_OWNER' AND 'PKG_OPS_KILL.KILL_SESSION' IS NOT NULL;"}
+]

@@ -1,0 +1,44 @@
+# controle M_B6_SUBLINHADO_CURINGA: "'\\_OPS\\_KILL.KILL\\_SESSION%'" -> "'_OPS_KILL.KILL_SESSION%'"
+# 1 substituição; alvo docs/entregas/1.11/sqlv2/janela/pre/pre_checagem.sql com 0 CRLF e 102 LF só
+
+........................................................................ [ 49%]
+........................................................................ [ 99%]
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem _
+
+    def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem():
+        """B6 (DJ1): a 0.4 procura PKG_OPS_KILL.KILL_SESSION, com o padrão montado por concatenação; nenhuma consulta da
+        pré-checagem, nem a própria 0.4, traz a chamada; o filtro de contas não exclui STARTUP_DIAG."""
+        sql = _ler(_PRE_CHECAGEM)
+        bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+        consulta = _sem_comentarios(bloco).strip()
+        assert consulta.startswith("SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql") and consulta.endswith(";")
+        assert consulta.count(_TRANSLATE_04) == 1, consulta
+        m = re.search(r"LIKE ('[^']*'(?: \|\| '[^']*')+) ESCAPE '\\'", consulta)
+        assert m, consulta
+        pedacos = re.findall(r"'([^']*)'", m.group(1))
+        assert len(pedacos) >= 2, pedacos
+        padrao = "".join(pedacos)
+        assert padrao.startswith("%") and padrao.endswith("%"), padrao
+        chamada = padrao.strip("%").replace("\\_", "_")
+        assert chamada == "PKG_OPS_KILL.KILL_SESSION", chamada
+>       assert "_" not in padrao.replace("\\_", ""), padrao  # todo sublinhado escapado: nada de curinga
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: %PKG_OPS_KILL.KILL_SESSION%
+E       assert '_' not in '%PKG_OPS_KI...ILL_SESSION%'
+E         
+E         '_' is contained here:
+E           %PKG_OPS_KILL.KILL_SESSION%
+E         ?     +
+
+tests\test_roteiros_janela.py:1812: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiros_janela.py::test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem
+1 failed, 144 passed, 13 warnings in 5.91s

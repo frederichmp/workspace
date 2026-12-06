@@ -1782,3 +1782,43 @@ def test_dj4_alvo_do_9b_aberto_pela_sessao_conferido_vivo_e_pedido_humano():
     baixo = par.lower()
     for proibida in _PERMISSOES_PROIBIDAS:
         assert proibida not in baixo, proibida
+
+
+# --- Plano 1.11-pendentes-9b, passo 4 com a emenda E1: B6, a 0.4 da pre_checagem.sql ---
+_TRANSLATE_04 = "UPPER(TRANSLATE(sql_text, 'x' || CHR(9) || CHR(10) || CHR(13) || ' ', 'x'))"
+
+
+def _sem_brancos(texto):
+    """O que o TRANSLATE da 0.4 faz: tira tab, quebra de linha e espaço; o UPPER vem junto."""
+    return "".join(c for c in texto if c not in "\t\n\r ").upper()
+
+
+def test_pendentes_b6_0_4_procura_a_chamada_sem_casar_com_a_propria_pre_checagem():
+    """B6 (DJ1): a 0.4 procura PKG_OPS_KILL.KILL_SESSION, com o padrão montado por concatenação; nenhuma consulta da
+    pré-checagem, nem a própria 0.4, traz a chamada; o filtro de contas não exclui STARTUP_DIAG."""
+    sql = _ler(_PRE_CHECAGEM)
+    bloco = sql[sql.index("-- 0.4 "):sql.index("-- 0.5 ")]
+    consulta = _sem_comentarios(bloco).strip()
+    assert consulta.startswith("SELECT DISTINCT inst_id, parsing_schema_name FROM gv$sql") and consulta.endswith(";")
+    assert consulta.count(_TRANSLATE_04) == 1, consulta
+    m = re.search(r"LIKE ('[^']*'(?: \|\| '[^']*')+) ESCAPE '\\'", consulta)
+    assert m, consulta
+    pedacos = re.findall(r"'([^']*)'", m.group(1))
+    assert len(pedacos) >= 2, pedacos
+    padrao = "".join(pedacos)
+    assert padrao.startswith("%") and padrao.endswith("%"), padrao
+    chamada = padrao.strip("%").replace("\\_", "_")
+    assert chamada == "PKG_OPS_KILL.KILL_SESSION", chamada
+    assert "_" not in padrao.replace("\\_", ""), padrao  # todo sublinhado escapado: nada de curinga
+    # Nenhum pedaço sozinho traz a chamada, e nenhuma consulta do arquivo (inclusive a 0.4) casa com o padrão.
+    assert all(chamada not in p.replace("\\_", "_") for p in pedacos), pedacos
+    assert chamada not in _sem_brancos(_sem_comentarios(sql)), "a pre-checagem casaria com a propria 0.4"
+    # As formas reais de chamada casam.
+    for texto in ["BEGIN ops_owner.pkg_ops_kill.kill_session(1, 2, 3, 4); END;",
+                  "BEGIN PKG_OPS_KILL\n  .KILL_SESSION(:a, :b, :c, :d); END;",
+                  "begin pkg_ops_kill .\tkill_session(1,2,3,4); end;"]:
+        assert chamada in _sem_brancos(texto), texto
+    assert chamada not in _sem_brancos("BEGIN pkg_ops_killer.kill_session(1); END;")
+    # O filtro de contas não muda: STARTUP_DIAG nunca chama o pacote e não é excluída.
+    assert consulta.count("AND parsing_schema_name NOT IN ('STARTUP_KILL', 'STARTUPADMIN');") == 1, consulta
+    assert "STARTUP_DIAG" not in consulta
