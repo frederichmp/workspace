@@ -16,13 +16,15 @@ Revisado em 2026-11-18 (tarefas `processo-subagentes` e `revisao-subagentes-v2`)
 | 5. Verificação | `verificador` | sequência do §5; saída em `docs/entregas/<tarefa>/` |
 | 6. Commit | sessão principal | um por correção; `git diff` mostrado; caminhos explícitos; coautoria de todo modelo que escreveu |
 | 7. Registro | sessão principal | linha no `docs/GOVERNANCA_LOG.md` (§6); lições novas no §7 |
-| 8. Aceite | responsável | aceite ou recusa; `git push` só com autorização explícita |
+| 8. Aceite | responsável | aceite ou recusa; `git push` pela regra de push abaixo |
 
 Origem de diff não commitado (etapa 0): reflog, stash e as transcrições em `~/.claude/projects/<projeto>/*.jsonl` (chamadas Edit, Write e Bash, e o campo `model`). Sem origem confirmada, não construa sobre o diff e registre "origem desconhecida".
 
 Tarefa só de leitura (revisão, diagnóstico, levantamento) pula as etapas 1, 6 e 7: saída curta no chat, longa em `docs/entregas/<tarefa>/` (não rastreada). Qualquer outra gravação no repositório volta ao `/plan`.
 
 Revisão do coordenador (etapa 1): plano que altera o MODELO vai ao coordenador **antes** da aprovação; os demais, ele revisa depois da execução. Regra em `docs/PROTOCOLO.md`.
+
+Push sem confirmação (etapa 8): só quando todos os commits do envio alteram apenas arquivos sob `docs/`, nenhum deles código ou SQL. Antes, a varredura roda em chamada separada, uma por commit, com os termos da redação do 9b (e-mail, usuário, máquina, organização, aprovador, credencial, IP fora de loopback); achado para o push. Com código ou SQL, o push segue por envio, com confirmação do responsável a cada um. Regra em `docs/PROTOCOLO.md`.
 
 ## 2. Mapa de código de segurança
 
