@@ -1,0 +1,8 @@
+Varredura dirigida antes do git add (1.11-aj13-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: aj13_p3.diff
+ACHADO email aj13_p3.diff:22
+Resultado: 1 achado(s)
+Triagem da sessao principal: o achado de email (aj13_p3.diff:22) e o endereco noreply do trailer de coautoria citado
+literalmente no texto do B10, que e o proprio assunto do item (texto do coordenador, C001 BKL3). Falso positivo, sem
+dado pessoal; nada a redigir. Nenhum outro achado.
