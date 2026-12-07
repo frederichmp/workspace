@@ -1,0 +1,2 @@
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\python.exe
+

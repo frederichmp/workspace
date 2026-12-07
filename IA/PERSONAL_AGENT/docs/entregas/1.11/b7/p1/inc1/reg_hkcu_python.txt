@@ -1,0 +1,26 @@
+
+HKEY_CURRENT_USER\Software\Python\PythonCore
+
+HKEY_CURRENT_USER\Software\Python\PythonCore\3.15
+    ManagedByPyManager    REG_DWORD    0x1
+    DisplayName    REG_SZ    Python 3.15.2
+    SupportUrl    REG_SZ    https://www.python.org/
+    SysArchitecture    REG_SZ    64bit
+    SysVersion    REG_SZ    3.15
+    Version    REG_SZ    3.15.2
+
+HKEY_CURRENT_USER\Software\Python\PythonCore\3.15\Help
+
+HKEY_CURRENT_USER\Software\Python\PythonCore\3.15\Help\Main Python Documentation
+    (padrão)    REG_SZ    C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Doc\html\index.html
+
+HKEY_CURRENT_USER\Software\Python\PythonCore\3.15\Help\Online Python Documentation
+    (padrão)    REG_SZ    https://docs.python.org/3.15/
+
+HKEY_CURRENT_USER\Software\Python\PythonCore\3.15\InstallPath
+    ExecutablePath    REG_SZ    C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\python.exe
+    WindowedExecutablePath    REG_SZ    C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\pythonw.exe
+    IdlePath    REG_SZ    C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\idlelib\idle.pyw
+    (padrão)    REG_SZ    C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64
+
+

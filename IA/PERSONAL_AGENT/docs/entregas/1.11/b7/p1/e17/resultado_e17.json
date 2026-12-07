@@ -1,0 +1,12 @@
+{
+ "A_autenticou": true,
+ "C_antes_do_rerun": [],
+ "C_antes_tem_delta": false,
+ "C_antes_tem_texto_aut": false,
+ "A_depois_da_retomada": [],
+ "A_foi_desconectada": false,
+ "C_depois_do_rerun_tem_texto_aut": true,
+ "C_session_id_igual_A": true,
+ "token_no_stdout_ou_stderr": false,
+ "aviso_reconnecting_no_log": true
+}

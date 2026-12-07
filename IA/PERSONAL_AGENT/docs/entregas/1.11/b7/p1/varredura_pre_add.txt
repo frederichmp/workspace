@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b7_p1.diff, prova.md, inventario_callbacks.md, preparar_entrada_web_provisorio.ps1, sonda_app.py, executar_sonda.py, sonda_e17.py, resultado.json, A_stdout.txt, A_stderr.txt, B_stdout.txt, B_stderr.txt, resultado_e17.json, stdout.txt, stderr.txt, py_list.txt, py_list_exe.txt, reg_hkcu_python.txt, ultima_gravacao.txt
+Resultado: sem achado

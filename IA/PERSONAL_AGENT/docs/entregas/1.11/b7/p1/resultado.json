@@ -1,0 +1,125 @@
+{
+ "A_arquivo_antes_do_lancador": false,
+ "A_servidor_de_pe": true,
+ "A_arquivo_existe_antes_da_1a_sessao": true,
+ "A_formato_arquivo": true,
+ "A_token_43_chars": true,
+ "A1_sessao_com_k_certo_autentica": true,
+ "A2_origin_hostil_conecta": true,
+ "A2_id_aleatorio_cria_sessao_nova": true,
+ "A2_id_aleatorio_nao_autentica": true,
+ "A3_id_da_sessao_autenticada_retoma": true,
+ "A3_retomada_herda_autenticacao": true,
+ "A4_k_repetido_conta_dois": true,
+ "A_registros": [
+  {
+   "origin": "http://127.0.0.1:8599",
+   "nomes_cabecalhos": [
+    "Connection",
+    "Host",
+    "Origin",
+    "Sec-Websocket-Extensions",
+    "Sec-Websocket-Key",
+    "Sec-Websocket-Protocol",
+    "Sec-Websocket-Version",
+    "Upgrade",
+    "User-Agent"
+   ],
+   "n_k": 1,
+   "k_confere": true,
+   "autenticada_antes": false,
+   "token_presente": true
+  },
+  {
+   "origin": "http://localhost:9999",
+   "nomes_cabecalhos": [
+    "Connection",
+    "Host",
+    "Origin",
+    "Sec-Websocket-Extensions",
+    "Sec-Websocket-Key",
+    "Sec-Websocket-Protocol",
+    "Sec-Websocket-Version",
+    "Upgrade",
+    "User-Agent"
+   ],
+   "n_k": 0,
+   "k_confere": false,
+   "autenticada_antes": false,
+   "token_presente": true
+  },
+  {
+   "origin": "http://localhost:9999",
+   "nomes_cabecalhos": [
+    "Connection",
+    "Host",
+    "Origin",
+    "Sec-Websocket-Extensions",
+    "Sec-Websocket-Key",
+    "Sec-Websocket-Protocol",
+    "Sec-Websocket-Version",
+    "Upgrade",
+    "User-Agent"
+   ],
+   "n_k": 0,
+   "k_confere": false,
+   "autenticada_antes": true,
+   "token_presente": true
+  },
+  {
+   "origin": "http://localhost:9999",
+   "nomes_cabecalhos": [
+    "Connection",
+    "Host",
+    "Origin",
+    "Sec-Websocket-Extensions",
+    "Sec-Websocket-Key",
+    "Sec-Websocket-Protocol",
+    "Sec-Websocket-Version",
+    "Upgrade",
+    "User-Agent"
+   ],
+   "n_k": 2,
+   "k_confere": false,
+   "autenticada_antes": false,
+   "token_presente": true
+  }
+ ],
+ "H1_origin_hostil_visivel_em_st_context_headers": true,
+ "H1_origin_propria_visivel": true,
+ "A_token_presente_no_app": true,
+ "A_token_no_stdout_ou_stderr": false,
+ "A_stdout_traz_caminho_do_arquivo": true,
+ "B_servidor_de_pe": true,
+ "B_get_antes": 200,
+ "B_sessao_abriu": true,
+ "B_sessao_renderizou": true,
+ "B_get_depois": 200,
+ "H3_sentinela_por_destino": {
+  "stdout": {
+   "antes": false,
+   "sessao": false,
+   "depois": false,
+   "existe": true
+  },
+  "stderr": {
+   "antes": false,
+   "sessao": false,
+   "depois": false,
+   "existe": true
+  },
+  "auditoria_raiz": {
+   "antes": false,
+   "sessao": false,
+   "depois": false,
+   "existe": true
+  },
+  "auditoria_data": {
+   "antes": false,
+   "sessao": false,
+   "depois": false,
+   "existe": true
+  }
+ },
+ "H3_gatherUsageStats_efetivo": "gatherUsageStats = false"
+}
