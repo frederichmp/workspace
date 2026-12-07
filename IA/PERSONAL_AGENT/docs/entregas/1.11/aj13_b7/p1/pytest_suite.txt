@@ -1,0 +1,5 @@
+Suite inteira do P1 (resumo; bruto em C:\AgentDBA\aj13_b7\p1\pytest_suite.txt)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+2089 passed, 32 skipped, 16 warnings in 609.83s (0:10:09)

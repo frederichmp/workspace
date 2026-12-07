@@ -826,3 +826,34 @@ def test_aj9_canal_certo_no_log_do_aviso_de_habilitado(entrada, tmp_path):
     else:
         assert [run["warning_tela"].count(TEXTO_KILL_HABILITADO) for run in dados["por_run"]] == [1]
         assert not any("Canal:" in w for run in dados["por_run"] for w in run["warning_tela"])
+
+
+# AJ13 (plano 1.11-aj13-b7; C002, AJ2): a linha de diagnóstico do destino do log de aprovação vem depois da
+# carga do .env nas duas entradas. O filho não tem AGENTDBA_LOG_DIR no ambiente; o fictício o define. Se a
+# linha fosse montada antes da carga, mostraria o padrão do código.
+_PREFIXO_AJ13 = "Log de aprovação de kill: "
+
+
+@pytest.mark.parametrize("entrada", ["cli", "web"])
+def test_aj13_destino_do_log_depois_da_carga(entrada, tmp_path):
+    dir_env = tmp_path / "dir_env_aj13"
+    esperado = f"{_PREFIXO_AJ13}{dir_env / 'kill_approval.log'} (origem: AGENTDBA_LOG_DIR; arquivo existe: não)"
+    dados = _rodar(
+        entrada, tmp_path,
+        f"AGENTDBA_LOG_DIR={dir_env.as_posix()}\nSEGREDO_FICTICIO_AJ13=valor_unico_aj13_entrada\n",
+        sem_log_dir=True,
+    )
+    tela = "".join(r["tela_texto"] for r in dados["por_run"])
+    resumo = (f"stderr={dados['stderr']!r}, log_total={dados['log_total']}, "
+              f"excecoes={[r['excecoes'] for r in dados['por_run']]}")
+    assert [r["excecoes"] for r in dados["por_run"]] == [[]], resumo
+    assert esperado in dados["log_total"], resumo
+    if entrada == "cli":
+        assert dados["stderr"].count("[Sistema]: " + esperado) == 1, resumo
+    # Web: a ordem fica provada pela linha INFO acima, que sai da mesma variável que o caption da barra lateral
+    # mostra (_DESTINO_LOG_APROVACAO). Limite declarado (C002, AJ2): o tela_texto do harness é o repr do
+    # AppTest, que não traz o texto dos captions; o caption é conferido em test_aj13_destino_log.py.
+    saidas = "\n".join(dados["log_total"]) + dados["stderr"] + dados["stdout_resto"] + tela
+    assert "valor_unico_aj13_entrada" not in saidas, "valor do .env vazou na linha de diagnóstico"
+    assert not dir_env.exists(), "o diagnóstico criou a pasta do log"
+    assert dados["leituras_reais"] == []

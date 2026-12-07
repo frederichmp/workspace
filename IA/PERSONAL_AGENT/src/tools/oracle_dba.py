@@ -1487,6 +1487,23 @@ def _caminho_log_efetivo(caminho_log: Optional[Path]) -> Path:
     return _diretorio_log_aprovacao() / "kill_approval.log"
 
 
+def descrever_destino_log_aprovacao() -> str:
+    """AJ13 (plano 1.11-aj13-b7): o destino que o próximo registro de aprovação usaria e de onde ele vem.
+
+    O caminho é o de _caminho_log_efetivo(None), o mesmo da gravação. A origem segue a mesma precedência:
+    gancho de teste, AGENTDBA_LOG_DIR não vazio, padrão do código. Só leitura: não cria pasta nem arquivo.
+    O texto leva só o caminho; nenhum outro valor do ambiente entra nele."""
+    caminho = _caminho_log_efetivo(None)
+    if CAMINHO_LOG_APROVACAO_PADRAO is not None:
+        origem = "gancho de teste"
+    elif os.getenv("AGENTDBA_LOG_DIR"):
+        origem = "AGENTDBA_LOG_DIR"
+    else:
+        origem = "padrao do codigo"
+    existe = "sim" if os.path.exists(caminho) else "não"
+    return f"Log de aprovação de kill: {caminho} (origem: {origem}; arquivo existe: {existe})"
+
+
 if os.name == "nt":
 
     def _travar_arquivo(fd: int) -> None:

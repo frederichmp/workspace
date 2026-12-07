@@ -1,0 +1,48 @@
+Resultado: m0 rc=0; M_AJ13_SEM_LINHA_WEB rc=1: DETECTADA
+# mutante manual M_AJ13_SEM_LINHA_WEB | cópia git archive 15bd9d2 + ['src/tools/oracle_dba.py', 'src/main.py', 'app.py', 'tests/test_aj13_destino_log.py', 'tests/test_carga_env_entrada.py']
+# os dois auditoria_oracle.log (ignorados pelo git) criados vazios antes de rodar
+
+## m0: rc=0 | 1 passed, 13 warnings in 9.19s
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 13 warnings in 9.19s
+
+
+## M_AJ13_SEM_LINHA_WEB: rc=1 | 1 failed, 13 warnings in 9.40s
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_aj13_web_barra_lateral_mostra_o_destino _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001813B37A820>
+
+    def test_aj13_web_barra_lateral_mostra_o_destino(montar_web):
+        """A barra lateral mostra 1 caption com o destino; no harness Web vale o gancho (origem gancho de teste)."""
+        amb = montar_web([])
+        amb.at.run()
+        assert not amb.at.exception, [str(e.value) for e in amb.at.exception]
+        captions = [c.value for c in amb.at.sidebar.caption if c.value.startswith(_PREFIXO)]
+>       assert captions == [_texto(amb.log_aprovacao, "gancho de teste", "não")], captions
+E       AssertionError: []
+E       assert [] == ['Log de apro...existe: não)']
+E         
+E         Right contains one more item: 'Log de aprovação de kill: C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-3291\\test_aj13_web_barra_lateral_mo0\\kill_approval_web.log (origem: gancho de teste; arquivo existe: não)'
+E         Use -v to get more diff
+
+tests\test_aj13_destino_log.py:74: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-06 21:30:30.688 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:163 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 failed, 13 warnings in 9.40s
+

@@ -1,0 +1,188 @@
+base: c462210 (git archive) + tests/test_aj13_destino_log.py e tests/test_carga_env_entrada.py do working tree
+FFFFFFEFF                                                                [100%]
+=================================== ERRORS ====================================
+______ ERROR at teardown of test_aj13_web_barra_lateral_mostra_o_destino ______
+
+    @pytest.fixture
+    def snapshot_logs_reais():
+        """Os logs reais não podem mudar (stat antes/depois) por causa do teste."""
+        antes = _snapshot_logs_reais()
+        yield
+>       assert _snapshot_logs_reais() == antes, "Log real alterado pelo teste Web"
+E       AssertionError: Log real alterado pelo teste Web
+E       assert {'C:\\AgentDB...261525214400)} == {'C:\\AgentDB..., None, None)}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'C:\\AgentDBA\\aj13_b7\\p1\\neg\\data\\logs\\auditoria_oracle.log': (True, 0, 1796603261525214400)} != {'C:\\AgentDBA\\aj13_b7\\p1\\neg\\data\\logs\\auditoria_oracle.log': (False, None, None)}
+E         {'C:\\AgentDBA\\aj13_b7\\p1\\neg\\auditoria_oracle.log': (True, 0, 1796603261523670100)} != {'C:\\AgentDBA\\aj13_b7\\p1\\neg\\auditoria_oracle.log': (False, None, None)}
+E         Use -v to get more diff
+
+tests\test_fluxo_web.py:114: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-06 21:27:39.337 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:163 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+================================== FAILURES ===================================
+______________________ test_aj13_origem_agentdba_log_dir ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ADFF557BB0>
+tmp_path = WindowsPath('<temp>
+
+    def test_aj13_origem_agentdba_log_dir(monkeypatch, tmp_path):
+        pasta = tmp_path / "log_aj13"
+        monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
+        monkeypatch.setenv("AGENTDBA_LOG_DIR", str(pasta))
+        esperado = pasta / "kill_approval.log"
+        assert oracle_dba._caminho_log_efetivo(None) == esperado
+>       assert oracle_dba.descrever_destino_log_aprovacao() == _texto(esperado, "AGENTDBA_LOG_DIR", "não")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.tools.oracle_dba' has no attribute 'descrever_destino_log_aprovacao'
+
+tests\test_aj13_destino_log.py:28: AttributeError
+_________________ test_aj13_origem_padrao_do_codigo[ausente] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ADFF5575C0>
+valor = None
+
+    @pytest.mark.parametrize("valor", [None, ""], ids=["ausente", "vazia"])
+    def test_aj13_origem_padrao_do_codigo(monkeypatch, valor):
+        monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
+        if valor is None:
+            monkeypatch.delenv("AGENTDBA_LOG_DIR", raising=False)
+        else:
+            monkeypatch.setenv("AGENTDBA_LOG_DIR", valor)
+        esperado = Path(r"C:\AgentDBA\logs") / "kill_approval.log"
+        assert oracle_dba._caminho_log_efetivo(None) == esperado
+>       texto = oracle_dba.descrever_destino_log_aprovacao()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.tools.oracle_dba' has no attribute 'descrever_destino_log_aprovacao'
+
+tests\test_aj13_destino_log.py:41: AttributeError
+__________________ test_aj13_origem_padrao_do_codigo[vazia] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ADFFDEA9F0>
+valor = ''
+
+    @pytest.mark.parametrize("valor", [None, ""], ids=["ausente", "vazia"])
+    def test_aj13_origem_padrao_do_codigo(monkeypatch, valor):
+        monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
+        if valor is None:
+            monkeypatch.delenv("AGENTDBA_LOG_DIR", raising=False)
+        else:
+            monkeypatch.setenv("AGENTDBA_LOG_DIR", valor)
+        esperado = Path(r"C:\AgentDBA\logs") / "kill_approval.log"
+        assert oracle_dba._caminho_log_efetivo(None) == esperado
+>       texto = oracle_dba.descrever_destino_log_aprovacao()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.tools.oracle_dba' has no attribute 'descrever_destino_log_aprovacao'
+
+tests\test_aj13_destino_log.py:41: AttributeError
+______________________ test_aj13_gancho_vence_o_ambiente ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ADFF6A9F20>
+tmp_path = WindowsPath('<temp>
+
+    def test_aj13_gancho_vence_o_ambiente(monkeypatch, tmp_path):
+        """C002, AJ1: com o gancho e AGENTDBA_LOG_DIR definidos, vale o gancho, como em _caminho_log_efetivo."""
+        gancho = tmp_path / "gancho" / "kill_approval_gancho.log"
+        monkeypatch.setenv("AGENTDBA_LOG_DIR", str(tmp_path / "do_ambiente"))
+        monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", gancho)
+        assert oracle_dba._caminho_log_efetivo(None) == gancho
+>       assert oracle_dba.descrever_destino_log_aprovacao() == _texto(gancho, "gancho de teste", "não")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.tools.oracle_dba' has no attribute 'descrever_destino_log_aprovacao'
+
+tests\test_aj13_destino_log.py:52: AttributeError
+_______________ test_aj13_existe_sim_e_texto_sem_outros_valores _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ADFF6AA580>
+tmp_path = WindowsPath('<temp>
+
+    def test_aj13_existe_sim_e_texto_sem_outros_valores(monkeypatch, tmp_path):
+        pasta = tmp_path / "log_existe"
+        pasta.mkdir()
+        (pasta / "kill_approval.log").write_text("", encoding="utf-8")
+        monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
+        monkeypatch.setenv("AGENTDBA_LOG_DIR", str(pasta))
+        monkeypatch.setenv("SEGREDO_FICTICIO_AJ13", "valor_unico_aj13_funcao")
+>       texto = oracle_dba.descrever_destino_log_aprovacao()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.tools.oracle_dba' has no attribute 'descrever_destino_log_aprovacao'
+
+tests\test_aj13_destino_log.py:63: AttributeError
+________________ test_aj13_web_barra_lateral_mostra_o_destino _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001ADFFD43740>
+
+    def test_aj13_web_barra_lateral_mostra_o_destino(montar_web):
+        """A barra lateral mostra 1 caption com o destino; no harness Web vale o gancho (origem gancho de teste)."""
+        amb = montar_web([])
+        amb.at.run()
+        assert not amb.at.exception, [str(e.value) for e in amb.at.exception]
+        captions = [c.value for c in amb.at.sidebar.caption if c.value.startswith(_PREFIXO)]
+>       assert captions == [_texto(amb.log_aprovacao, "gancho de teste", "não")], captions
+E       AssertionError: []
+E       assert [] == ['Log de apro...existe: não)']
+E         
+E         Right contains one more item: 'Log de aprovação de kill: C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-3285\\test_aj13_web_barra_lateral_mo0\\kill_approval_web.log (origem: gancho de teste; arquivo existe: não)'
+E         Use -v to get more diff
+
+tests\test_aj13_destino_log.py:74: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-06 21:27:39.337 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:163 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________________ test_aj13_destino_do_log_depois_da_carga[cli] ________________
+
+entrada = 'cli'
+tmp_path = WindowsPath('<temp>
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    def test_aj13_destino_do_log_depois_da_carga(entrada, tmp_path):
+        dir_env = tmp_path / "dir_env_aj13"
+        esperado = f"{_PREFIXO_AJ13}{dir_env / 'kill_approval.log'} (origem: AGENTDBA_LOG_DIR; arquivo existe: não)"
+        dados = _rodar(
+            entrada, tmp_path,
+            f"AGENTDBA_LOG_DIR={dir_env.as_posix()}\nSEGREDO_FICTICIO_AJ13=valor_unico_aj13_entrada\n",
+            sem_log_dir=True,
+        )
+        tela = "".join(r["tela_texto"] for r in dados["por_run"])
+        resumo = (f"stderr={dados['stderr']!r}, log_total={dados['log_total']}, "
+                  f"excecoes={[r['excecoes'] for r in dados['por_run']]}")
+        assert [r["excecoes"] for r in dados["por_run"]] == [[]], resumo
+>       assert esperado in dados["log_total"], resumo
+E       AssertionError: stderr='', log_total=[], excecoes=[[]]
+E       assert 'Log de aprovação de kill: C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-3285\\test_aj13_destino_do_log_depoi0\\dir_env_aj13\\kill_approval.log (origem: AGENTDBA_LOG_DIR; arquivo existe: não)' in []
+
+tests\test_carga_env_entrada.py:850: AssertionError
+________________ test_aj13_destino_do_log_depois_da_carga[web] ________________
+
+entrada = 'web'
+tmp_path = WindowsPath('<temp>
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    def test_aj13_destino_do_log_depois_da_carga(entrada, tmp_path):
+        dir_env = tmp_path / "dir_env_aj13"
+        esperado = f"{_PREFIXO_AJ13}{dir_env / 'kill_approval.log'} (origem: AGENTDBA_LOG_DIR; arquivo existe: não)"
+        dados = _rodar(
+            entrada, tmp_path,
+            f"AGENTDBA_LOG_DIR={dir_env.as_posix()}\nSEGREDO_FICTICIO_AJ13=valor_unico_aj13_entrada\n",
+            sem_log_dir=True,
+        )
+        tela = "".join(r["tela_texto"] for r in dados["por_run"])
+        resumo = (f"stderr={dados['stderr']!r}, log_total={dados['log_total']}, "
+                  f"excecoes={[r['excecoes'] for r in dados['por_run']]}")
+        assert [r["excecoes"] for r in dados["por_run"]] == [[]], resumo
+>       assert esperado in dados["log_total"], resumo
+E       AssertionError: stderr="2026-12-06 21:27:52.219 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n", log_total=[], excecoes=[[]]
+E       assert 'Log de aprovação de kill: C:\\Users\\<usuario>\\AppData\\Local\\Temp\\pytest-of-<usuario>\\pytest-3285\\test_aj13_destino_do_log_depoi1\\dir_env_aj13\\kill_approval.log (origem: AGENTDBA_LOG_DIR; arquivo existe: não)' in []
+
+tests\test_carga_env_entrada.py:850: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 failed, 13 warnings, 1 error in 27.15s

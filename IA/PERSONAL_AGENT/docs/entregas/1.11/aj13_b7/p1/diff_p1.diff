@@ -1,0 +1,191 @@
+diff --git a/IA/PERSONAL_AGENT/app.py b/IA/PERSONAL_AGENT/app.py
+index 3371bc5..88448ba 100644
+--- a/IA/PERSONAL_AGENT/app.py
++++ b/IA/PERSONAL_AGENT/app.py
+@@ -195,7 +195,12 @@ from tools.oracle_dba import (
+     kill_habilitado,
+     coordenador_e_local,
+     historico_tem_dado_do_banco,
++    descrever_destino_log_aprovacao,
+ )
++# AJ13 (plano 1.11-aj13-b7): destino do log de aprovação nesta execução, depois da carga; barra lateral abaixo
++_DESTINO_LOG_APROVACAO = descrever_destino_log_aprovacao()
++if _CARREGOU_AGORA:
++    logging.getLogger(__name__).info(_DESTINO_LOG_APROVACAO)
+ # R1 ampliada V9 (docs/plans/1.11-R1-ampliada.md §5.2.2; decisão do responsável de 2026-11-24, opção a): o
+ # analisar_log_complexo não é oferecido nem despachado ao coordenador. O import fica, sem uso, porque o
+ # tools.gemini_router lê GEMINI_API_KEY no import e é a sonda do test_d63 (carga do .env antes de tools.*).
+@@ -741,6 +746,7 @@ for _id_reconciliado in st.session_state.reconciliacao_kill.get("reconciliadas",
+ with st.sidebar:
+     st.title("🛡️ Agente DBA Local")
+     st.caption("Arquitetura Híbrida: Local + Cloud + HITL")
++    st.caption(_DESTINO_LOG_APROVACAO)  # AJ13
+     st.divider()
+ 
+     st.subheader("📡 Status de Conectividade")
+diff --git a/IA/PERSONAL_AGENT/src/main.py b/IA/PERSONAL_AGENT/src/main.py
+index 21c8d8b..75b1f65 100644
+--- a/IA/PERSONAL_AGENT/src/main.py
++++ b/IA/PERSONAL_AGENT/src/main.py
+@@ -189,8 +189,14 @@ from tools.oracle_dba import (
+     kill_habilitado,
+     coordenador_e_local,
+     historico_tem_dado_do_banco,
++    descrever_destino_log_aprovacao,
+ )
+ 
++if _CARREGOU_AGORA:  # AJ13 (plano 1.11-aj13-b7): destino do log de aprovação nesta subida, depois da carga
++    _DESTINO_LOG_APROVACAO = descrever_destino_log_aprovacao()
++    logging.getLogger(__name__).info(_DESTINO_LOG_APROVACAO)
++    print(f"[Sistema]: {_DESTINO_LOG_APROVACAO}", file=sys.stderr)
++
+ # 3. Gemini e Busca RAG Local
+ # R1 ampliada V9 (docs/plans/1.11-R1-ampliada.md §5.2.2; decisão do responsável de 2026-11-24, opção a): o
+ # analisar_log_complexo não é oferecido nem despachado ao coordenador. O import fica, sem uso, porque o
+diff --git a/IA/PERSONAL_AGENT/src/tools/oracle_dba.py b/IA/PERSONAL_AGENT/src/tools/oracle_dba.py
+index 4f3253a..2dd53a2 100644
+--- a/IA/PERSONAL_AGENT/src/tools/oracle_dba.py
++++ b/IA/PERSONAL_AGENT/src/tools/oracle_dba.py
+@@ -1487,6 +1487,23 @@ def _caminho_log_efetivo(caminho_log: Optional[Path]) -> Path:
+     return _diretorio_log_aprovacao() / "kill_approval.log"
+ 
+ 
++def descrever_destino_log_aprovacao() -> str:
++    """AJ13 (plano 1.11-aj13-b7): o destino que o próximo registro de aprovação usaria e de onde ele vem.
++
++    O caminho é o de _caminho_log_efetivo(None), o mesmo da gravação. A origem segue a mesma precedência:
++    gancho de teste, AGENTDBA_LOG_DIR não vazio, padrão do código. Só leitura: não cria pasta nem arquivo.
++    O texto leva só o caminho; nenhum outro valor do ambiente entra nele."""
++    caminho = _caminho_log_efetivo(None)
++    if CAMINHO_LOG_APROVACAO_PADRAO is not None:
++        origem = "gancho de teste"
++    elif os.getenv("AGENTDBA_LOG_DIR"):
++        origem = "AGENTDBA_LOG_DIR"
++    else:
++        origem = "padrao do codigo"
++    existe = "sim" if os.path.exists(caminho) else "não"
++    return f"Log de aprovação de kill: {caminho} (origem: {origem}; arquivo existe: {existe})"
++
++
+ if os.name == "nt":
+ 
+     def _travar_arquivo(fd: int) -> None:
+diff --git a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+index bc00a4b..f6846d1 100644
+--- a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
++++ b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+@@ -826,3 +826,34 @@ def test_aj9_canal_certo_no_log_do_aviso_de_habilitado(entrada, tmp_path):
+     else:
+         assert [run["warning_tela"].count(TEXTO_KILL_HABILITADO) for run in dados["por_run"]] == [1]
+         assert not any("Canal:" in w for run in dados["por_run"] for w in run["warning_tela"])
++
++
++# AJ13 (plano 1.11-aj13-b7; C002, AJ2): a linha de diagnóstico do destino do log de aprovação vem depois da
++# carga do .env nas duas entradas. O filho não tem AGENTDBA_LOG_DIR no ambiente; o fictício o define. Se a
++# linha fosse montada antes da carga, mostraria o padrão do código.
++_PREFIXO_AJ13 = "Log de aprovação de kill: "
++
++
++@pytest.mark.parametrize("entrada", ["cli", "web"])
++def test_aj13_destino_do_log_depois_da_carga(entrada, tmp_path):
++    dir_env = tmp_path / "dir_env_aj13"
++    esperado = f"{_PREFIXO_AJ13}{dir_env / 'kill_approval.log'} (origem: AGENTDBA_LOG_DIR; arquivo existe: não)"
++    dados = _rodar(
++        entrada, tmp_path,
++        f"AGENTDBA_LOG_DIR={dir_env.as_posix()}\nSEGREDO_FICTICIO_AJ13=valor_unico_aj13_entrada\n",
++        sem_log_dir=True,
++    )
++    tela = "".join(r["tela_texto"] for r in dados["por_run"])
++    resumo = (f"stderr={dados['stderr']!r}, log_total={dados['log_total']}, "
++              f"excecoes={[r['excecoes'] for r in dados['por_run']]}")
++    assert [r["excecoes"] for r in dados["por_run"]] == [[]], resumo
++    assert esperado in dados["log_total"], resumo
++    if entrada == "cli":
++        assert dados["stderr"].count("[Sistema]: " + esperado) == 1, resumo
++    # Web: a ordem fica provada pela linha INFO acima, que sai da mesma variável que o caption da barra lateral
++    # mostra (_DESTINO_LOG_APROVACAO). Limite declarado (C002, AJ2): o tela_texto do harness é o repr do
++    # AppTest, que não traz o texto dos captions; o caption é conferido em test_aj13_destino_log.py.
++    saidas = "\n".join(dados["log_total"]) + dados["stderr"] + dados["stdout_resto"] + tela
++    assert "valor_unico_aj13_entrada" not in saidas, "valor do .env vazou na linha de diagnóstico"
++    assert not dir_env.exists(), "o diagnóstico criou a pasta do log"
++    assert dados["leituras_reais"] == []
+diff --git a/tests/test_aj13_destino_log.py b/tests/test_aj13_destino_log.py
+new file mode 100644
+index 0000000..482890d
+--- /dev/null
++++ b/tests/test_aj13_destino_log.py
+@@ -0,0 +1,74 @@
++"""AJ13 (plano 1.11-aj13-b7): ponto de diagnóstico do destino do kill_approval.log.
++
++`descrever_destino_log_aprovacao` diz o caminho que o próximo registro de aprovação usaria (o mesmo de
++`_caminho_log_efetivo(None)`) e de onde ele vem, na mesma precedência da gravação: gancho de teste,
++AGENTDBA_LOG_DIR não vazio, padrão do código (C002, AJ1). Só leitura. A ordem em relação à carga do .env nas
++duas entradas é provada em `tests/test_carga_env_entrada.py` (C002, AJ2).
++"""
++from pathlib import Path
++
++import pytest
++
++from src.tools import oracle_dba
++from tests.test_fluxo_web import montar_web, snapshot_logs_reais  # noqa: F401  (fixtures do harness Web)
++
++_PREFIXO = "Log de aprovação de kill: "
++
++
++def _texto(caminho, origem, existe):
++    return f"{_PREFIXO}{caminho} (origem: {origem}; arquivo existe: {existe})"
++
++
++def test_aj13_origem_agentdba_log_dir(monkeypatch, tmp_path):
++    pasta = tmp_path / "log_aj13"
++    monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
++    monkeypatch.setenv("AGENTDBA_LOG_DIR", str(pasta))
++    esperado = pasta / "kill_approval.log"
++    assert oracle_dba._caminho_log_efetivo(None) == esperado
++    assert oracle_dba.descrever_destino_log_aprovacao() == _texto(esperado, "AGENTDBA_LOG_DIR", "não")
++    assert not pasta.exists(), "a função criou a pasta"
++
++
++@pytest.mark.parametrize("valor", [None, ""], ids=["ausente", "vazia"])
++def test_aj13_origem_padrao_do_codigo(monkeypatch, valor):
++    monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
++    if valor is None:
++        monkeypatch.delenv("AGENTDBA_LOG_DIR", raising=False)
++    else:
++        monkeypatch.setenv("AGENTDBA_LOG_DIR", valor)
++    esperado = Path(r"C:\AgentDBA\logs") / "kill_approval.log"
++    assert oracle_dba._caminho_log_efetivo(None) == esperado
++    texto = oracle_dba.descrever_destino_log_aprovacao()
++    assert texto.startswith(f"{_PREFIXO}{esperado} (origem: padrao do codigo; arquivo existe: "), texto
++    assert texto.endswith(("sim)", "não)")), texto
++
++
++def test_aj13_gancho_vence_o_ambiente(monkeypatch, tmp_path):
++    """C002, AJ1: com o gancho e AGENTDBA_LOG_DIR definidos, vale o gancho, como em _caminho_log_efetivo."""
++    gancho = tmp_path / "gancho" / "kill_approval_gancho.log"
++    monkeypatch.setenv("AGENTDBA_LOG_DIR", str(tmp_path / "do_ambiente"))
++    monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", gancho)
++    assert oracle_dba._caminho_log_efetivo(None) == gancho
++    assert oracle_dba.descrever_destino_log_aprovacao() == _texto(gancho, "gancho de teste", "não")
++    assert not gancho.parent.exists() and not (tmp_path / "do_ambiente").exists()
++
++
++def test_aj13_existe_sim_e_texto_sem_outros_valores(monkeypatch, tmp_path):
++    pasta = tmp_path / "log_existe"
++    pasta.mkdir()
++    (pasta / "kill_approval.log").write_text("", encoding="utf-8")
++    monkeypatch.setattr(oracle_dba, "CAMINHO_LOG_APROVACAO_PADRAO", None)
++    monkeypatch.setenv("AGENTDBA_LOG_DIR", str(pasta))
++    monkeypatch.setenv("SEGREDO_FICTICIO_AJ13", "valor_unico_aj13_funcao")
++    texto = oracle_dba.descrever_destino_log_aprovacao()
++    assert texto == _texto(pasta / "kill_approval.log", "AGENTDBA_LOG_DIR", "sim")
++    assert "valor_unico_aj13_funcao" not in texto
++
++
++def test_aj13_web_barra_lateral_mostra_o_destino(montar_web):
++    """A barra lateral mostra 1 caption com o destino; no harness Web vale o gancho (origem gancho de teste)."""
++    amb = montar_web([])
++    amb.at.run()
++    assert not amb.at.exception, [str(e.value) for e in amb.at.exception]
++    captions = [c.value for c in amb.at.sidebar.caption if c.value.startswith(_PREFIXO)]
++    assert captions == [_texto(amb.log_aprovacao, "gancho de teste", "não")], captions

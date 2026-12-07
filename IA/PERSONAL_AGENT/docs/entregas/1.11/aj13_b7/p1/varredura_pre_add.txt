@@ -1,0 +1,11 @@
+Varredura dirigida antes do git add (1.11-aj13-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: aj13_p1.diff, mut_p1_aj13_od_b.md, mut_p1_aj13_cli_b.md, mut_p1_aj13_web2_b.md, conferencia_p1.md, controle_negativo.txt, diff_p1.diff, mut_caption.txt, pytest_3arquivos.txt, pytest_suite.txt
+ACHADO email aj13_p1.diff:120
+ACHADO email aj13_p1.diff:180
+ACHADO email diff_p1.diff:89
+ACHADO email diff_p1.diff:149
+Resultado: 4 achado(s)
+Triagem da sessao principal: os 4 achados de email (aj13_p1.diff:120 e :180; diff_p1.diff:89 e :149) sao as linhas
+"+@pytest.mark.parametrize(...)" dos testes novos: o padrao de email casa com o decorador "@pytest.mark". Falso positivo,
+sem e-mail; nada a redigir. Nenhum outro achado.

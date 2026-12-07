@@ -189,7 +189,13 @@ from tools.oracle_dba import (
     kill_habilitado,
     coordenador_e_local,
     historico_tem_dado_do_banco,
+    descrever_destino_log_aprovacao,
 )
+
+if _CARREGOU_AGORA:  # AJ13 (plano 1.11-aj13-b7): destino do log de aprovação nesta subida, depois da carga
+    _DESTINO_LOG_APROVACAO = descrever_destino_log_aprovacao()
+    logging.getLogger(__name__).info(_DESTINO_LOG_APROVACAO)
+    print(f"[Sistema]: {_DESTINO_LOG_APROVACAO}", file=sys.stderr)
 
 # 3. Gemini e Busca RAG Local
 # R1 ampliada V9 (docs/plans/1.11-R1-ampliada.md §5.2.2; decisão do responsável de 2026-11-24, opção a): o

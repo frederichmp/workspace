@@ -195,7 +195,12 @@ from tools.oracle_dba import (
     kill_habilitado,
     coordenador_e_local,
     historico_tem_dado_do_banco,
+    descrever_destino_log_aprovacao,
 )
+# AJ13 (plano 1.11-aj13-b7): destino do log de aprovação nesta execução, depois da carga; barra lateral abaixo
+_DESTINO_LOG_APROVACAO = descrever_destino_log_aprovacao()
+if _CARREGOU_AGORA:
+    logging.getLogger(__name__).info(_DESTINO_LOG_APROVACAO)
 # R1 ampliada V9 (docs/plans/1.11-R1-ampliada.md §5.2.2; decisão do responsável de 2026-11-24, opção a): o
 # analisar_log_complexo não é oferecido nem despachado ao coordenador. O import fica, sem uso, porque o
 # tools.gemini_router lê GEMINI_API_KEY no import e é a sonda do test_d63 (carga do .env antes de tools.*).
@@ -741,6 +746,7 @@ for _id_reconciliado in st.session_state.reconciliacao_kill.get("reconciliadas",
 with st.sidebar:
     st.title("🛡️ Agente DBA Local")
     st.caption("Arquitetura Híbrida: Local + Cloud + HITL")
+    st.caption(_DESTINO_LOG_APROVACAO)  # AJ13
     st.divider()
 
     st.subheader("📡 Status de Conectividade")
