@@ -36,7 +36,9 @@ ROTULO = re.compile(r"^[A-Za-z0-9_-]+$")
 BASE = re.compile(r"^[0-9A-Za-z._/~^-]+$")
 AREAS_SO_LITERAL = ("tests/", "src/", "registry/", "db/")
 RE_ENV = r"(^|/)\.env$"
-TIMEOUT_PYTEST = 560
+# Plano 1.11-c8-timeout: 560 (L30) ficou abaixo da suíte (609,83 s com 2089 testes). Revisar
+# o teto quando a duração passar de 75% dele (L114).
+TIMEOUT_PYTEST = 900
 ARGS_PYTEST = ["-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider"]
 
 # Passo 0: o comando do §5 sem o filtro (o filtro fica em filtrar_perfil). Com 'Stop', erro de

@@ -390,6 +390,21 @@ def test_estouro_de_tempo_mata_a_arvore_de_processos(monkeypatch):
     assert (codigo, saida, mortos) == (None, "parcial", [4242])
 
 
+def test_teto_do_pytest_cabe_na_suite_e_chega_ao_executar(monkeypatch):
+    # Plano 1.11-c8-timeout (P1): o teto de 560 s (L30) ficou abaixo da suíte, que levou
+    # 609,83 s com 2089 testes, e o passo 2 do C8 saía sempre por tempo esgotado. O teto
+    # passa a 900 s; revisar quando a duração passar de 75% dele (L114).
+    assert vp.TIMEOUT_PYTEST == 900
+    recebido = {}
+
+    def executar(argv, cwd, env, timeout):
+        recebido["timeout"] = timeout
+        return 0, ""
+    monkeypatch.setattr(vp, "_executar", executar)
+    vp._rodar_pytest()
+    assert recebido["timeout"] == 900
+
+
 def test_matar_arvore_usa_taskkill_com_a_arvore():
     chamadas = []
     vp._matar_arvore(4242, run=lambda argv, **kw: chamadas.append(argv), windows=True)

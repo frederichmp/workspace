@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-c8-timeout)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: c8t_p1_cod.diff, c8t_p1_log.diff, mut_p1.md, conferencia_p1.md, controle_negativo.txt, diff_p1.diff, pytest_arquivo.txt, hash_fiacao_antes.txt, hash_fiacao_depois.txt
+Resultado: sem achado
