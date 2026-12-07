@@ -83,3 +83,21 @@ não vê é para onde a porta 11434 leva. Por isso:
   `hf download sentence-transformers/all-MiniLM-L6-v2 --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
 - A revisão só muda por plano próprio: a constante `EMBEDDING_MODEL_REVISAO` e esta seção mudam juntas, e a base
   vetorial é reindexada depois da nova preparação.
+
+## 6. Log de aprovação de kill (plano `1.11-aj13-b7`, AJ13)
+
+- **Destino:** é o que a linha de diagnóstico mostra a cada subida: `Log de aprovação de kill: <caminho> (origem: ...;
+  arquivo existe: ...)`. Na CLI, ela sai no stderr. Na Web, sai na barra lateral. Nas duas, também sai como `INFO` no
+  log de auditoria. O caminho é o mesmo que a gravação usa. A origem diz de onde ele vem:
+  - `AGENTDBA_LOG_DIR`, quando a variável está definida e não é vazia;
+  - `padrao do codigo`, quando ela está ausente ou vazia. O padrão é `C:\AgentDBA\logs\kill_approval.log`, fora de
+    pasta sincronizada.
+- **Alcance da variável:** um `AGENTDBA_LOG_DIR` no `.env` vale para a CLI e para a Web. Um definido só no shell vale
+  só para os processos abertos daquele shell. A linha mostra o que vale no processo que subiu, sem ler o `.env`.
+- **`data\logs\kill_approval.log`:**
+  - é o destino antigo, de 2026-11-17, de antes do padrão fora do OneDrive;
+  - o código atual não grava nele;
+  - o `.gitignore` o ignora e a guarda dos testes (`tests/conftest.py`) acusa falha de governança se ele mudar;
+  - não se apaga, porque é evidência.
+- **Antes da janela:** subir a Web (§4) e conferir na barra lateral que o caminho e a origem são os esperados. O
+  caption renderiza Markdown: num caminho com `\_`, `~` ou `$`, confira o valor no `INFO` do log de auditoria.

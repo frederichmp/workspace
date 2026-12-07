@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-aj13-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: aj13_p2.diff
+Resultado: sem achado
