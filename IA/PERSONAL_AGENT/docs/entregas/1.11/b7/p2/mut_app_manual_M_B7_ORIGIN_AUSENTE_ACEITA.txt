@@ -1,0 +1,149 @@
+...................F..F..F............                                   [100%]
+================================== FAILURES ===================================
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001F324FAF8A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3672AC7D0>
+caso = 'origin_ausente', cabecalhos = [('Host', '127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001F32109D5E0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:03:13.218 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001F3655EF320>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3254219B0>
+caso = 'origin_repetida'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://127.0.0.1:8501'), ('Origin', 'http://localhost:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001F3674665D0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:03:15.515 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001F325253C10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3674AAB30>
+caso = 'sem_cabecalhos', cabecalhos = []
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001F32546C5F0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:03:17.595 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9]
+3 failed, 35 passed, 13 warnings in 40.93s

@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import _entrada_web as _ew
+
 RAIZ = Path(__file__).resolve().parent.parent
 _PREFIXOS = ("ORACLE_", "EMAIL_", "GEMINI_")
 
@@ -203,8 +205,16 @@ try:
     ats = []
     if entrada == "web":
         from streamlit.testing.v1 import AppTest
+        # Plano 1.11-b7, P2' (troca de harness, declarada): conexão com Host e Origin de loopback e o k certo na 1ª
+        # URL de cada sessão. A variável e o arquivo de entrada vêm do pai (_rodar), com LOCALAPPDATA no tmp_path.
+        from tests import _entrada_web as _ew
+        _ew.instalar_contexto(setattr, _ew.cabecalhos_loopback())
+        _token_web = os.environ.get(_ew.VARIAVEL_TOKEN)
         for _ in range(cfg.get("sessoes", 1)):
-            ats.append(AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=30))
+            _at = AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=30)
+            if _token_web is not None:
+                _at.query_params["k"] = _token_web
+            ats.append(_at)
     for i in range(cfg.get("runs", 1)):
         run_atual[0] = i
         excecoes = []
@@ -267,6 +277,7 @@ print("\n" + json.dumps({
     "disparos": disparos,
     "excecoes_harness": excecoes_harness,
     "destino_log": {"src": _destino_log("src.tools.oracle_dba"), "tools": _destino_log("tools.oracle_dba")},
+    "token_web_no_environ": "AGENTDBA_WEB_TOKEN" in os.environ,  # plano 1.11-b7, P2': só o booleano
 }))
 """
 
@@ -310,6 +321,13 @@ def _rodar(
     env.pop("OPS_KILL_PKG_VERSAO", None)  # fase 2 (K1-T11): o filho só a recebe por env_extra ou pelo .env
     if sandbox_shell is not None:
         env["ORACLE_SANDBOX"] = sandbox_shell
+    if entrada == "web":
+        # Plano 1.11-b7, P2' (troca de harness, declarada): token do lançador e arquivo de entrada no tmp_path. Como o
+        # LOCALAPPDATA do filho muda, o filho é sys.executable (caminho completo), nunca python/py pelo alias (L1).
+        localappdata = tmp_path / "localappdata"
+        env["LOCALAPPDATA"] = str(localappdata)
+        env[_ew.VARIAVEL_TOKEN] = _ew.novo_token()
+        _ew.gravar_arquivo(localappdata, env[_ew.VARIAVEL_TOKEN])
     env.update(env_extra or {})
     env["PYTHONIOENCODING"] = "utf-8"
     res = subprocess.run(
@@ -321,6 +339,7 @@ def _rodar(
     dados = json.loads(res.stdout.strip().splitlines()[-1])
     assert dados["excecoes_harness"] == [], f"erro do harness: {dados['excecoes_harness']}"
     dados["stderr"] = res.stderr
+    dados["token_web"] = env.get(_ew.VARIAVEL_TOKEN)  # plano 1.11-b7, P2': para o teste conferir que não vazou
     dados["stdout_resto"] = "\n".join(res.stdout.strip().splitlines()[:-1])  # tudo menos o JSON final
     return dados
 

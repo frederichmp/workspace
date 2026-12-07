@@ -1,0 +1,74 @@
+.........F....................F.......                                   [100%]
+================================== FAILURES ===================================
+_____________ test_k_certo_libera_limpa_a_query_e_marca_a_sessao ______________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000269CAF80720>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000269CAB5F5B0>
+
+    def test_k_certo_libera_limpa_a_query_e_marca_a_sessao(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.at.run()
+        _liberou(amb)
+>       assert amb.at.query_params == {}, amb.at.query_params
+E       AssertionError: {'k': 'xgPUkH53V8k_vN7QJdrE1MU7QMwHZipuO-nQaGVAgEE'}
+E       assert {'k': 'xgPUkH...uO-nQaGVAgEE'} == {}
+E         
+E         Left contains 1 more item:
+E         {'k': 'xgPUkH53V8k_vN7QJdrE1MU7QMwHZipuO-nQaGVAgEE'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:116: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:57:43.511 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000026A0D2DA140>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000269CAF88E50>
+
+    def test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        _ate_painel_hitl(amb)
+        at = amb.at
+        pendente = at.session_state.hitl_pendente
+        registros, conexoes, llm = amb.registros(), list(amb.oracle.conexoes), len(amb.mensagens_llm)
+    
+        # E1.4: a mesma sessão (id retomado), agora com a Origin de outra página e o botão de aprovar marcado.
+        amb.contexto.cabecalhos = HOSTIL
+        at.text_input(key="input_hitl_aprovador").input("atacante")
+        at.button(key="btn_hitl_approve").click().run()
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.button) == 0 and len(at.text_input) == 0 and len(at.chat_input) == 0
+        assert amb.registros() == registros and amb.oracle.conexoes == conexoes and amb.emails == []
+        assert len(amb.mensagens_llm) == llm
+        assert at.session_state.hitl_pendente == pendente  # nada decidido
+    
+        # E1.5: a reconexão legítima (Origin certa, sem k na URL) segue autenticada, com o painel, e decide.
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback()
+        at.run()
+>       assert at.query_params == {}
+E       AssertionError: assert {'k': '08hhoU...IPzEHp6r_khg'} == {}
+E         
+E         Left contains 1 more item:
+E         {'k': '08hhoU_t__7HCn56t3KCAujf7NqW5e5IPzEHp6r_khg'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:208: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:57:56.787 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_certo_libera_limpa_a_query_e_marca_a_sessao
+FAILED tests/test_entrada_web.py::test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide
+2 failed, 36 passed, 13 warnings in 35.07s

@@ -1,0 +1,21 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: app.py, preparar_entrada_web.ps1, _entrada_web.py, test_entrada_web.py, test_fluxo_web.py, test_carga_env_entrada.py, test_rag_offline.py, GOVERNANCA_LOG.md, conferencia_p2.md, conferencia_p2_a1.md, controle_negativo.txt, diff_p2.diff, greps.txt, hash_fiacao_antes.txt, hash_fiacao_antes_c7.txt, hash_fiacao_depois_c7.txt, hash_fiacao_depois_c7a1.txt, mut_app.json, mut_app.md, mut_app_a1.json, mut_app_m0.txt, mut_app_manual.md, mut_app_manual_M_B7_APP_GERA_TOKEN.txt, mut_app_manual_M_B7_CABECALHO_REPETIDO_ACEITO.txt, mut_app_manual_M_B7_CHECAGEM_DEPOIS_DA_BARRA.txt, mut_app_manual_M_B7_FLAG_EM_KEY_DE_WIDGET.txt, mut_app_manual_M_B7_K_NONE_TRACEBACK.txt, mut_app_manual_M_B7_ORIGIN_AUSENTE_ACEITA.txt, mut_app_manual_M_B7_ORIGIN_IGNORADA.txt, mut_app_manual_M_B7_ORIGIN_SO_COM_K.txt, mut_app_manual_M_B7_ORIGIN_SO_NA_AUTENTICACAO.txt, mut_app_manual_M_B7_PORTA_FIXA_8501.txt, mut_app_manual_M_B7_PREFIXO.txt, mut_app_manual_M_B7_PREFIXO_INVERSO.txt, mut_app_manual_M_B7_SEM_CLEAR.txt, mut_app_manual_M_B7_SEM_CONFERIR_ARQUIVO.txt, mut_app_manual_M_B7_SEM_STOP.txt, mut_app_manual_M_B7_SO_PELO_NOME.txt, mut_app_manual_M_B7_TOKEN_NO_LOG.txt, mut_app_manual_M_B7_TOKEN_NO_STDOUT.txt, mut_app_manual_M_B7_ULTIMO_K.txt, mut_app_manual_M_B7_VARIAVEL_NO_ENVIRON.txt, mut_app_manual_a1.md, mut_app_manual_a1_M_B7_AUTENTICACAO_TAMBEM_POR_PROCESSO.txt, mut_app_manual_a1_m0.txt, mut_app_manual_m0.txt, mut_l1.json, mut_l1.md, mut_l1_M_B7_L1_HARNESS_ALIAS.txt, mut_l1_m0.txt, mut_lancador.json, mut_lancador.md, mut_lancador_M_B7_LANCADOR_IMPRIME_URL.txt, mut_lancador_M_B7_LANCADOR_SEM_LIMPAR_VAR.txt, mut_lancador_M_B7_LANCADOR_VAZA_ESCOPO.txt, mut_lancador_m0.txt, notas_p2.md, pytest_final.txt, resultado.json, sonda_p2.py
+ACHADO ip test_rag_offline.py:5
+ACHADO ip test_rag_offline.py:111
+ACHADO ip test_rag_offline.py:116
+ACHADO ip test_rag_offline.py:240
+ACHADO ip GOVERNANCA_LOG.md:239
+ACHADO email diff_p2.diff:503
+ACHADO email diff_p2.diff:574
+ACHADO email diff_p2.diff:602
+ACHADO email diff_p2.diff:621
+ACHADO email diff_p2.diff:622
+ACHADO email diff_p2.diff:700
+ACHADO email diff_p2.diff:740
+Resultado: 12 achado(s)
+
+Classificação dos 12 achados (sessão principal, claude-opus-5-5):
+- ip (5): todos 192.0.2.1 (TEST-NET-1, RFC 5737), em linhas que já existiam em tests/test_rag_offline.py e docs/GOVERNANCA_LOG.md; o único IP que o diff acrescenta é 127.0.0.1. Falso positivo.
+- email (7): decoradores "+@pytest.mark.parametrize" das linhas novas do diff_p2.diff. Falso positivo.
+Nenhum segredo, IP do MODELO, caminho de usuário ou token real.

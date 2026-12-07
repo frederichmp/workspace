@@ -1,0 +1,76 @@
+............................FF........                                   [100%]
+================================== FAILURES ===================================
+___________ test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002916CE21590>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002916CEE88A0>
+host = '127.0.0.1', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002912AD09310>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:03:59.973 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8599-localhost] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002912ABEDA60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002912ADA2B30>
+host = 'localhost', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002912AE985F0>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:04:00.500 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-localhost]
+2 failed, 36 passed, 13 warnings in 35.47s

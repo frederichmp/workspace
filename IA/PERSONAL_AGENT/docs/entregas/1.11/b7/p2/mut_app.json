@@ -1,0 +1,102 @@
+[
+ {
+  "nome": "M_B7_CHECAGEM_DEPOIS_DA_BARRA",
+  "de": "if not _ENTRADA_LIBERADA:\r\n    st.error(_MENSAGEM_ENTRADA_RECUSADA)\r\n    st.stop()\r\n# <<< checagem-entrada-web\r\n\r\n# Avisos da carga do .env (C3/B3): em todo rerun, enquanto valerem neste processo; texto fixo e só nomes.\r\nif _ESTADO_ENV[\"sandbox_descartada\"]:\r\n    st.warning(_AVISO_SANDBOX_DESCARTADA)\r\nif _ESTADO_ENV[\"sombreadas\"]:\r\n    st.warning(_AVISO_SOMBREADAS + \", \".join(_ESTADO_ENV[\"sombreadas\"]))\r\nif _ESTADO_ENV[\"malformadas\"]:\r\n    st.warning(_AVISO_MALFORMADAS + str(_ESTADO_ENV[\"malformadas\"]))\r\nif _ESTADO_ENV.get(\"kill_descartada\"):  # fase 2, D1\r\n    st.warning(_AVISO_KILL_DESCARTADA)\r\nif _ESTADO_ENV.get(\"kill_habilitado\"):  # fase 2, P4\r\n    st.warning(_AVISO_KILL_HABILITADO)\r\n\r\n# Inicialização de estados persistentes no st.session_state\r\nif \"messages\" not in st.session_state:\r\n    st.session_state.messages = [\r\n        {\r\n            \"role\": \"assistant\",\r\n            \"content\": (\r\n                \"Olá! Sou o **Agente Coordenador de TI e Banco de Dados**. \"\r\n                \"Posso monitorar recursos da sua máquina Windows, analisar sessões, *Top SQL* e planos \"\r\n                \"`DBMS_XPLAN` no Oracle e executar intervenções protegidas por aprovação **HITL**.\"\r\n            ),\r\n        }\r\n    ]\r\n\r\nif \"llm_messages\" not in st.session_state:\r\n    st.session_state.llm_messages = [\r\n        {\"role\": \"system\", \"content\": SYSTEM_PROMPT},\r\n    ]\r\n\r\nif \"hitl_pendente\" not in st.session_state:\r\n    st.session_state.hitl_pendente = None\r\n\r\n# Reconciliador na subida (uma vez por sessão do navegador; idempotente): INTENCAO sem RESULTADO\r\n# mais antiga que o TTL + margem vira NAO_CONCLUIDA. Falha não derruba a interface.\r\nif \"reconciliacao_kill\" not in st.session_state:\r\n    try:\r\n        st.session_state.reconciliacao_kill = reconciliar_intencoes_orfas()\r\n    except Exception as exc:\r\n        logging.error(f\"Reconciliação do log de aprovações não executada: {type(exc).__name__}\")\r\n        st.session_state.reconciliacao_kill = {\"erro\": type(exc).__name__, \"reconciliadas\": []}\r\n\r\nif st.session_state.reconciliacao_kill.get(\"erro\"):\r\n    st.warning(\r\n        \"⚠️ Reconciliação do log de aprovações NÃO executada \"\r\n        f\"({st.session_state.reconciliacao_kill['erro']}).\"\r\n    )\r\nfor _id_reconciliado in st.session_state.reconciliacao_kill.get(\"reconciliadas\", []):\r\n    st.warning(\r\n        f\"⚠️ Intervenção não concluída (INTENCAO sem RESULTADO), id_intervencao=`{_id_reconciliado}`. \"\r\n        \"Conferir OPS_KILL_AUDIT.\"\r\n    )\r\n\r\n\r\n# ------------------------------------------------------------------------------\r\n# BARRA LATERAL (SIDEBAR): STATUS DOS MOTORES E BANCOS DE DADOS\r\n# ------------------------------------------------------------------------------\r\nwith st.sidebar:\r\n    st.title(\"🛡️ Agente DBA Local\")\r\n    st.caption(\"Arquitetura Híbrida: Local + Cloud + HITL\")\r\n    st.caption(_DESTINO_LOG_APROVACAO)  # AJ13\r\n    st.divider()\r\n\r\n    st.subheader(\"📡 Status de Conectividade\")\r\n\r\n    # 1. Status do Ollama Local / Motor Coordenador\r\n    _, modelo_coordenador, ollama_online = obter_cliente_llm()\r\n    if ollama_online:\r\n        st.success(f\"**Ollama Local:** Online (`{modelo_coordenador}`)\")\r\n    else:\r\n        st.warning(\r\n            f\"**Ollama Local (11434):** Offline\\n\\n\"\r\n            f\"⚡ *Failover Ativo:* `{modelo_coordenador}`\"\r\n        )\r\n\r\n    # 2. Status do Segundo Cérebro (Gemini Cloud API)\r\n    gemini_key_cfg = os.getenv(\"GEMINI_API_KEY\", \"\")\r\n    if gemini_key_cfg and gemini_key_cfg not in (\"sua_chave_aqui\", \"your_gemini_api_key_here\"):\r\n        st.success(\r\n            f\"**Gemini Cloud Router:** Ativo (`{os.getenv('GEMINI_MODEL', 'gemini-3-flash-preview')}`)\"\r\n        )\r\n    else:\r\n        st.error(\"**Gemini Cloud Router:** Chave ausente no `.env`\")\r\n\r\n    # 3. Status do Banco de Dados Oracle (VPN / Listener Check)\r\n    dsn_atual = os.getenv(\"ORACLE_DSN\", \"NAO_CONFIGURADO\")\r\n    check_oracle = verificar_acessibilidade_host(dsn_atual, timeout=2.0)\r\n    if check_oracle[\"acessivel\"]:\r\n        st.success(\r\n            f\"**Oracle DB (`{dsn_atual}`):** Acessível\\n\\n\"\r\n            f\"⏱️ Latência VPN: `{check_oracle['latencia_ms']} ms`\"\r\n        )\r\n    else:\r\n        st.error(\r\n            f\"**Oracle DB (`{dsn_atual}`):** Inacessível\\n\\n\"\r\n            f\"🔒 Verifique a conexão VPN.\"\r\n        )\r\n\r\n    # 4. Status do Notificador SMTP\r\n    email_dest = os.getenv(\"EMAIL_DESTINATARIO\", \"\")\r\n    if email_dest and \"seu_email\" not in email_dest:\r\n        st.info(f\"📧 **Alertas HITL:** `{email_dest}`\")\r\n\r\n    st.divider()\r\n\r\n    col_btn1, col_btn2 = st.columns(2)\r\n    with col_btn1:\r\n        if st.button(\"🔄 Atualizar\", use_container_width=True):\r\n            st.rerun()\r\n    with col_btn2:\r\n        if st.button(\"🗑️ Limpar Chat\", use_container_width=True):\r\n            st.session_state.messages = [st.session_state.messages[0]]\r\n            st.session_state.llm_messages = [{\"role\": \"system\", \"content\": SYSTEM_PROMPT}]\r\n            st.session_state.hitl_pendente = None\r\n            st.rerun()\r\n\r\n    with st.expander(\"📜 Auditoria (`auditoria_oracle.log`)\", expanded=False):\r\n        if LOG_FILE_ROOT.exists():\r\n            linhas_log = LOG_FILE_ROOT.read_text(encoding=\"utf-8\", errors=\"replace\").splitlines()\r\n            st.code(\"\\n\".join(linhas_log[-12:]), language=\"text\")\r\n        else:\r\n            st.caption(\"Nenhum registro de auditoria ainda.\")\r\n\r\n\r\n",
+  "para": "# <<< checagem-entrada-web\r\n\r\n# Avisos da carga do .env (C3/B3): em todo rerun, enquanto valerem neste processo; texto fixo e só nomes.\r\nif _ESTADO_ENV[\"sandbox_descartada\"]:\r\n    st.warning(_AVISO_SANDBOX_DESCARTADA)\r\nif _ESTADO_ENV[\"sombreadas\"]:\r\n    st.warning(_AVISO_SOMBREADAS + \", \".join(_ESTADO_ENV[\"sombreadas\"]))\r\nif _ESTADO_ENV[\"malformadas\"]:\r\n    st.warning(_AVISO_MALFORMADAS + str(_ESTADO_ENV[\"malformadas\"]))\r\nif _ESTADO_ENV.get(\"kill_descartada\"):  # fase 2, D1\r\n    st.warning(_AVISO_KILL_DESCARTADA)\r\nif _ESTADO_ENV.get(\"kill_habilitado\"):  # fase 2, P4\r\n    st.warning(_AVISO_KILL_HABILITADO)\r\n\r\n# Inicialização de estados persistentes no st.session_state\r\nif \"messages\" not in st.session_state:\r\n    st.session_state.messages = [\r\n        {\r\n            \"role\": \"assistant\",\r\n            \"content\": (\r\n                \"Olá! Sou o **Agente Coordenador de TI e Banco de Dados**. \"\r\n                \"Posso monitorar recursos da sua máquina Windows, analisar sessões, *Top SQL* e planos \"\r\n                \"`DBMS_XPLAN` no Oracle e executar intervenções protegidas por aprovação **HITL**.\"\r\n            ),\r\n        }\r\n    ]\r\n\r\nif \"llm_messages\" not in st.session_state:\r\n    st.session_state.llm_messages = [\r\n        {\"role\": \"system\", \"content\": SYSTEM_PROMPT},\r\n    ]\r\n\r\nif \"hitl_pendente\" not in st.session_state:\r\n    st.session_state.hitl_pendente = None\r\n\r\n# Reconciliador na subida (uma vez por sessão do navegador; idempotente): INTENCAO sem RESULTADO\r\n# mais antiga que o TTL + margem vira NAO_CONCLUIDA. Falha não derruba a interface.\r\nif \"reconciliacao_kill\" not in st.session_state:\r\n    try:\r\n        st.session_state.reconciliacao_kill = reconciliar_intencoes_orfas()\r\n    except Exception as exc:\r\n        logging.error(f\"Reconciliação do log de aprovações não executada: {type(exc).__name__}\")\r\n        st.session_state.reconciliacao_kill = {\"erro\": type(exc).__name__, \"reconciliadas\": []}\r\n\r\nif st.session_state.reconciliacao_kill.get(\"erro\"):\r\n    st.warning(\r\n        \"⚠️ Reconciliação do log de aprovações NÃO executada \"\r\n        f\"({st.session_state.reconciliacao_kill['erro']}).\"\r\n    )\r\nfor _id_reconciliado in st.session_state.reconciliacao_kill.get(\"reconciliadas\", []):\r\n    st.warning(\r\n        f\"⚠️ Intervenção não concluída (INTENCAO sem RESULTADO), id_intervencao=`{_id_reconciliado}`. \"\r\n        \"Conferir OPS_KILL_AUDIT.\"\r\n    )\r\n\r\n\r\n# ------------------------------------------------------------------------------\r\n# BARRA LATERAL (SIDEBAR): STATUS DOS MOTORES E BANCOS DE DADOS\r\n# ------------------------------------------------------------------------------\r\nwith st.sidebar:\r\n    st.title(\"🛡️ Agente DBA Local\")\r\n    st.caption(\"Arquitetura Híbrida: Local + Cloud + HITL\")\r\n    st.caption(_DESTINO_LOG_APROVACAO)  # AJ13\r\n    st.divider()\r\n\r\n    st.subheader(\"📡 Status de Conectividade\")\r\n\r\n    # 1. Status do Ollama Local / Motor Coordenador\r\n    _, modelo_coordenador, ollama_online = obter_cliente_llm()\r\n    if ollama_online:\r\n        st.success(f\"**Ollama Local:** Online (`{modelo_coordenador}`)\")\r\n    else:\r\n        st.warning(\r\n            f\"**Ollama Local (11434):** Offline\\n\\n\"\r\n            f\"⚡ *Failover Ativo:* `{modelo_coordenador}`\"\r\n        )\r\n\r\n    # 2. Status do Segundo Cérebro (Gemini Cloud API)\r\n    gemini_key_cfg = os.getenv(\"GEMINI_API_KEY\", \"\")\r\n    if gemini_key_cfg and gemini_key_cfg not in (\"sua_chave_aqui\", \"your_gemini_api_key_here\"):\r\n        st.success(\r\n            f\"**Gemini Cloud Router:** Ativo (`{os.getenv('GEMINI_MODEL', 'gemini-3-flash-preview')}`)\"\r\n        )\r\n    else:\r\n        st.error(\"**Gemini Cloud Router:** Chave ausente no `.env`\")\r\n\r\n    # 3. Status do Banco de Dados Oracle (VPN / Listener Check)\r\n    dsn_atual = os.getenv(\"ORACLE_DSN\", \"NAO_CONFIGURADO\")\r\n    check_oracle = verificar_acessibilidade_host(dsn_atual, timeout=2.0)\r\n    if check_oracle[\"acessivel\"]:\r\n        st.success(\r\n            f\"**Oracle DB (`{dsn_atual}`):** Acessível\\n\\n\"\r\n            f\"⏱️ Latência VPN: `{check_oracle['latencia_ms']} ms`\"\r\n        )\r\n    else:\r\n        st.error(\r\n            f\"**Oracle DB (`{dsn_atual}`):** Inacessível\\n\\n\"\r\n            f\"🔒 Verifique a conexão VPN.\"\r\n        )\r\n\r\n    # 4. Status do Notificador SMTP\r\n    email_dest = os.getenv(\"EMAIL_DESTINATARIO\", \"\")\r\n    if email_dest and \"seu_email\" not in email_dest:\r\n        st.info(f\"📧 **Alertas HITL:** `{email_dest}`\")\r\n\r\n    st.divider()\r\n\r\n    col_btn1, col_btn2 = st.columns(2)\r\n    with col_btn1:\r\n        if st.button(\"🔄 Atualizar\", use_container_width=True):\r\n            st.rerun()\r\n    with col_btn2:\r\n        if st.button(\"🗑️ Limpar Chat\", use_container_width=True):\r\n            st.session_state.messages = [st.session_state.messages[0]]\r\n            st.session_state.llm_messages = [{\"role\": \"system\", \"content\": SYSTEM_PROMPT}]\r\n            st.session_state.hitl_pendente = None\r\n            st.rerun()\r\n\r\n    with st.expander(\"📜 Auditoria (`auditoria_oracle.log`)\", expanded=False):\r\n        if LOG_FILE_ROOT.exists():\r\n            linhas_log = LOG_FILE_ROOT.read_text(encoding=\"utf-8\", errors=\"replace\").splitlines()\r\n            st.code(\"\\n\".join(linhas_log[-12:]), language=\"text\")\r\n        else:\r\n            st.caption(\"Nenhum registro de auditoria ainda.\")\r\n\r\n\r\nif not _ENTRADA_LIBERADA:\r\n    st.error(_MENSAGEM_ENTRADA_RECUSADA)\r\n    st.stop()\r\n"
+ },
+ {
+  "nome": "M_B7_APP_GERA_TOKEN",
+  "de": "_ENTRADA_WEB[\"token\"] = _ler_token_entrada_web()",
+  "para": "_ENTRADA_WEB[\"token\"] = __import__(\"secrets\").token_urlsafe(32)"
+ },
+ {
+  "nome": "M_B7_SEM_CONFERIR_ARQUIVO",
+  "de": "    if len(ks) != 1 or not hmac.compare_digest(ks[0].encode(\"ascii\"), token.encode(\"ascii\")):\r\n        return None\r\n    return token",
+  "para": "    return token"
+ },
+ {
+  "nome": "M_B7_TOKEN_NO_STDOUT",
+  "de": "        finally:\r\n            _ENTRADA_WEB[\"lido\"] = True",
+  "para": "        finally:\r\n            print(_ENTRADA_WEB[\"token\"])\r\n            _ENTRADA_WEB[\"lido\"] = True"
+ },
+ {
+  "nome": "M_B7_TOKEN_NO_LOG",
+  "de": "        finally:\r\n            _ENTRADA_WEB[\"lido\"] = True",
+  "para": "        finally:\r\n            logging.getLogger(__name__).warning(\"t %s\", _ENTRADA_WEB[\"token\"])\r\n            _ENTRADA_WEB[\"lido\"] = True"
+ },
+ {
+  "nome": "M_B7_SEM_STOP",
+  "de": "    st.stop()\r\n# <<< checagem-entrada-web",
+  "para": "# <<< checagem-entrada-web"
+ },
+ {
+  "nome": "M_B7_PREFIXO",
+  "de": "    return hmac.compare_digest(valores[0].encode(\"utf-8\"), token.encode(\"ascii\"))",
+  "para": "    return token.startswith(valores[0])"
+ },
+ {
+  "nome": "M_B7_PREFIXO_INVERSO",
+  "de": "    return hmac.compare_digest(valores[0].encode(\"utf-8\"), token.encode(\"ascii\"))",
+  "para": "    return valores[0].startswith(token)"
+ },
+ {
+  "nome": "M_B7_SEM_CLEAR",
+  "de": "    st.query_params.clear()\r\n",
+  "para": ""
+ },
+ {
+  "nome": "M_B7_K_NONE_TRACEBACK",
+  "de": "def _k_da_entrada_confere(token: str) -> bool:\r\n    try:\r\n        valores = st.query_params.get_all(\"k\")\r\n    except Exception:\r\n        return False\r\n    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:\r\n        return False\r\n    return hmac.compare_digest(valores[0].encode(\"utf-8\"), token.encode(\"ascii\"))\r\n\r\n\r\ndef _entrada_web_liberada() -> bool:\r\n    token = _ENTRADA_WEB.get(\"token\")\r\n    if not token or not _origem_da_conexao_permitida():\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n    if not _k_da_entrada_confere(token):\r\n        return False\r\n    st.query_params.clear()\r\n    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True\r\n    return True\r\n\r\n\r\ntry:\r\n    _ENTRADA_LIBERADA = _entrada_web_liberada()\r\nexcept Exception:\r\n    _ENTRADA_LIBERADA = False\r\n",
+  "para": "def _k_da_entrada_confere(token: str) -> bool:\r\n    return hmac.compare_digest(st.query_params.get(\"k\").encode(\"utf-8\"), token.encode(\"ascii\"))\r\n\r\n\r\ndef _entrada_web_liberada() -> bool:\r\n    token = _ENTRADA_WEB.get(\"token\")\r\n    if not token or not _origem_da_conexao_permitida():\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n    if not _k_da_entrada_confere(token):\r\n        return False\r\n    st.query_params.clear()\r\n    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True\r\n    return True\r\n\r\n\r\n_ENTRADA_LIBERADA = _entrada_web_liberada()\r\n"
+ },
+ {
+  "nome": "M_B7_ULTIMO_K",
+  "de": "    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:",
+  "para": "    valores = valores[-1:]\r\n    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:"
+ },
+ {
+  "nome": "M_B7_FLAG_EM_KEY_DE_WIDGET",
+  "de": "_CHAVE_SESSAO_AUTENTICADA = \"_b7_sessao_autenticada\"",
+  "para": "_CHAVE_SESSAO_AUTENTICADA = \"input_hitl_aprovador\""
+ },
+ {
+  "nome": "M_B7_VARIAVEL_NO_ENVIRON",
+  "de": "    token = os.environ.pop(_VARIAVEL_TOKEN_WEB, None)",
+  "para": "    token = os.environ.get(_VARIAVEL_TOKEN_WEB)"
+ },
+ {
+  "nome": "M_B7_ORIGIN_IGNORADA",
+  "de": "    if not token or not _origem_da_conexao_permitida():",
+  "para": "    if not token:"
+ },
+ {
+  "nome": "M_B7_ORIGIN_SO_NA_AUTENTICACAO",
+  "de": "    if not token or not _origem_da_conexao_permitida():\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n",
+  "para": "    if not token:\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n    if not _origem_da_conexao_permitida():\r\n        return False\r\n"
+ },
+ {
+  "nome": "M_B7_ORIGIN_SO_COM_K",
+  "de": "    if not token or not _origem_da_conexao_permitida():\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n",
+  "para": "    if not token:\r\n        return False\r\n    if st.query_params.get_all(\"k\") and not _origem_da_conexao_permitida():\r\n        return False\r\n    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n"
+ },
+ {
+  "nome": "M_B7_ORIGIN_AUSENTE_ACEITA",
+  "de": "    if host is None or origem is None:\r\n        return False\r\n",
+  "para": "    if origem is None:\r\n        return True\r\n    if host is None:\r\n        return False\r\n"
+ },
+ {
+  "nome": "M_B7_PORTA_FIXA_8501",
+  "de": "    return origem in tuple(f\"http://{h}:{porta}\" for h in _HOSTS_LOOPBACK_WEB)",
+  "para": "    return origem in tuple(f\"http://{h}:8501\" for h in _HOSTS_LOOPBACK_WEB)"
+ },
+ {
+  "nome": "M_B7_SO_PELO_NOME",
+  "de": "    return origem in tuple(f\"http://{h}:{porta}\" for h in _HOSTS_LOOPBACK_WEB)",
+  "para": "    return origem.split(\"//\")[-1].rsplit(\":\", 1)[0] in _HOSTS_LOOPBACK_WEB"
+ },
+ {
+  "nome": "M_B7_CABECALHO_REPETIDO_ACEITO",
+  "de": "    return valores[0] if len(valores) == 1 and isinstance(valores[0], str) else None",
+  "para": "    return valores[0] if valores else None"
+ }
+]

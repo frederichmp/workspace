@@ -1,0 +1,17 @@
+[
+ {
+  "nome": "M_B7_LANCADOR_IMPRIME_URL",
+  "de": "    Write-Output \"Entrada da Web: $arq\"",
+  "para": "    Write-Output \"Entrada da Web: $arq\"\n    Write-Output \"URL=http://127.0.0.1:8501/?k=$token\""
+ },
+ {
+  "nome": "M_B7_LANCADOR_SEM_LIMPAR_VAR",
+  "de": "    $env:AGENTDBA_WEB_TOKEN = $null\n",
+  "para": ""
+ },
+ {
+  "nome": "M_B7_LANCADOR_VAZA_ESCOPO",
+  "de": "\n& {\n",
+  "para": "\n. {\n"
+ }
+]

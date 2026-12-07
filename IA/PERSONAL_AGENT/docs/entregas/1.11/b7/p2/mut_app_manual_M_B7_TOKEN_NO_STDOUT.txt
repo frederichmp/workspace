@@ -1,0 +1,31 @@
+...............................F......                                   [100%]
+================================== FAILURES ===================================
+_______________ test_token_fora_do_stdout_stderr_log_e_environ ________________
+
+tmp_path = WindowsPath('<temp>
+
+    def test_token_fora_do_stdout_stderr_log_e_environ(tmp_path):
+        from tests.test_carga_env_entrada import _rodar
+    
+        dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, sessoes=2)
+        token = dados["token_web"]
+        assert token and len(token) == 43
+        assert all(MENSAGEM not in r["tela_texto"] for r in dados["por_run"]), "a subida não passou da checagem"
+        assert dados["token_web_no_environ"] is False
+>       assert token not in dados["stdout_resto"] and token not in dados["stderr"]
+E       AssertionError: assert ('BksATF6HdzK...5L86MOf-kM50' not in 'BksATF6HdzK...86MOf-kM50\n'
+E         
+E         'BksATF6HdzKRdSa5DK...ODCoURI5L86MOf-kM50' is contained here:
+E         Strings contain only whitespace, escaping them using repr()
+E           'BksATF6HdzKRdSa5DKriP7guODCoURI5L86MOf-kM50\n')
+
+tests\test_entrada_web.py:226: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+1 failed, 37 passed, 13 warnings in 38.64s

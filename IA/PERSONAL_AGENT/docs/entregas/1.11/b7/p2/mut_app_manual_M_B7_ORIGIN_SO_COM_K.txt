@@ -1,0 +1,40 @@
+..............................F.......                                   [100%]
+================================== FAILURES ===================================
+_ test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002B3FE1B5E80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B3FE1CCD70>
+
+    def test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        _ate_painel_hitl(amb)
+        at = amb.at
+        pendente = at.session_state.hitl_pendente
+        registros, conexoes, llm = amb.registros(), list(amb.oracle.conexoes), len(amb.mensagens_llm)
+    
+        # E1.4: a mesma sessão (id retomado), agora com a Origin de outra página e o botão de aprovar marcado.
+        amb.contexto.cabecalhos = HOSTIL
+        at.text_input(key="input_hitl_aprovador").input("atacante")
+        at.button(key="btn_hitl_approve").click().run()
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:199: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:02:40.744 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide
+1 failed, 37 passed, 13 warnings in 37.15s

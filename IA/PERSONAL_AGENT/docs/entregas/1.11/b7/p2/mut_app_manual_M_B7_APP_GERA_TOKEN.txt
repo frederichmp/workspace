@@ -1,0 +1,428 @@
+.........F.FFFFF..........FFFFFF......                                   [100%]
+================================== FAILURES ===================================
+_____________ test_k_certo_libera_limpa_a_query_e_marca_a_sessao ______________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194D10670>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C19494F5B0>
+
+    def test_k_certo_libera_limpa_a_query_e_marca_a_sessao(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C194D7A650>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:47.894 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_sem_token_valido_toda_sessao_para[formato_errado] ____________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B44670>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194C176C0>
+caso = 'formato_errado'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+        _parou(amb)
+>       assert _ew.VARIAVEL_TOKEN not in os.environ  # retirada também quando não vale
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'AGENTDBA_WEB_TOKEN' not in environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': '7lU40nJP3iPKA1JD6tFBL6J1veE9SS6hFqi0pZQ4Db='})
+E        +  where 'AGENTDBA_WEB_TOKEN' = _ew.VARIAVEL_TOKEN
+E        +  and   environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': '7lU40nJP3iPKA1JD6tFBL6J1veE9SS6hFqi0pZQ4Db='}) = os.environ
+
+tests\test_entrada_web.py:151: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:49.100 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_sem_token_valido_toda_sessao_para[arquivo_ausente] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B44CA0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194C1B710>
+caso = 'arquivo_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+        _parou(amb)
+>       assert _ew.VARIAVEL_TOKEN not in os.environ  # retirada também quando não vale
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'AGENTDBA_WEB_TOKEN' not in environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'ed4Zkg4xYDIAUfzsr1JUFOFkEPFKqJJYTzCiNk_KgG4'})
+E        +  where 'AGENTDBA_WEB_TOKEN' = _ew.VARIAVEL_TOKEN
+E        +  and   environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'ed4Zkg4xYDIAUfzsr1JUFOFkEPFKqJJYTzCiNk_KgG4'}) = os.environ
+
+tests\test_entrada_web.py:151: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:49.593 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_sem_token_valido_toda_sessao_para[arquivo_divergente] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B892D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194C19850>
+caso = 'arquivo_divergente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+        _parou(amb)
+>       assert _ew.VARIAVEL_TOKEN not in os.environ  # retirada também quando não vale
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'AGENTDBA_WEB_TOKEN' not in environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': '0v8ohBAweTOCzIIibFUoe0WytPE2E98BDvUtn4oi69o'})
+E        +  where 'AGENTDBA_WEB_TOKEN' = _ew.VARIAVEL_TOKEN
+E        +  and   environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': '0v8ohBAweTOCzIIibFUoe0WytPE2E98BDvUtn4oi69o'}) = os.environ
+
+tests\test_entrada_web.py:151: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:50.089 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194CD2B90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194CD3280>
+caso = 'arquivo_com_duas_urls'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+        _parou(amb)
+>       assert _ew.VARIAVEL_TOKEN not in os.environ  # retirada também quando não vale
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'AGENTDBA_WEB_TOKEN' not in environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'nxdVOq_36eg5MJVJ4Nw6eBHYMfYalEl0qxO798fncUw'})
+E        +  where 'AGENTDBA_WEB_TOKEN' = _ew.VARIAVEL_TOKEN
+E        +  and   environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'nxdVOq_36eg5MJVJ4Nw6eBHYMfYalEl0qxO798fncUw'}) = os.environ
+
+tests\test_entrada_web.py:151: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:50.614 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_sem_token_valido_toda_sessao_para[localappdata_ausente] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B881A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194B8B800>
+caso = 'localappdata_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+        _parou(amb)
+>       assert _ew.VARIAVEL_TOKEN not in os.environ  # retirada também quando não vale
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'AGENTDBA_WEB_TOKEN' not in environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'DYSf-yawFSXsHUW3YykuQg5Avm5zaZS6zUiVhyQDZtk'})
+E        +  where 'AGENTDBA_WEB_TOKEN' = _ew.VARIAVEL_TOKEN
+E        +  and   environ({'AI_AGENT': 'claude-code_2-1-334_agent', 'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\Frederi...'GEMINI_API_KEY': '', 'OPS_KILL_PKG_VERSAO': '2', 'AGENTDBA_WEB_TOKEN': 'DYSf-yawFSXsHUW3YykuQg5Avm5zaZS6zUiVhyQDZtk'}) = os.environ
+
+tests\test_entrada_web.py:151: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:51.138 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8501-127.0.0.1] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B47950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194D01710>
+host = '127.0.0.1', porta = 8501
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C19158E8A0>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:56.665 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8501-localhost] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194B47AB0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194DE5240>
+host = 'localhost', porta = 8501
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C194C9A3F0>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:57.138 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194EB4880>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C18EE1BC40>
+host = '127.0.0.1', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C194C9BA70>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:57.602 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8599-localhost] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C194D13060>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194DE4520>
+host = 'localhost', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C1909CD5E0>
+
+    def _liberou(amb):
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert MENSAGEM not in [e.value for e in at.error]
+E       AssertionError: assert 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).' not in ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).']
+
+tests\test_entrada_web.py:82: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:58.142 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C18F290EB0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C194D31F60>
+
+    def test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+>       _ate_painel_hitl(amb)
+
+tests\test_entrada_web.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fluxo_web.py:300: in _ate_painel_hitl
+    at.chat_input[0].set_value(PEDIDO).run()
+    ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WidgetList(), idx = 0
+
+    def __getitem__(self, idx: int | slice) -> El_co | ElementList[El_co]:
+        if isinstance(idx, slice):
+            return ElementList(self._list[idx])
+>       return self._list[idx]
+               ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\element_tree.py:576: IndexError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:58.606 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_______________ test_token_fora_do_stdout_stderr_log_e_environ ________________
+
+tmp_path = WindowsPath('<temp>
+
+    def test_token_fora_do_stdout_stderr_log_e_environ(tmp_path):
+        from tests.test_carga_env_entrada import _rodar
+    
+        dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, sessoes=2)
+        token = dados["token_web"]
+        assert token and len(token) == 43
+        assert all(MENSAGEM not in r["tela_texto"] for r in dados["por_run"]), "a subida não passou da checagem"
+>       assert dados["token_web_no_environ"] is False
+E       assert True is False
+
+tests\test_entrada_web.py:225: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_certo_libera_limpa_a_query_e_marca_a_sessao
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[formato_errado]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_ausente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_divergente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[localappdata_ausente]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8501-127.0.0.1]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8501-localhost]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-localhost]
+FAILED tests/test_entrada_web.py::test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide
+FAILED tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+12 failed, 26 passed, 13 warnings in 30.48s

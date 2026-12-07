@@ -1,0 +1,700 @@
+.........F................FFFFF.......                                   [100%]
+================================== FAILURES ===================================
+_____________ test_k_certo_libera_limpa_a_query_e_marca_a_sessao ______________
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...bIY']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+>           base_value = self._getitem(widget_id, key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...bIY']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+widget_id = '_b7_sessao_autenticada', user_key = '_b7_sessao_autenticada'
+
+    def _getitem(self, widget_id: str | None, user_key: str | None) -> Any:
+        """Get the value of an entry in Session State, using either the
+        user-provided key or a widget id as appropriate for the internal dict
+        being accessed.
+    
+        At least one of the arguments must have a value.
+        """
+        if user_key is None and widget_id is None:  # pragma: no cover - defensive
+            raise ValueError(
+                "user_key and widget_id cannot both be None. This should never happen."
+            )
+    
+        if user_key is not None:
+            try:
+                return self._new_session_state[user_key]
+            except KeyError:
+                pass
+    
+        if widget_id is not None:
+            try:
+                return self._new_widget_state[widget_id]
+            except KeyError:
+                pass
+    
+        # Typically, there won't be both a widget id and an associated state key in
+        # old state at the same time, so the order we check is arbitrary.
+        # The exception is if session state is set and then a later run has
+        # a widget created, so the widget id entry should be newer.
+        # The opposite case shouldn't happen, because setting the value of a widget
+        # through session state will result in the next widget state reflecting that
+        # value.
+        if widget_id is not None:
+            try:
+                return self._old_state[widget_id]
+            except KeyError:
+                pass
+    
+        if user_key is not None:
+            try:
+                return self._old_state[user_key]
+            except KeyError:
+                pass
+    
+        # We'll never get here
+>       raise KeyError
+E       KeyError
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:829: KeyError
+
+During handling of the above exception, another exception occurred:
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295DF37C720>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295DF12F5B0>
+
+    def test_k_certo_libera_limpa_a_query_e_marca_a_sessao(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_entrada_web.py:84: in _liberou
+    assert at.session_state[_ew.CHAVE_SESSAO] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\app_test.py:292: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\safe_session_state.py:123: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...bIY']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+            base_value = self._getitem(widget_id, key)
+            return (
+                apply_presenter(self, widget_id, base_value)
+                if widget_id is not None
+                else base_value
+            )
+        except KeyError:
+>           raise KeyError(_missing_key_error_message(key))
+E           KeyError: 'st.session_state has no key "_b7_sessao_autenticada". Did you forget to initialize it? More info: https://docs.streamlit.io/develop/concepts/architecture/session-state#initialization'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:783: KeyError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:44.044 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8501-127.0.0.1] ___________
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...-eo']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+>           base_value = self._getitem(widget_id, key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...-eo']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+widget_id = '_b7_sessao_autenticada', user_key = '_b7_sessao_autenticada'
+
+    def _getitem(self, widget_id: str | None, user_key: str | None) -> Any:
+        """Get the value of an entry in Session State, using either the
+        user-provided key or a widget id as appropriate for the internal dict
+        being accessed.
+    
+        At least one of the arguments must have a value.
+        """
+        if user_key is None and widget_id is None:  # pragma: no cover - defensive
+            raise ValueError(
+                "user_key and widget_id cannot both be None. This should never happen."
+            )
+    
+        if user_key is not None:
+            try:
+                return self._new_session_state[user_key]
+            except KeyError:
+                pass
+    
+        if widget_id is not None:
+            try:
+                return self._new_widget_state[widget_id]
+            except KeyError:
+                pass
+    
+        # Typically, there won't be both a widget id and an associated state key in
+        # old state at the same time, so the order we check is arbitrary.
+        # The exception is if session state is set and then a later run has
+        # a widget created, so the widget id entry should be newer.
+        # The opposite case shouldn't happen, because setting the value of a widget
+        # through session state will result in the next widget state reflecting that
+        # value.
+        if widget_id is not None:
+            try:
+                return self._old_state[widget_id]
+            except KeyError:
+                pass
+    
+        if user_key is not None:
+            try:
+                return self._old_state[user_key]
+            except KeyError:
+                pass
+    
+        # We'll never get here
+>       raise KeyError
+E       KeyError
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:829: KeyError
+
+During handling of the above exception, another exception occurred:
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295DF4A7A00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295DFFA80C0>
+host = '127.0.0.1', porta = 8501
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_entrada_web.py:84: in _liberou
+    assert at.session_state[_ew.CHAVE_SESSAO] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\app_test.py:292: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\safe_session_state.py:123: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...-eo']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+            base_value = self._getitem(widget_id, key)
+            return (
+                apply_presenter(self, widget_id, base_value)
+                if widget_id is not None
+                else base_value
+            )
+        except KeyError:
+>           raise KeyError(_missing_key_error_message(key))
+E           KeyError: 'st.session_state has no key "_b7_sessao_autenticada". Did you forget to initialize it? More info: https://docs.streamlit.io/develop/concepts/architecture/session-state#initialization'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:783: KeyError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:53.568 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8501-localhost] ___________
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...iNg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+>           base_value = self._getitem(widget_id, key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...iNg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+widget_id = '_b7_sessao_autenticada', user_key = '_b7_sessao_autenticada'
+
+    def _getitem(self, widget_id: str | None, user_key: str | None) -> Any:
+        """Get the value of an entry in Session State, using either the
+        user-provided key or a widget id as appropriate for the internal dict
+        being accessed.
+    
+        At least one of the arguments must have a value.
+        """
+        if user_key is None and widget_id is None:  # pragma: no cover - defensive
+            raise ValueError(
+                "user_key and widget_id cannot both be None. This should never happen."
+            )
+    
+        if user_key is not None:
+            try:
+                return self._new_session_state[user_key]
+            except KeyError:
+                pass
+    
+        if widget_id is not None:
+            try:
+                return self._new_widget_state[widget_id]
+            except KeyError:
+                pass
+    
+        # Typically, there won't be both a widget id and an associated state key in
+        # old state at the same time, so the order we check is arbitrary.
+        # The exception is if session state is set and then a later run has
+        # a widget created, so the widget id entry should be newer.
+        # The opposite case shouldn't happen, because setting the value of a widget
+        # through session state will result in the next widget state reflecting that
+        # value.
+        if widget_id is not None:
+            try:
+                return self._old_state[widget_id]
+            except KeyError:
+                pass
+    
+        if user_key is not None:
+            try:
+                return self._old_state[user_key]
+            except KeyError:
+                pass
+    
+        # We'll never get here
+>       raise KeyError
+E       KeyError
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:829: KeyError
+
+During handling of the above exception, another exception occurred:
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295DF4A57A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295DF3A37E0>
+host = 'localhost', porta = 8501
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_entrada_web.py:84: in _liberou
+    assert at.session_state[_ew.CHAVE_SESSAO] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\app_test.py:292: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\safe_session_state.py:123: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...iNg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+            base_value = self._getitem(widget_id, key)
+            return (
+                apply_presenter(self, widget_id, base_value)
+                if widget_id is not None
+                else base_value
+            )
+        except KeyError:
+>           raise KeyError(_missing_key_error_message(key))
+E           KeyError: 'st.session_state has no key "_b7_sessao_autenticada". Did you forget to initialize it? More info: https://docs.streamlit.io/develop/concepts/architecture/session-state#initialization'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:783: KeyError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:54.662 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1] ___________
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...8qg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+>           base_value = self._getitem(widget_id, key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...8qg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+widget_id = '_b7_sessao_autenticada', user_key = '_b7_sessao_autenticada'
+
+    def _getitem(self, widget_id: str | None, user_key: str | None) -> Any:
+        """Get the value of an entry in Session State, using either the
+        user-provided key or a widget id as appropriate for the internal dict
+        being accessed.
+    
+        At least one of the arguments must have a value.
+        """
+        if user_key is None and widget_id is None:  # pragma: no cover - defensive
+            raise ValueError(
+                "user_key and widget_id cannot both be None. This should never happen."
+            )
+    
+        if user_key is not None:
+            try:
+                return self._new_session_state[user_key]
+            except KeyError:
+                pass
+    
+        if widget_id is not None:
+            try:
+                return self._new_widget_state[widget_id]
+            except KeyError:
+                pass
+    
+        # Typically, there won't be both a widget id and an associated state key in
+        # old state at the same time, so the order we check is arbitrary.
+        # The exception is if session state is set and then a later run has
+        # a widget created, so the widget id entry should be newer.
+        # The opposite case shouldn't happen, because setting the value of a widget
+        # through session state will result in the next widget state reflecting that
+        # value.
+        if widget_id is not None:
+            try:
+                return self._old_state[widget_id]
+            except KeyError:
+                pass
+    
+        if user_key is not None:
+            try:
+                return self._old_state[user_key]
+            except KeyError:
+                pass
+    
+        # We'll never get here
+>       raise KeyError
+E       KeyError
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:829: KeyError
+
+During handling of the above exception, another exception occurred:
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295DF326980>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295E159CFA0>
+host = '127.0.0.1', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_entrada_web.py:84: in _liberou
+    assert at.session_state[_ew.CHAVE_SESSAO] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\app_test.py:292: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\safe_session_state.py:123: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...8qg']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+            base_value = self._getitem(widget_id, key)
+            return (
+                apply_presenter(self, widget_id, base_value)
+                if widget_id is not None
+                else base_value
+            )
+        except KeyError:
+>           raise KeyError(_missing_key_error_message(key))
+E           KeyError: 'st.session_state has no key "_b7_sessao_autenticada". Did you forget to initialize it? More info: https://docs.streamlit.io/develop/concepts/architecture/session-state#initialization'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:783: KeyError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:55.822 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_origens_acompanham_a_porta_efetiva[8599-localhost] ___________
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...0Qc']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+>           base_value = self._getitem(widget_id, key)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...0Qc']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+widget_id = '_b7_sessao_autenticada', user_key = '_b7_sessao_autenticada'
+
+    def _getitem(self, widget_id: str | None, user_key: str | None) -> Any:
+        """Get the value of an entry in Session State, using either the
+        user-provided key or a widget id as appropriate for the internal dict
+        being accessed.
+    
+        At least one of the arguments must have a value.
+        """
+        if user_key is None and widget_id is None:  # pragma: no cover - defensive
+            raise ValueError(
+                "user_key and widget_id cannot both be None. This should never happen."
+            )
+    
+        if user_key is not None:
+            try:
+                return self._new_session_state[user_key]
+            except KeyError:
+                pass
+    
+        if widget_id is not None:
+            try:
+                return self._new_widget_state[widget_id]
+            except KeyError:
+                pass
+    
+        # Typically, there won't be both a widget id and an associated state key in
+        # old state at the same time, so the order we check is arbitrary.
+        # The exception is if session state is set and then a later run has
+        # a widget created, so the widget id entry should be newer.
+        # The opposite case shouldn't happen, because setting the value of a widget
+        # through session state will result in the next widget state reflecting that
+        # value.
+        if widget_id is not None:
+            try:
+                return self._old_state[widget_id]
+            except KeyError:
+                pass
+    
+        if user_key is not None:
+            try:
+                return self._old_state[user_key]
+            except KeyError:
+                pass
+    
+        # We'll never get here
+>       raise KeyError
+E       KeyError
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:829: KeyError
+
+During handling of the above exception, another exception occurred:
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295E16012D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295E1598440>
+host = 'localhost', porta = 8599
+
+    @pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+    @pytest.mark.parametrize("porta", [8501, 8599])
+    def test_origens_acompanham_a_porta_efetiva(montar_web, monkeypatch, host, porta):
+        """A porta vem do Host do handshake (C005, A8): não é um 8501 fixo."""
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = _ew.cabecalhos_loopback(porta, host)
+        amb.at.run()
+>       _liberou(amb)
+
+tests\test_entrada_web.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_entrada_web.py:84: in _liberou
+    assert at.session_state[_ew.CHAVE_SESSAO] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\testing\v1\app_test.py:292: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\safe_session_state.py:123: in __getitem__
+    return self._state[key]
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = SessionState(_old_state={'$$STREAMLIT_INTERNAL_KEY_TESTING': {'$$ID-3c5cbbfe1afc7dcd836985a7c4adea93-None': False, '$$...0Qc']}), _persist_tracker=PersistedWidgetTracker(_scopes={}, _widget_pages={}, _value_pages={}, _pending_resets=set()))
+key = '_b7_sessao_autenticada'
+
+    def __getitem__(self, key: str) -> Any:
+        wid_key_map = self._key_id_mapper.id_key_mapping
+        widget_id = self._get_widget_id(key)
+    
+        if widget_id in wid_key_map and widget_id == key:
+            # the "key" is a raw widget id, so get its associated user key for lookup
+            key = wid_key_map[widget_id]
+        try:
+            base_value = self._getitem(widget_id, key)
+            return (
+                apply_presenter(self, widget_id, base_value)
+                if widget_id is not None
+                else base_value
+            )
+        except KeyError:
+>           raise KeyError(_missing_key_error_message(key))
+E           KeyError: 'st.session_state has no key "_b7_sessao_autenticada". Did you forget to initialize it? More info: https://docs.streamlit.io/develop/concepts/architecture/session-state#initialization'
+
+C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streamlit\runtime\state\session_state.py:783: KeyError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:56.962 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000295DF366C40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000295DF3A27B0>
+
+    def test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+>       _ate_painel_hitl(amb)
+
+tests\test_entrada_web.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000295DF47B980>
+
+    def _ate_painel_hitl(amb):
+        """at.run() -> pedido no chat -> painel HITL presente."""
+        at = amb.at
+        at.run()
+        assert not at.exception
+        at.chat_input[0].set_value(PEDIDO).run()
+>       assert not at.exception
+E       assert not ElementList(_list=[Exception(message='bad argument type for built-in operation', stack_trace=['File "C:\\Users\\Freder...t(\n        "Identificação do Aprovador (obrigatório, ex: dba_nome):",\n        key="input_hitl_aprovador",\n    )'])])
+E        +  where ElementList(_list=[Exception(message='bad argument type for built-in operation', stack_trace=['File "C:\\Users\\Freder...t(\n        "Identificação do Aprovador (obrigatório, ex: dba_nome):",\n        key="input_hitl_aprovador",\n    )'])]) = AppTest(\n    _script_path='C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\s\\303079774396\\scratchpad\\b7_p2_mutc...e.log`)'\n                )\n            }\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stdout call -----------------------------
+[31m──[0m[31m────────────────────────[0m[31m [0m[1;31mTraceback [0m[1;2;31m(most recent call last)[0m[31m [0m[31m─────────────────────────[0m[31m──[0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\runtime\scriptrunner\exec_code.py:136 in exec_func_with_error_handling            [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\runtime\scriptrunner\script_runner.py:936 in code_to_exec                         [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m <temp> [31m [0m
+[31m [0m a\app.py:1048 in <module>                                                            [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m   [2m1045 [0m[2m│   │   │   │   [0m[33mf[0m[33m"[0m[33mreconferido antes da execução): `[0m[33m{[0mpend.get([33m'[0m[33mhash_payload[0m[33m'[0m)[33m}[0m [31m [0m
+[31m [0m   [2m1046 [0m[2m│   │   │   │   [0m[33mf[0m[33m"[0m[33mAo aprovar, um alerta de governança será disparado por e-ma[0m [31m [0m
+[31m [0m   [2m1047 [0m[2m│   │   │   [0m)                                                                 [31m [0m
+[31m [0m [31m> [0m1048 [2m│   │   │   [0mid_aprovador_input = [1;4mst.text_input([0m                               [31m [0m
+[31m [0m   [2m1049 [0m[2m│   │   │   │   [0m[1;4;33m"[0m[1;4;33mIdentificação do Aprovador (obrigatório, ex: dba_nome):[0m[1;4;33m"[0m[1;4m,[0m    [31m [0m
+[31m [0m   [2m1050 [0m[2m│   │   │   │   [0m[1;4mkey=[0m[1;4;33m"[0m[1;4;33minput_hitl_aprovador[0m[1;4;33m"[0m[1;4m,[0m                                   [31m [0m
+[31m [0m   [2m1051 [0m[2m│   │   │   [0m[1;4m)[0m                                                                 [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\runtime\metrics_util.py:732 in wrapped_func                                       [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\elements\widgets\text_widgets.py:728 in text_input                                [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\elements\widgets\text_widgets.py:929 in _text_input                               [31m [0m
+[31m────────────────────────────────────────────────────────────────────────────────────────[0m
+[1;91mTypeError: [0mbad argument type for built-in operation
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:59:58.111 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_certo_libera_limpa_a_query_e_marca_a_sessao
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8501-127.0.0.1]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8501-localhost]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-127.0.0.1]
+FAILED tests/test_entrada_web.py::test_origens_acompanham_a_porta_efetiva[8599-localhost]
+FAILED tests/test_entrada_web.py::test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide
+6 failed, 32 passed, 13 warnings in 36.87s

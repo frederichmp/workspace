@@ -1,0 +1,7 @@
+[
+ {
+  "nome": "M_B7_AUTENTICACAO_TAMBEM_POR_PROCESSO",
+  "de": "    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:\r\n        return True\r\n    if not _k_da_entrada_confere(token):\r\n        return False\r\n    st.query_params.clear()\r\n    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True\r\n",
+  "para": "    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True or _ENTRADA_WEB.get(\"autenticou\"):\r\n        return True\r\n    if not _k_da_entrada_confere(token):\r\n        return False\r\n    st.query_params.clear()\r\n    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True\r\n    _ENTRADA_WEB[\"autenticou\"] = True\r\n"
+ }
+]

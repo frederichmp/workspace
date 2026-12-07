@@ -135,8 +135,25 @@ try:
     else:
         from streamlit.testing.v1 import AppTest
         saida["hub_antes_da_entrada"] = "huggingface_hub" in sys.modules
-        at = AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=120)
-        at.run()
+        # Plano 1.11-b7, P2' (troca de harness, declarada): token do lançador e arquivo de entrada com LOCALAPPDATA no
+        # tmp só em volta da subida (restaurado antes da RAG), Host e Origin de loopback e o k certo na 1ª URL.
+        from tests import _entrada_web as _ew
+        _lad_original = os.environ.get("LOCALAPPDATA")
+        os.environ["LOCALAPPDATA"] = os.path.join(tmp, "localappdata")
+        _token_web = _ew.novo_token()
+        _ew.gravar_arquivo(os.environ["LOCALAPPDATA"], _token_web)
+        os.environ[_ew.VARIAVEL_TOKEN] = _token_web
+        _ew.instalar_contexto(setattr, _ew.cabecalhos_loopback())
+        try:
+            at = AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=120)
+            at.query_params["k"] = _token_web
+            at.run()
+        finally:
+            if _lad_original is None:
+                os.environ.pop("LOCALAPPDATA", None)
+            else:
+                os.environ["LOCALAPPDATA"] = _lad_original
+        saida["web_liberada"] = _ew.CHAVE_SESSAO in at.session_state
         saida["excecoes_app"] = [str(e.value)[:200] for e in at.exception]
     saida["env"] = [os.environ.get("HF_HUB_OFFLINE"), os.environ.get("TRANSFORMERS_OFFLINE"),
                     os.environ.get("SENTINELA_AJ10")]
@@ -238,6 +255,8 @@ def test_busca_com_cache_sem_rede(modo, tmp_path):
         pytest.skip(f"snapshot de {REPO} na revisão {REVISAO} ausente no cache local (preparação: docs/OPERACAO.md §5)")
     dados, sc = _rodar(modo, "cache", tmp_path)
     _conferir_comum(dados, sc)
+    if modo == "web":  # plano 1.11-b7, P2': a subida passou da checagem da entrada (a sonda de VPN é da barra lateral)
+        assert dados["web_liberada"] is True, dados.get("excecoes_app")
     assert dados["chunks"] >= 1
     assert dados["busca"][0] == "sucesso" and dados["busca"][1] >= 1, dados["busca"]
     assert dados["destinos"] == [], f"conexão de saída durante a RAG: {dados['destinos']}"
@@ -247,6 +266,8 @@ def test_busca_com_cache_sem_rede(modo, tmp_path):
 def test_cache_ausente_da_excecao_fixa_sem_download(modo, tmp_path):
     dados, sc = _rodar(modo, "vazio", tmp_path)
     _conferir_comum(dados, sc)
+    if modo == "web":  # plano 1.11-b7, P2': a subida passou da checagem da entrada (a sonda de VPN é da barra lateral)
+        assert dados["web_liberada"] is True, dados.get("excecoes_app")
     assert dados["excecao"] == [["CacheEmbeddingsAusente", TEXTO_FIXO]] * 2, dados["excecao"]
     assert dados["busca"] == ["erro", None, "Erro CacheEmbeddingsAusente."], dados["busca"]
     assert dados["destinos"] == [], f"tentativa de download: {dados['destinos']}"

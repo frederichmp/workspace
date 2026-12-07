@@ -1,0 +1,1249 @@
+FFFFFFFFF.FFFFFFFFFFFFFFFF....F.......                                   [100%]
+================================== FAILURES ===================================
+__________________ test_k_invalido_para_antes_de_tudo[sem_k] __________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DFD833950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DEF01F360>
+caso = 'sem_k'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DFEBA4D70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:51:59.372 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________________ test_k_invalido_para_antes_de_tudo[k_vazio] _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DFD833ED0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DEF01ED70>
+caso = 'k_vazio'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D84516FD0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:01.638 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________________ test_k_invalido_para_antes_de_tudo[k_errado] _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DFD833530>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D8452E690>
+caso = 'k_errado'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D84322E90>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:02.252 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_k_invalido_para_antes_de_tudo[k_de_outro_processo] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D845BB110>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D846AC6B0>
+caso = 'k_de_outro_processo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D8466F360>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:02.862 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________________ test_k_invalido_para_antes_de_tudo[k_prefixo] ________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DFD8337F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D846AD150>
+caso = 'k_prefixo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D843CA780>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:03.493 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+______________ test_k_invalido_para_antes_de_tudo[k_com_sufixo] _______________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D843437F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D846A4650>
+caso = 'k_com_sufixo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D8452EE70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:04.096 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D846BEE50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D846A7450>
+caso = 'k_repetido_certo_primeiro'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D846AC5A0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:04.679 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D84346770>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D842F9A90>
+caso = 'k_repetido_certo_ultimo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D843A0AF0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:05.231 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D842DFB60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D845BF110>
+caso = 'k_repetido_dois_certos'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D846A5350>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:05.757 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+__________ test_sem_token_valido_toda_sessao_para[variavel_ausente] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D846D8D50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D8459A510>
+caso = 'variavel_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651DE50>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:08.865 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_sem_token_valido_toda_sessao_para[formato_errado] ____________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D846D8B40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC68C4A10>
+caso = 'formato_errado'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC660C230>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:09.425 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+___________ test_sem_token_valido_toda_sessao_para[arquivo_ausente] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC665F690>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC624FDD0>
+caso = 'arquivo_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651E120>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:09.979 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_sem_token_valido_toda_sessao_para[arquivo_divergente] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC652AE50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D843EB050>
+caso = 'arquivo_divergente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651EA80>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:10.563 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC652ADA0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC652B1D0>
+caso = 'arquivo_com_duas_urls'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC660D400>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:11.094 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_sem_token_valido_toda_sessao_para[localappdata_ausente] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC6CF9BC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC6CF8100>
+caso = 'localappdata_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D842F9E50>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:11.690 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC6CF83B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D842D5C70>
+caso = 'origin_hostil'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://localhost:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651EA80>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:12.194 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D846BEF00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D84592350>
+caso = 'origin_mesmo_nome_outra_porta'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://127.0.0.1:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651DA90>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:12.720 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D846787D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D84315E20>
+caso = 'origin_https'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'https://127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D842F8D70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:13.284 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC685A4B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DEF525550>
+caso = 'origin_ausente', cabecalhos = [('Host', '127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651F110>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:13.845 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC685AAE0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D84604F50>
+caso = 'origin_vazia', cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', '')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D845BDB80>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:14.409 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC665DDD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DFE77AC80>
+caso = 'origin_null'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'null')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DFFE6D5E0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:14.934 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D845BA400>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D84363BD0>
+caso = 'origin_repetida'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://127.0.0.1:8501'), ('Origin', 'http://localhost:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651E120>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:15.453 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020D845BBAB0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020D842D2350>
+caso = 'host_ausente', cabecalhos = [('Origin', 'http://127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D845BEA80>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:16.052 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8] __
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC689EAE0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC6665E10>
+caso = 'rebinding'
+cabecalhos = [('Host', 'evil.example:8501'), ('Origin', 'http://evil.example:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020DC651CF50>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:16.652 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC6859E80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DFE7AD5C0>
+caso = 'sem_cabecalhos', cabecalhos = []
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000020D80D795E0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:17.172 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_ test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000020DC6618930>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020DC64CB3F0>
+
+    def test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide(montar_web, monkeypatch):
+        amb = _cenario(montar_web, monkeypatch)
+        _ate_painel_hitl(amb)
+        at = amb.at
+        pendente = at.session_state.hitl_pendente
+        registros, conexoes, llm = amb.registros(), list(amb.oracle.conexoes), len(amb.mensagens_llm)
+    
+        # E1.4: a mesma sessão (id retomado), agora com a Origin de outra página e o botão de aprovar marcado.
+        amb.contexto.cabecalhos = HOSTIL
+        at.text_input(key="input_hitl_aprovador").input("atacante")
+        at.button(key="btn_hitl_approve").click().run()
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['Entrada da ...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         Left contains one more item: '**Gemini Cloud Router:** Chave ausente no `.env`'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:199: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:52:22.040 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[sem_k]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_vazio]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_errado]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_de_outro_processo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_prefixo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_com_sufixo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[variavel_ausente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[formato_errado]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_ausente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_divergente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[localappdata_ausente]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9]
+FAILED tests/test_entrada_web.py::test_e14_retomada_hostil_com_aprovar_clicado_para_e_e15_reconexao_legitima_decide
+26 failed, 12 passed, 13 warnings in 39.00s

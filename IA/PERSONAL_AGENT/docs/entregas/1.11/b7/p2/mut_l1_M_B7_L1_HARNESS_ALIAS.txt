@@ -1,0 +1,43 @@
+# controle M_B7_L1_HARNESS_ALIAS: '[sys.executable, "-c", _SCRIPT, str(RAIZ), entrada,' -> '["python", "-c", _SCRIPT, str(RAIZ), entrada,'
+# 1 substituição; alvo tests/test_carga_env_entrada.py com 878 CRLF e 0 LF só
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_l1_harness_nunca_chama_python_pelo_nome _________________
+
+    def test_l1_harness_nunca_chama_python_pelo_nome():
+        """L1 (C007): o interpretador real não é o alias do WindowsApps, e todo subprocesso dos harnesses que trocam
+        LOCALAPPDATA começa por sys.executable ou por um motor resolvido (nunca python/py/pip pelo nome)."""
+        assert Path(sys.executable).parent.name.lower() != "windowsapps", sys.executable
+        achados = []
+        for rel in _HARNESS_L1:
+            arvore = ast.parse((RAIZ / rel).read_text(encoding="utf-8"))
+            lista_propria = {id(c) for no in arvore.body if isinstance(no, ast.Assign)
+                             and [ast.unparse(t) for t in no.targets] == ["_NOMES_ALIAS"] for c in ast.walk(no)}
+            for no in ast.walk(arvore):
+                if id(no) in lista_propria:
+                    continue
+                if isinstance(no, ast.Constant) and isinstance(no.value, str) and no.value.lower() in _NOMES_ALIAS:
+                    achados.append((rel, no.lineno, no.value))
+                if isinstance(no, ast.Call) and getattr(no.func, "attr", None) in ("run", "Popen", "call", "check_output"):
+                    primeiro = _primeiro_do_comando(no)
+                    if primeiro is not None and ast.unparse(primeiro) not in ("sys.executable", "_motor(nome_motor)",
+                                                                               "'icacls'", "motor", "args"):
+                        achados.append((rel, no.lineno, ast.unparse(primeiro)))
+>       assert achados == [], achados
+E       AssertionError: [('tests/test_carga_env_entrada.py', 333, "'python'"), ('tests/test_carga_env_entrada.py', 334, 'python')]
+E       assert [('tests/test...34, 'python')] == []
+E         
+E         Left contains 2 more items, first extra item: ('tests/test_carga_env_entrada.py', 333, "'python'")
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:351: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_l1_harness_nunca_chama_python_pelo_nome
+1 failed, 13 warnings in 0.83s

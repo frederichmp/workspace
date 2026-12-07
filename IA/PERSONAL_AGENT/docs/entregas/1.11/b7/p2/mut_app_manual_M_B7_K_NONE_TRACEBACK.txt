@@ -1,0 +1,193 @@
+F......FF.............................                                   [100%]
+================================== FAILURES ===================================
+__________________ test_k_invalido_para_antes_de_tudo[sem_k] __________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000019D64417950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019D55BFB360>
+caso = 'sem_k'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000019D657F8D70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+>       assert not at.exception, [e.value for e in at.exception]
+E       AssertionError: ["'NoneType' object has no attribute 'encode'"]
+E       assert not ElementList(_list=[Exception(message="'NoneType' object has no attribute 'encode'", stack_trace=['File "C:\\Users\\Fre...s.get("k").encode("utf-8"), token.encode("ascii"))\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="'NoneType' object has no attribute 'encode'", stack_trace=['File "C:\\Users\\Fre...s.get("k").encode("utf-8"), token.encode("ascii"))\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'])]) = AppTest(\n    _script_path='C:\\Users\\<usuario>\\AppData\\Local\\Temp\\claude\\s\\303079774396\\scratchpad\\b7_p2_mutc...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests\test_entrada_web.py:69: AssertionError
+---------------------------- Captured stdout call -----------------------------
+[31m──[0m[31m────────────────────────[0m[31m [0m[1;31mTraceback [0m[1;2;31m(most recent call last)[0m[31m [0m[31m─────────────────────────[0m[31m──[0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\runtime\scriptrunner\exec_code.py:136 in exec_func_with_error_handling            [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\streaml [31m [0m
+[31m [0m it\runtime\scriptrunner\script_runner.py:936 in code_to_exec                         [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m <temp> [31m [0m
+[31m [0m a\app.py:787 in <module>                                                             [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m   [2m 784 [0m[2m│   [0m[94mreturn[0m [94mTrue[0m                                                               [31m [0m
+[31m [0m   [2m 785 [0m                                                                              [31m [0m
+[31m [0m   [2m 786 [0m                                                                              [31m [0m
+[31m [0m [31m> [0m 787 _ENTRADA_LIBERADA = [1;4m_entrada_web_liberada()[0m                                   [31m [0m
+[31m [0m   [2m 788 [0m[94mif[0m [95mnot[0m _ENTRADA_LIBERADA:                                                     [31m [0m
+[31m [0m   [2m 789 [0m[2m│   [0mst.error(_MENSAGEM_ENTRADA_RECUSADA)                                      [31m [0m
+[31m [0m   [2m 790 [0m[2m│   [0mst.stop()                                                                 [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m <temp> [31m [0m
+[31m [0m a\app.py:780 in _entrada_web_liberada                                                [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m   [2m 777 [0m[2m│   │   [0m[94mreturn[0m [94mFalse[0m                                                          [31m [0m
+[31m [0m   [2m 778 [0m[2m│   [0m[94mif[0m st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) [95mis[0m [94mTrue[0m:               [31m [0m
+[31m [0m   [2m 779 [0m[2m│   │   [0m[94mreturn[0m [94mTrue[0m                                                           [31m [0m
+[31m [0m [31m> [0m 780 [2m│   [0m[94mif[0m [95mnot[0m [1;4m_k_da_entrada_confere(token)[0m:                                      [31m [0m
+[31m [0m   [2m 781 [0m[2m│   │   [0m[94mreturn[0m [94mFalse[0m                                                          [31m [0m
+[31m [0m   [2m 782 [0m[2m│   [0mst.query_params.clear()                                                   [31m [0m
+[31m [0m   [2m 783 [0m[2m│   [0mst.session_state[_CHAVE_SESSAO_AUTENTICADA] = [94mTrue[0m                        [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m <temp> [31m [0m
+[31m [0m a\app.py:771 in _k_da_entrada_confere                                                [31m [0m
+[31m [0m                                                                                      [31m [0m
+[31m [0m   [2m 768 [0m                                                                              [31m [0m
+[31m [0m   [2m 769 [0m                                                                              [31m [0m
+[31m [0m   [2m 770 [0m[94mdef[0m[90m [0m[92m_k_da_entrada_confere[0m(token: [96mstr[0m) -> [96mbool[0m:                                [31m [0m
+[31m [0m [31m> [0m 771 [2m│   [0m[94mreturn[0m hmac.compare_digest([1;4mst.query_params.get([0m[1;4;33m"[0m[1;4;33mk[0m[1;4;33m"[0m[1;4m).encode[0m([33m"[0m[33mutf-8[0m[33m"[0m), toke [31m [0m
+[31m [0m   [2m 772 [0m                                                                              [31m [0m
+[31m [0m   [2m 773 [0m                                                                              [31m [0m
+[31m [0m   [2m 774 [0m[94mdef[0m[90m [0m[92m_entrada_web_liberada[0m() -> [96mbool[0m:                                          [31m [0m
+[31m────────────────────────────────────────────────────────────────────────────────────────[0m
+[1;91mAttributeError: [0m[32m'NoneType'[0m object has no attribute [32m'encode'[0m
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:58:14.297 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000019D6B401FE0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019D6B13F020>
+caso = 'k_repetido_certo_ultimo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000019D6B287CE0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:58:19.368 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000019D6B2CA770>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019D6D3936B0>
+caso = 'k_repetido_dois_certos'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000019D6D3E8550>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:58:20.846 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[sem_k]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos]
+3 failed, 35 passed, 13 warnings in 41.12s

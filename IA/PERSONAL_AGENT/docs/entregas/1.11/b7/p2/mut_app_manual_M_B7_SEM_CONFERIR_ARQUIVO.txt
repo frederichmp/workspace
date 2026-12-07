@@ -1,0 +1,114 @@
+.............FF.......................                                   [100%]
+================================== FAILURES ===================================
+_________ test_sem_token_valido_toda_sessao_para[arquivo_divergente] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C3EDA9D220>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C3EB839610>
+caso = 'arquivo_divergente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C3EDA415E0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:53:25.280 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:207 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+________ test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001C3EDC86560>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C3EDA9EE60>
+caso = 'arquivo_com_duas_urls'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000001C3EDA42E40>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+>       assert [e.value for e in at.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:70: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:53:26.357 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:207 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_divergente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls]
+2 failed, 36 passed, 13 warnings in 42.68s

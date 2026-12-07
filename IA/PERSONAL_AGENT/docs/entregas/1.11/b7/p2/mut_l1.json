@@ -1,0 +1,7 @@
+[
+ {
+  "nome": "M_B7_L1_HARNESS_ALIAS",
+  "de": "[sys.executable, \"-c\", _SCRIPT, str(RAIZ), entrada,",
+  "para": "[\"python\", \"-c\", _SCRIPT, str(RAIZ), entrada,"
+ }
+]

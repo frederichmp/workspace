@@ -1,0 +1,38 @@
+# controle m0: sem mutação
+# local: cópia git archive HEAD + ['app.py', 'tools/preparar_entrada_web.ps1', 'tests/_entrada_web.py', 'tests/test_entrada_web.py', 'tests/test_fluxo_web.py', 'tests/test_carga_env_entrada.py', 'tests/test_rag_offline.py']
+# Coletados (selecionados, deselecionados): projeto (38, 0), cópia (38, 0).
+
+.E.....................................                                  [100%]
+=================================== ERRORS ====================================
+_______ ERROR at teardown of test_k_invalido_para_antes_de_tudo[sem_k] ________
+
+    @pytest.fixture
+    def snapshot_logs_reais():
+        """Os logs reais não podem mudar (stat antes/depois) por causa do teste."""
+        antes = _snapshot_logs_reais()
+        yield
+>       assert _snapshot_logs_reais() == antes, "Log real alterado pelo teste Web"
+E       AssertionError: Log real alterado pelo teste Web
+E       assert {'C:\\Users\\...782609490200)} == {'C:\\Users\\..., None, None)}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\controle_mutacao_ogg2co3j\\copia\\IA\\PERSONAL_AGENT\\data\\logs\\auditoria_oracle.log': (True, 0, 1796647782609490200)} != {'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\controle_mutacao_ogg2co3j\\copia\\IA\\PERSONAL_AGENT\\data\\logs\\auditoria_oracle.log': (False, None, None)}
+E         {'C:\\Users\\<usuario>\\AppData\\Local\\Temp\\controle_mutacao_ogg2co3j\\copia\\IA\\PERSONAL_AGENT\\auditoria_oracle.log': (True, 0, 1796647782608374300)} != {'C:\\Users\\<usuario>\\AppData\\L...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\test_fluxo_web.py:115: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 09:49:41.504 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[sem_k] - ...
+38 passed, 13 warnings, 1 error in 41.58s

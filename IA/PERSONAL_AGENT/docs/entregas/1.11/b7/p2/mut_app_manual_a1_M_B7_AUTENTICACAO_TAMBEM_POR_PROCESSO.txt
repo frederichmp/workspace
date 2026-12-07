@@ -1,0 +1,48 @@
+..........F............................                                  [100%]
+================================== FAILURES ===================================
+_______________ test_autenticacao_e_por_sessao_nao_por_processo _______________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000001FC59F20040>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FC6080EA50>
+
+    def test_autenticacao_e_por_sessao_nao_por_processo(montar_web, monkeypatch):
+        """A1 da C7 do P2': outra sessão do mesmo processo, já com uma autenticada e com Host/Origin de loopback (outro
+        usuário da máquina forja os dois), só entra com o próprio k. Controle positivo: com o k, a 2ª sessão entra."""
+        from streamlit.testing.v1 import AppTest
+    
+        from tests.test_fluxo_web import APP
+    
+        amb = _cenario(montar_web, monkeypatch)
+        amb.at.run()
+        _liberou(amb)
+    
+        def _arquivos():
+            return [(p.exists(), p.read_bytes() if p.exists() else None) for p in (amb.log_aprovacao, _lock(amb))]
+    
+        antes = _arquivos()
+        outra = AppTest.from_file(str(APP), default_timeout=30)
+        outra.run()
+        assert not outra.exception, [e.value for e in outra.exception]
+>       assert [e.value for e in outra.error] == [MENSAGEM]
+E       AssertionError: assert ['**Gemini Cl...te no `.env`'] == ['Entrada da ...d, seção 4).']
+E         
+E         At index 0 diff: '**Gemini Cloud Router:** Chave ausente no `.env`' != 'Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:144: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-07 10:18:37.970 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-07 10:18:39.080 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:209 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_autenticacao_e_por_sessao_nao_por_processo
+1 failed, 38 passed, 13 warnings in 43.34s

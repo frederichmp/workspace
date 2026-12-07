@@ -1,0 +1,16 @@
+{
+ "nova_servidor_de_pe": true,
+ "N1_k_certo_origin_certa_libera": true,
+ "N2_sem_k_para": true,
+ "E14_retomada_hostil_mesma_sessao": true,
+ "E14_retomada_hostil_para": true,
+ "N3_hostil_mesmo_com_k_para": true,
+ "E15_reconexao_legitima_mesma_sessao": true,
+ "E15_reconexao_legitima_segue_autenticada": true,
+ "nova_token_no_stdout_ou_stderr": false,
+ "nova_stdout_traz_caminho": true,
+ "nova_token_em_log": false,
+ "antiga_servidor_de_pe": true,
+ "CN_antiga_retomada_hostil_mesma_sessao": true,
+ "CN_antiga_retomada_hostil_ve_o_app": true
+}

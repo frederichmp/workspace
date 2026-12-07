@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from tests import _entrada_web as _ew
 from tests._guarda_env import instalar as _instalar_guarda_env
 from tests.fakes_oracle import USER_DIAG_FAKE, USER_KILL_FAKE, _linha_alvo, _OracleFake
 
@@ -233,9 +234,20 @@ def _montar(monkeypatch, tmp_path, linhas_diag, status_pkg=None, kill_permitido=
 
     monkeypatch.setattr(openai, "OpenAI", _OpenAIFalso)
 
+    # Plano 1.11-b7, P2' (troca de harness, declarada; nenhuma asserção antiga muda): o token do lançador na variável
+    # e no arquivo de entrada (LOCALAPPDATA no tmp_path, só neste processo), a conexão com Host e Origin de loopback
+    # e o k certo na 1ª URL. Os testes da entrada mexem em amb.contexto.cabecalhos e em at.query_params.
+    amb.localappdata = tmp_path / "localappdata"
+    amb.token = _ew.novo_token()
+    _ew.gravar_arquivo(amb.localappdata, amb.token)
+    monkeypatch.setenv("LOCALAPPDATA", str(amb.localappdata))
+    monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token)
+    amb.contexto = _ew.instalar_contexto(monkeypatch.setattr, _ew.cabecalhos_loopback())
+
     from streamlit.testing.v1 import AppTest
 
     amb.at = AppTest.from_file(str(APP), default_timeout=30)
+    amb.at.query_params["k"] = amb.token
     amb.destinos_inesperados = destinos_inesperados
     amb.leituras_env_reais = registro_env.leituras_env_reais
     amb.cargas = registro_env.cargas
@@ -252,9 +264,11 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
     EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1)."""
     criados = []
     estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+    entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
 
     def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2"):
         vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+        vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
         amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
         criados.append(amb)
         return amb
@@ -266,6 +280,10 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
             vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
         else:
             vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+        if entrada_web_antes is _AUSENTE:
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+        else:
+            vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
         for amb in criados:
             logging.getLogger().removeHandler(amb._null)
     for amb in criados:

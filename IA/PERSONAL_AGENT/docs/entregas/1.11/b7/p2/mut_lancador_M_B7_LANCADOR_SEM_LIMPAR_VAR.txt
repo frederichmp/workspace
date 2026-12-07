@@ -1,0 +1,63 @@
+# controle M_B7_LANCADOR_SEM_LIMPAR_VAR: '    $env:AGENTDBA_WEB_TOKEN = $null\n' -> ''
+# 1 substituição; alvo tools/preparar_entrada_web.ps1 com 0 CRLF e 29 LF só
+
+..FF.                                                                    [100%]
+================================== FAILURES ===================================
+_____ test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga[pwsh] _____
+
+tmp_path = WindowsPath('<temp>
+nome_motor = 'pwsh'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga(tmp_path, nome_motor):
+        corpo = (
+            "$env:AGENTDBA_WEB_TOKEN = 'token_antigo_de_outra_subida'; $env:LOCALAPPDATA = $null; "
+            f"try {{ . {_ps_literal(LANCADOR)} }} catch {{ Write-Output 'FALHOU' }}; "
+            "Write-Output ('VAR=' + [bool]$env:AGENTDBA_WEB_TOKEN)"
+        )
+        res = _rodar_lancador(nome_motor, corpo)
+        assert "FALHOU" in res.stdout.splitlines(), res.stdout + res.stderr[-400:]
+>       assert "VAR=False" in res.stdout.splitlines(), res.stdout
+E       AssertionError: FALHOU
+E         VAR=True
+E         
+E       assert 'VAR=False' in ['FALHOU', 'VAR=True']
+E        +  where ['FALHOU', 'VAR=True'] = <built-in method splitlines of str object at 0x00000281705A0430>()
+E        +    where <built-in method splitlines of str object at 0x00000281705A0430> = 'FALHOU\nVAR=True\n'.splitlines
+E        +      where 'FALHOU\nVAR=True\n' = CompletedProcess(args=['C:\\Users\\<usuario>\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.EXE', '-NoProfile', '-NonIn...LHOU' }; Write-Output ('VAR=' + [bool]$env:AGENTDBA_WEB_TOKEN)"], returncode=0, stdout='FALHOU\nVAR=True\n', stderr='').stdout
+
+tests\test_entrada_web.py:303: AssertionError
+__ test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga[powershell] __
+
+tmp_path = WindowsPath('<temp>
+nome_motor = 'powershell'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga(tmp_path, nome_motor):
+        corpo = (
+            "$env:AGENTDBA_WEB_TOKEN = 'token_antigo_de_outra_subida'; $env:LOCALAPPDATA = $null; "
+            f"try {{ . {_ps_literal(LANCADOR)} }} catch {{ Write-Output 'FALHOU' }}; "
+            "Write-Output ('VAR=' + [bool]$env:AGENTDBA_WEB_TOKEN)"
+        )
+        res = _rodar_lancador(nome_motor, corpo)
+        assert "FALHOU" in res.stdout.splitlines(), res.stdout + res.stderr[-400:]
+>       assert "VAR=False" in res.stdout.splitlines(), res.stdout
+E       AssertionError: FALHOU
+E         VAR=True
+E         
+E       assert 'VAR=False' in ['FALHOU', 'VAR=True']
+E        +  where ['FALHOU', 'VAR=True'] = <built-in method splitlines of str object at 0x000002817063D5F0>()
+E        +    where <built-in method splitlines of str object at 0x000002817063D5F0> = 'FALHOU\nVAR=True\n'.splitlines
+E        +      where 'FALHOU\nVAR=True\n' = CompletedProcess(args=['C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE', '-NoProfile', '-NonInteractiv...LHOU' }; Write-Output ('VAR=' + [bool]$env:AGENTDBA_WEB_TOKEN)"], returncode=0, stdout='FALHOU\nVAR=True\n', stderr='').stdout
+
+tests\test_entrada_web.py:303: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga[pwsh]
+FAILED tests/test_entrada_web.py::test_lancador_sem_localappdata_falha_e_tira_a_variavel_antiga[powershell]
+2 failed, 3 passed, 13 warnings in 3.69s

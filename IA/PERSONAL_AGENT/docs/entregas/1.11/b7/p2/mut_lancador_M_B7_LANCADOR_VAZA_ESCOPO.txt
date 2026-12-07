@@ -1,0 +1,93 @@
+# controle M_B7_LANCADOR_VAZA_ESCOPO: '\n& {\n' -> '\n. {\n'
+# 1 substituição; alvo tools/preparar_entrada_web.ps1 com 0 CRLF e 29 LF só
+
+FF...                                                                    [100%]
+================================== FAILURES ===================================
+_ test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token[pwsh] _
+
+tmp_path = WindowsPath('<temp>
+nome_motor = 'pwsh'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token(tmp_path, nome_motor):
+        lad = tmp_path / "lad"
+        corpo = (
+            f"$env:LOCALAPPDATA = {_ps_literal(lad)}; $ErrorActionPreference = 'Continue'; "
+            f". {_ps_literal(LANCADOR)}; "
+            "$vazou = @(Get-Variable -Scope Global -Name token, buf, rng, dir, arq -ErrorAction SilentlyContinue).Count; "
+            "$r = [ordered]@{ eap = [string]$ErrorActionPreference; vazou = $vazou; "
+            "  var = $env:AGENTDBA_WEB_TOKEN -match '^[A-Za-z0-9_-]{43}$'; "
+            "  igual = (Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'AgentDBA\\run\\web_entrada.url'))[1] "
+            "          -ceq ('URL=http://127.0.0.1:8501/?k=' + $env:AGENTDBA_WEB_TOKEN) }; "
+            "Write-Output ('JSON=' + ($r | ConvertTo-Json -Compress))"
+        )
+        res = _rodar_lancador(nome_motor, corpo)
+        assert res.returncode == 0, res.stderr[-600:]
+        arquivo = _ew.arquivo_de_entrada(lad)
+        linhas = arquivo.read_bytes().decode("ascii").splitlines()
+        assert len(linhas) == 2 and linhas[0] == "[InternetShortcut]", linhas
+        m = re.fullmatch(r"URL=http://127\.0\.0\.1:8501/\?k=([A-Za-z0-9_-]{43})", linhas[1])
+        assert m, "URL fora do formato"
+        token = m.group(1)
+        saida = res.stdout.splitlines()
+        estado = json.loads(next(x for x in saida if x.startswith("JSON="))[5:])
+>       assert estado == {"eap": "Continue", "vazou": 0, "var": True, "igual": True}, estado
+E       AssertionError: {'eap': 'Stop', 'vazou': 5, 'var': True, 'igual': True}
+E       assert {'eap': 'Stop...'igual': True} == {'eap': 'Cont...'igual': True}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'vazou': 5} != {'vazou': 0}
+E         {'eap': 'Stop'} != {'eap': 'Continue'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:277: AssertionError
+_ test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token[powershell] _
+
+tmp_path = WindowsPath('<temp>
+nome_motor = 'powershell'
+
+    @pytest.mark.parametrize("nome_motor", ["pwsh", "powershell"])
+    def test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token(tmp_path, nome_motor):
+        lad = tmp_path / "lad"
+        corpo = (
+            f"$env:LOCALAPPDATA = {_ps_literal(lad)}; $ErrorActionPreference = 'Continue'; "
+            f". {_ps_literal(LANCADOR)}; "
+            "$vazou = @(Get-Variable -Scope Global -Name token, buf, rng, dir, arq -ErrorAction SilentlyContinue).Count; "
+            "$r = [ordered]@{ eap = [string]$ErrorActionPreference; vazou = $vazou; "
+            "  var = $env:AGENTDBA_WEB_TOKEN -match '^[A-Za-z0-9_-]{43}$'; "
+            "  igual = (Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'AgentDBA\\run\\web_entrada.url'))[1] "
+            "          -ceq ('URL=http://127.0.0.1:8501/?k=' + $env:AGENTDBA_WEB_TOKEN) }; "
+            "Write-Output ('JSON=' + ($r | ConvertTo-Json -Compress))"
+        )
+        res = _rodar_lancador(nome_motor, corpo)
+        assert res.returncode == 0, res.stderr[-600:]
+        arquivo = _ew.arquivo_de_entrada(lad)
+        linhas = arquivo.read_bytes().decode("ascii").splitlines()
+        assert len(linhas) == 2 and linhas[0] == "[InternetShortcut]", linhas
+        m = re.fullmatch(r"URL=http://127\.0\.0\.1:8501/\?k=([A-Za-z0-9_-]{43})", linhas[1])
+        assert m, "URL fora do formato"
+        token = m.group(1)
+        saida = res.stdout.splitlines()
+        estado = json.loads(next(x for x in saida if x.startswith("JSON="))[5:])
+>       assert estado == {"eap": "Continue", "vazou": 0, "var": True, "igual": True}, estado
+E       AssertionError: {'eap': 'Stop', 'vazou': 5, 'var': True, 'igual': True}
+E       assert {'eap': 'Stop...'igual': True} == {'eap': 'Cont...'igual': True}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'vazou': 5} != {'vazou': 0}
+E         {'eap': 'Stop'} != {'eap': 'Continue'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:277: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  C:\Users\<usuario>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token[pwsh]
+FAILED tests/test_entrada_web.py::test_lancador_grava_o_arquivo_define_a_variavel_e_nao_imprime_o_token[powershell]
+2 failed, 3 passed, 13 warnings in 2.94s
