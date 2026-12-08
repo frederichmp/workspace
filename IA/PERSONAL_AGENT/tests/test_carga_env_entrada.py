@@ -262,6 +262,13 @@ def _destino_log(nome):
     except Exception as exc:
         return "erro " + type(exc).__name__
 
+def _token_no_filho():
+    # Plano 1.11-b7, P2''' (emenda E2''): um filho com o ambiente herdado responde só o booleano (nunca o valor).
+    import subprocess
+    r = subprocess.run([sys.executable, "-c", "import os, sys; sys.stdout.write(str('AGENTDBA_WEB_TOKEN' in os.environ))"],
+                       capture_output=True, text=True, timeout=60)
+    return r.stdout.strip()
+
 final = _estado([])
 print("\n" + json.dumps({
     "sandbox": final["sandbox"],
@@ -286,6 +293,7 @@ print("\n" + json.dumps({
     "excecoes_harness": excecoes_harness,
     "destino_log": {"src": _destino_log("src.tools.oracle_dba"), "tools": _destino_log("tools.oracle_dba")},
     "token_web_no_environ": "AGENTDBA_WEB_TOKEN" in os.environ,  # plano 1.11-b7, P2': só o booleano
+    "token_web_no_filho": _token_no_filho() if cfg.get("checar_filho") else None,  # P2''': "True"/"False"
 }))
 """
 
@@ -295,14 +303,15 @@ MENSAGEM_FALHA_CARGA = "Carga do .env falhou"
 def _rodar(
     entrada, tmp_path, conteudo_env, sandbox_shell=None, runs=1, sessoes=1, apos_run=None,
     sem_log_dir=False, pre_importar_src=False, env_extra=None, raiz_em_error=False,
-    ficticio_tipo="arquivo", injecoes=None, conexao_web="operador",
+    ficticio_tipo="arquivo", injecoes=None, conexao_web="operador", checar_filho=False,
 ):
     """Roda a entrada em subprocesso. `conteudo_env` e os valores de `apos_run` ({índice_do_run: conteúdo})
     aceitam str ou bytes; `apos_run` regrava o fictício depois do run indicado (alteração em disco).
     `sem_log_dir` tira AGENTDBA_LOG_DIR do ambiente do filho; `pre_importar_src` importa
     src.tools.oracle_dba antes da entrada; `env_extra` acrescenta variáveis ao ambiente do filho (depois do
     filtro de prefixos); `raiz_em_error` chama logging.basicConfig(level=ERROR) antes da entrada; `conexao_web`
-    (só Web; plano 1.11-b7, P2'') é "operador" (padrão), "hostil" ou "sem_k"."""
+    (só Web; plano 1.11-b7, P2'') é "operador" (padrão), "hostil" ou "sem_k"; `checar_filho` (P2''') faz o filho
+    abrir, no fim, um neto com o ambiente herdado e devolver em token_web_no_filho se o AGENTDBA_WEB_TOKEN chegou."""
     assert conexao_web in ("operador", "hostil", "sem_k"), conexao_web
     def _bytes(c):
         return c if isinstance(c, bytes) else c.encode("utf-8")
@@ -322,6 +331,7 @@ def _rodar(
         "raiz_em_error": raiz_em_error,
         "apos_run": {str(i): _bytes(c).hex() for i, c in (apos_run or {}).items()},
         "conexao_web": conexao_web,
+        "checar_filho": checar_filho,
     }
     env = {k: v for k, v in os.environ.items() if not k.startswith(_PREFIXOS)}
     if sem_log_dir:

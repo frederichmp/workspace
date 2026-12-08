@@ -1,0 +1,8 @@
+[
+ {
+  "nome": "M_E2B_SEM_POP_DEPOIS_DA_CARGA",
+  "de": "os.environ.pop(_VARIAVEL_TOKEN_WEB, None)\r\n\r\nLOG_FILE_ROOT",
+  "para": "\r\nLOG_FILE_ROOT",
+  "alvo": "app.py"
+ }
+]

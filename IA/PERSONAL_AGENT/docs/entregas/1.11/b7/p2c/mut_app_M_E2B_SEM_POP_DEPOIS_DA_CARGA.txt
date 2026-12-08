@@ -1,0 +1,39 @@
+......................................F......                            [100%]
+================================== FAILURES ===================================
+_____ test_e2b_token_do_env_fica_fora_do_ambiente_e_nao_derruba_a_entrada _____
+
+tmp_path = WindowsPath('<redigido L57>
+
+    def test_e2b_token_do_env_fica_fora_do_ambiente_e_nao_derruba_a_entrada(tmp_path):
+        """E2'' (O1 da C7 do P2''; C011): um AGENTDBA_WEB_TOKEN no .env (proibido pelo OPERACAO) entra pela carga depois
+        da leitura do token do lançador. Ele sai do os.environ do app e não chega a um filho; não troca o token do
+        processo nem derruba a entrada: a 2ª sessão, aberta depois da carga, entra com o k do lançador (E2''.1 a)."""
+        from tests.test_carga_env_entrada import _rodar
+    
+        estatico = "E2b" + "x" * 40  # formato válido de token (43), mas não é o do lançador
+        dados = _rodar("web", tmp_path, f"SENTINELA_FASE2=1\nAGENTDBA_WEB_TOKEN={estatico}\n", runs=2, sessoes=2,
+                       checar_filho=True)
+        runs = dados["por_run"]
+        resumo = f"por_run={[(r['excecoes'], r['erro_tela']) for r in runs]}"
+        assert dados["chamadas"] != [], "a carga do .env não rodou"  # o valor estático passou pelo load_dotenv
+        for run in runs:
+            assert run["excecoes"] == [] and MENSAGEM not in run["erro_tela"], resumo  # as 2 sessões entram nos 2 runs
+            assert MENSAGEM not in run["tela_texto"], resumo
+            assert run["sentinela"] == "1", resumo  # a carga entregou o resto do .env
+        # O1 da C7 do P2''': numa asserção só, para o controle negativo mostrar o app e o filho juntos
+>       assert (dados["token_web_no_environ"], dados["token_web_no_filho"]) == (False, "False")
+E       AssertionError: assert (True, 'True') == (False, 'False')
+E         
+E         At index 0 diff: True != False
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:340: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_e2b_token_do_env_fica_fora_do_ambiente_e_nao_derruba_a_entrada
+1 failed, 44 passed, 13 warnings in 75.14s (0:01:15)

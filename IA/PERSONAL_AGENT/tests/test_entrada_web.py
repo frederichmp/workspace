@@ -13,6 +13,8 @@
 - P2'' (emenda E2'): a checagem vem antes da carga do .env; a conexão recusada não dispara a carga, o basicConfig
   nem os imports do projeto, e não recebe a exceção de uma carga que falha. As cenas de recusa passam
   espera_carga=False ao montar_web (C010, E2'.8): o teardown exige que a carga do .env não rodou.
+- P2''' (emenda E2''): um AGENTDBA_WEB_TOKEN vindo do .env sai do ambiente do app e dos filhos, sem trocar o token
+  do processo nem derrubar a entrada.
 """
 import ast
 import json
@@ -314,6 +316,30 @@ def test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto():
     antes = texto[:pos["# <<< checagem-entrada-web"]]
     assert not re.search(r"^\s*(from|import)\s+(tools|src)\b", antes, re.MULTILINE)
     assert not re.search(r"\blogging\.|\bload_dotenv\b|\bdotenv_values\b|_ESTADO_ENV", antes[pos["# >>> entrada-web"]:])
+
+
+# ---- P2''' (emenda E2''): token posto no .env -------------------------------------------------------------------
+
+def test_e2b_token_do_env_fica_fora_do_ambiente_e_nao_derruba_a_entrada(tmp_path):
+    """E2'' (O1 da C7 do P2''; C011): um AGENTDBA_WEB_TOKEN no .env (proibido pelo OPERACAO) entra pela carga depois
+    da leitura do token do lançador. Ele sai do os.environ do app e não chega a um filho; não troca o token do
+    processo nem derruba a entrada: a 2ª sessão, aberta depois da carga, entra com o k do lançador (E2''.1 a)."""
+    from tests.test_carga_env_entrada import _rodar
+
+    estatico = "E2b" + "x" * 40  # formato válido de token (43), mas não é o do lançador
+    dados = _rodar("web", tmp_path, f"SENTINELA_FASE2=1\nAGENTDBA_WEB_TOKEN={estatico}\n", runs=2, sessoes=2,
+                   checar_filho=True)
+    runs = dados["por_run"]
+    resumo = f"por_run={[(r['excecoes'], r['erro_tela']) for r in runs]}"
+    assert dados["chamadas"] != [], "a carga do .env não rodou"  # o valor estático passou pelo load_dotenv
+    for run in runs:
+        assert run["excecoes"] == [] and MENSAGEM not in run["erro_tela"], resumo  # as 2 sessões entram nos 2 runs
+        assert MENSAGEM not in run["tela_texto"], resumo
+        assert run["sentinela"] == "1", resumo  # a carga entregou o resto do .env
+    # O1 da C7 do P2''': numa asserção só, para o controle negativo mostrar o app e o filho juntos
+    assert (dados["token_web_no_environ"], dados["token_web_no_filho"]) == (False, "False")
+    assert estatico not in dados["stdout_resto"] and estatico not in dados["stderr"]
+    assert not any(estatico in m for m in dados["log_total"])
 
 
 # ---- lançador ----------------------------------------------------------------------------------------------------

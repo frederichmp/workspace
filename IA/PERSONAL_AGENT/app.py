@@ -252,6 +252,11 @@ if _ESTADO_DESTA_SUBIDA != "ok":
     )
 # <<< carga-env
 
+# Plano 1.11-b7, emenda E2'' (O1 da C7 do P2''): o entrada-web já leu o token (uma vez por processo) e o tirou do
+# ambiente antes da carga; um AGENTDBA_WEB_TOKEN vindo do .env (proibido, docs/OPERACAO.md seção 4) não autentica
+# nada e sai daqui, para os processos filhos não o herdarem. Sem aviso: nada do valor vai a log ou tela.
+os.environ.pop(_VARIAVEL_TOKEN_WEB, None)
+
 LOG_FILE_ROOT = ROOT_DIR / "auditoria_oracle.log"
 LOG_FILE_DATA = ROOT_DIR / "data" / "logs" / "auditoria_oracle.log"
 LOG_FILE_DATA.parent.mkdir(parents=True, exist_ok=True)

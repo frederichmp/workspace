@@ -1,0 +1,4 @@
+Suite inteira no repositorio, working tree final do P2''' (base 7c9fe5d), 2026-12-08 17:45:37-17:53:24, sem ORACLE_SANDBOX no shell (env | grep -c ORACLE_SANDBOX = 0); bruto em C:\AgentDBA\b7\p2c\bruto\suite_p2c.txt
+
+2135 passed, 32 skipped, 16 warnings in 464.41s (0:07:44)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
