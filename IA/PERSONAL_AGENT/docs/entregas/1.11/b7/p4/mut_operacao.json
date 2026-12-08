@@ -1,0 +1,26 @@
+[
+ {
+  "nome": "M_P4_OP_LANCADOR_DEPOIS_DO_COMANDO",
+  "de": "  1. Lançador, por dot-source no mesmo `pwsh`: `. .\\tools\\preparar_entrada_web.ps1`. Nunca `pwsh -File`,\r\n     `Start-Process` nem outra janela: a variável só vale no processo que a define. O lançador gera um token novo\r\n     a cada subida, grava `%LOCALAPPDATA%\\AgentDBA\\run\\web_entrada.url` e define `$env:AGENTDBA_WEB_TOKEN` só nesse `pwsh`.\r\n     Ele imprime só o caminho do arquivo.\r\n  2. Comando: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`.\r\n",
+  "para": "  1. Comando: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`.\r\n  2. Lançador, por dot-source no mesmo `pwsh`: `. .\\tools\\preparar_entrada_web.ps1`. Nunca `pwsh -File`,\r\n     `Start-Process` nem outra janela: a variável só vale no processo que a define. O lançador gera um token novo\r\n     a cada subida, grava `%LOCALAPPDATA%\\AgentDBA\\run\\web_entrada.url` e define `$env:AGENTDBA_WEB_TOKEN` só nesse `pwsh`.\r\n     Ele imprime só o caminho do arquivo.\r\n",
+  "alvo": "docs/OPERACAO.md"
+ },
+ {
+  "nome": "M_P4_OP_VARIAVEL_NAO_REMOVIDA",
+  "de": "e rodar\r\n  `Remove-Item Env:AGENTDBA_WEB_TOKEN` no `pwsh` da subida: o",
+  "para": "e:\r\n  o",
+  "alvo": "docs/OPERACAO.md"
+ },
+ {
+  "nome": "M_P4_OP_ABRIR_SEM_K",
+  "de": "  3. Abrir a Web pelo arquivo `web_entrada.url` (duplo clique ou `Invoke-Item`)",
+  "para": "  3. Abrir `http://127.0.0.1:8501`",
+  "alvo": "docs/OPERACAO.md"
+ },
+ {
+  "nome": "M_P4_OP_TRACEBACK_NO_STDERR",
+  "de": "sai pelo `rich` no stdout do processo",
+  "para": "sai no stderr do processo",
+  "alvo": "docs/OPERACAO.md"
+ }
+]

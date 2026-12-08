@@ -1,0 +1,40 @@
+FF...........                                                            [100%]
+================================== FAILURES ===================================
+__ test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada __
+
+    def test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada():
+        par = _par()
+>       _em_ordem(par, ["(1) **lançador**", LANCADOR, "(2) **subida**", CMD, "(3) **abertura** pelo arquivo", ARQUIVO,
+                        "(4) **linha do AJ13 antes de qualquer kill:**", "(5) **parada**"])
+
+tests\test_roteiro_entrada_web.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+texto = '**Entrada da Web pelo arquivo do lançador** (plano `1.11-b7`, P4; B7): a Web só abre a sessão que chega pela URL do a...token nunca vai para o `.env`, o perfil, o `setx`, a linha de comando nem a evidência, e nada aqui imprime a variável.'
+trechos = ['(1) **lançador**', '`. .\\tools\\preparar_entrada_web.ps1`', '(2) **subida**', '`streamlit run app.py --server.addre...7.0.0.1 --server.port 8501`', '(3) **abertura** pelo arquivo', '`%LOCALAPPDATA%\\AgentDBA\\run\\web_entrada.url`', ...]
+
+    def _em_ordem(texto, trechos):
+>       posicoes = [texto.index(t) for t in trechos]
+                    ^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiro_entrada_web.py:37: ValueError
+__________ test_p4_abertura_so_pelo_arquivo_e_recarga_pede_o_arquivo __________
+
+    def test_p4_abertura_so_pelo_arquivo_e_recarga_pede_o_arquivo():
+        par = _par()
+        abertura = par[par.index("(3) **abertura**"):par.index("(4) ")]
+>       assert ARQUIVO in abertura and "nunca digitando o endereço sem o token" in abertura
+E       AssertionError: assert ('`%LOCALAPPDATA%\\AgentDBA\\run\\web_entrada.url`' in '(3) **abertura** em `http://127.0.0.1:8501` (duplo clique ou `Invoke-Item` no arquivo), nunca digitando o endereço se...is da entrada, então uma recarga (F5) ou uma aba nova pelo endereço param a sessão, e o operador reabre pelo arquivo; ')
+
+tests\test_roteiro_entrada_web.py:57: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada
+FAILED tests/test_roteiro_entrada_web.py::test_p4_abertura_so_pelo_arquivo_e_recarga_pede_o_arquivo
+2 failed, 11 passed, 13 warnings in 1.62s

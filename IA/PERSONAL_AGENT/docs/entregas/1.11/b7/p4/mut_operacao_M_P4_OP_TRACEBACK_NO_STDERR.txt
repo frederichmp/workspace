@@ -1,0 +1,32 @@
+............F                                                            [100%]
+================================== FAILURES ===================================
+________ test_p4_operacao_historico_do_navegador_e_traceback_no_stdout ________
+
+    def test_p4_operacao_historico_do_navegador_e_traceback_no_stdout():
+        s = _operacao_4()
+        assert "- **Histórico do navegador (risco aceito A7):** a URL com o token fica no histórico" in s
+        tb = s[s.index("- **Traceback da Web:**"):]
+>       _em_ordem(tb, ["`logger.enableRich` está ativo", "no stdout do processo", "`j9_web_stdout.txt`",
+                       "Se essa opção mudar, o traceback vai para o\n  stderr."])
+
+tests\test_roteiro_entrada_web.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+texto = '- **Traceback da Web:** o `logger.enableRich` está ativo nesta instalação (o `.streamlit/config.toml` não o\n  define...er, em `127.0.0.1`\n  (vazio, mais de um, `0.0.0.0` ou `::` é falha), e a saída do Streamlit não traz "Network URL".\n'
+trechos = ['`logger.enableRich` está ativo', 'no stdout do processo', '`j9_web_stdout.txt`', 'Se essa opção mudar, o traceback vai para o\n  stderr.']
+
+    def _em_ordem(texto, trechos):
+>       posicoes = [texto.index(t) for t in trechos]
+                    ^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiro_entrada_web.py:37: ValueError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_operacao_historico_do_navegador_e_traceback_no_stdout
+1 failed, 12 passed, 13 warnings in 1.90s

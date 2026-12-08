@@ -1,0 +1,31 @@
+...F.........                                                            [100%]
+================================== FAILURES ===================================
+_ test_p4_parada_para_a_web_confere_a_8501_e_so_entao_apaga_arquivo_e_variavel _
+
+    def test_p4_parada_para_a_web_confere_a_8501_e_so_entao_apaga_arquivo_e_variavel():
+        par = _par()
+        parada = par[par.index("(5) **parada**"):]
+>       _em_ordem(parada, ["parar primeiro a Web", "conferir que não há listener na 8501", "**só então** apagar o arquivo",
+                           APAGA, TIRA_VAR])
+
+tests\test_roteiro_entrada_web.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+texto = '(5) **parada** (aborto do 9b, fim do 9b, passo 1 da seção Rollback ou troca do shell do passo 9): apagar o arquivo de...token nunca vai para o `.env`, o perfil, o `setx`, a linha de comando nem a evidência, e nada aqui imprime a variável.'
+trechos = ['parar primeiro a Web', 'conferir que não há listener na 8501', '**só então** apagar o arquivo', '`Remove-Item -LiteralPath "$env:LOCALAPPDATA\\AgentDBA\\run\\web_entrada.url"`', '`Remove-Item Env:AGENTDBA_WEB_TOKEN`']
+
+    def _em_ordem(texto, trechos):
+>       posicoes = [texto.index(t) for t in trechos]
+                    ^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiro_entrada_web.py:37: ValueError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_parada_para_a_web_confere_a_8501_e_so_entao_apaga_arquivo_e_variavel
+1 failed, 12 passed, 13 warnings in 1.77s

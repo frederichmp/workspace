@@ -47,7 +47,31 @@ não vê é para onde a porta 11434 leva. Por isso:
 
 ## 4. Subida da Web (só loopback, plano `1.11-ensaio-geral-ajustes`, AJ8)
 
-- Comando, na raiz do projeto: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`. Abrir `http://127.0.0.1:8501` no navegador da própria estação.
+- **Entrada com token (plano `1.11-b7`, B7).** Na raiz do projeto, num `pwsh` só e nesta ordem:
+  1. Lançador, por dot-source no mesmo `pwsh`: `. .\tools\preparar_entrada_web.ps1`. Nunca `pwsh -File`,
+     `Start-Process` nem outra janela: a variável só vale no processo que a define. O lançador gera um token novo
+     a cada subida, grava `%LOCALAPPDATA%\AgentDBA\run\web_entrada.url` e define `$env:AGENTDBA_WEB_TOKEN` só nesse `pwsh`.
+     Ele imprime só o caminho do arquivo.
+  2. Comando: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`.
+  3. Abrir a Web pelo arquivo `web_entrada.url` (duplo clique ou `Invoke-Item`), no navegador da própria estação.
+     Sem o token, toda sessão para com "Entrada da Web recusada".
+- **Recarga:** a página tira o token do endereço depois da entrada. Uma recarga (F5) ou uma aba nova pelo endereço
+  sem o token param a sessão: reabrir pelo arquivo.
+- **Parada:** parar a Web (Ctrl+C) e conferir que não há listener na 8501. Só então apagar o arquivo
+  (`Remove-Item -LiteralPath "$env:LOCALAPPDATA\AgentDBA\run\web_entrada.url"`) e rodar
+  `Remove-Item Env:AGENTDBA_WEB_TOKEN` no `pwsh` da subida: o `app.py` tira a variável só do próprio processo, não
+  do `pwsh`. A subida seguinte gera outro token, e a URL antiga não abre mais.
+- **O token nunca vai para o `.env`**, o perfil nem o `setx`. Um `AGENTDBA_WEB_TOKEN` no `.env` não troca o token
+  do lançador: o `app.py` lê o token uma vez, antes da carga do `.env`, e tira do ambiente o valor que a carga
+  puser (plano `1.11-b7`, E2''). Residual: se a carga do `.env` falhar depois de escrever parte do ambiente, o
+  processo para antes dessa retirada, e o valor fica no ambiente dele, sem autenticar nada, até reiniciar. A CLI
+  também põe no próprio ambiente um valor vindo do `.env`, sem usá-lo.
+- **Histórico do navegador (risco aceito A7):** a URL com o token fica no histórico e no autocompletar do
+  navegador. O token só vale enquanto o processo vive e muda a cada subida.
+- **Traceback da Web:** o `logger.enableRich` está ativo nesta instalação (o `.streamlit/config.toml` não o
+  define). Com ele, o traceback de uma exceção do app sai pelo `rich` no stdout do processo, e portanto no
+  `j9_web_stdout.txt` do roteiro quando a saída é redirecionada. Se essa opção mudar, o traceback vai para o
+  stderr.
 - O `.streamlit/config.toml` versionado repete o endereço, a porta, `headless = true` e `gatherUsageStats = false`.
   O Streamlit lê esse arquivo da pasta onde o processo começa e, no 1.67, também da pasta do `app.py`; versões
   anteriores podem ler só o da pasta de início. A opção na linha de comando vale de qualquer forma e tem precedência

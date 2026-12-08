@@ -1,0 +1,50 @@
+[
+ {
+  "nome": "M_P4_ARQUIVO_NAO_APAGADO",
+  "de": "; **só então** apagar o arquivo de entrada, `Remove-Item -LiteralPath \"$env:LOCALAPPDATA\\AgentDBA\\run\\web_entrada.url\"`, e, no `pwsh`",
+  "para": "; **só então**, no `pwsh`",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_ARQUIVO_APAGADO_ANTES_DE_PARAR",
+  "de": "parar primeiro a Web, pelo (2) do aborto do 9b ou pelo parágrafo **Saída da Web redirecionada a arquivo**, e conferir que não há listener na 8501; **só então** apagar o arquivo de entrada, `Remove-Item -LiteralPath \"$env:LOCALAPPDATA\\AgentDBA\\run\\web_entrada.url\"`",
+  "para": "apagar o arquivo de entrada, `Remove-Item -LiteralPath \"$env:LOCALAPPDATA\\AgentDBA\\run\\web_entrada.url\"`; **só então** parar primeiro a Web, pelo (2) do aborto do 9b ou pelo parágrafo **Saída da Web redirecionada a arquivo**, e conferir que não há listener na 8501",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_VARIAVEL_NAO_REMOVIDA",
+  "de": ", e, no `pwsh` da subida, se ele segue aberto, `Remove-Item Env:AGENTDBA_WEB_TOKEN` (o `app.py` tira a variável só do próprio processo, não do `pwsh`)",
+  "para": "",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_LANCADOR_DEPOIS_DA_SUBIDA_PASSO9",
+  "de": "o lançador `. .\\tools\\preparar_entrada_web.ps1` e, logo depois, `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`",
+  "para": "`streamlit run app.py --server.address 127.0.0.1 --server.port 8501` e, logo depois, o lançador `. .\\tools\\preparar_entrada_web.ps1`",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_LANCADOR_NOUTRO_PROCESSO",
+  "de": "por dot-source **no mesmo `pwsh`** da subida",
+  "para": "por `Start-Process pwsh` numa janela própria",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_ABERTURA_SEM_K",
+  "de": "(3) **abertura** pelo arquivo `%LOCALAPPDATA%\\AgentDBA\\run\\web_entrada.url`",
+  "para": "(3) **abertura** em `http://127.0.0.1:8501`",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_AJ13_DEPOIS_DO_KILL",
+  "de": "antes do pedido de kill do 9b e antes de qualquer parada",
+  "para": "depois do pedido de kill do 9b",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ },
+ {
+  "nome": "M_P4_ROLLBACK_SEM_LANCADOR",
+  "de": "subir sem `OPS_KILL_PKG_VERSAO` (a Web com o lançador e `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` no mesmo `pwsh`, na ordem do parágrafo **Entrada da Web pelo arquivo do lançador** da seção Passos)",
+  "para": "subir sem `OPS_KILL_PKG_VERSAO` (a Web com `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`)",
+  "alvo": "docs/entregas/1.11/sqlv2/roteiro_janela.md"
+ }
+]

@@ -1,0 +1,14 @@
+## 1
+## 2
+## 3
+## 4
+app.py:207:        load_dotenv(stream=io.StringIO(texto), override=False)
+src/main.py:75:        load_dotenv(stream=io.StringIO(texto), override=False)
+## 5
+## 6
+docs/entregas/revisao-subagentes-v2/medir_subagentes.py:58:    print(f"{len(linhas)} chamadas desde {a.desde or 'o início'} (UTC); {total / 1e6:.1f} M tokens de entrada")
+## 7
+## 8
+## FIM
+## teste novo (nao versionado), mesmos padroes 1, 2, 5 e 6
+## FIM teste novo

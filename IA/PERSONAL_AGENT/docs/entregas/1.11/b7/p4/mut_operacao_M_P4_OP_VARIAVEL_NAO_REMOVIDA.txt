@@ -1,0 +1,31 @@
+..........F..                                                            [100%]
+================================== FAILURES ===================================
+_________________ test_p4_operacao_recarga_e_parada_na_ordem __________________
+
+    def test_p4_operacao_recarga_e_parada_na_ordem():
+        s = _operacao_4()
+        assert "Uma recarga (F5) ou uma aba nova pelo endereço\n  sem o token param a sessão: reabrir pelo arquivo." in s
+        parada = s[s.index("- **Parada:**"):s.index("- **O token nunca vai para o `.env`**")]
+>       _em_ordem(parada, ["conferir que não há listener na 8501", "Só então apagar o arquivo", APAGA[:-1], TIRA_VAR])
+
+tests\test_roteiro_entrada_web.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+texto = '- **Parada:** parar a Web (Ctrl+C) e conferir que não há listener na 8501. Só então apagar o arquivo\n  (`Remove-Item...variável só do próprio processo, não\n  do `pwsh`. A subida seguinte gera outro token, e a URL antiga não abre mais.\n'
+trechos = ['conferir que não há listener na 8501', 'Só então apagar o arquivo', '`Remove-Item -LiteralPath "$env:LOCALAPPDATA\\AgentDBA\\run\\web_entrada.url"', '`Remove-Item Env:AGENTDBA_WEB_TOKEN`']
+
+    def _em_ordem(texto, trechos):
+>       posicoes = [texto.index(t) for t in trechos]
+                    ^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiro_entrada_web.py:37: ValueError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_operacao_recarga_e_parada_na_ordem
+1 failed, 12 passed, 13 warnings in 2.20s

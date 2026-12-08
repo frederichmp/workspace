@@ -1,0 +1,25 @@
+$env:LOCALAPPDATA = '<redigido L57>
+function streamlit { & '<redigido L57> -m streamlit @args }
+try { Set-PSReadLineOption -HistorySavePath '<redigido L57> -HistorySaveStyle SaveIncrementally; 'psreadline=ok' } catch { 'psreadline=' + $_.Exception.GetType().Name }
+Write-Output 'MARCA_ENSAIO_1'
+. .\tools\preparar_entrada_web.ps1
+Write-Output 'MARCA_ENSAIO_2'
+streamlit run app.py --server.address 127.0.0.1 --server.port 8599 > j9_web_stdout.txt
+Write-Output 'MARCA_ENSAIO_3'
+Test-Path Env:AGENTDBA_WEB_TOKEN
+Write-Output 'MARCA_ENSAIO_4'
+Remove-Item -LiteralPath "$env:LOCALAPPDATA\AgentDBA\run\web_entrada.url"
+Remove-Item Env:AGENTDBA_WEB_TOKEN
+Test-Path -LiteralPath "$env:LOCALAPPDATA\AgentDBA\run\web_entrada.url"
+Test-Path Env:AGENTDBA_WEB_TOKEN
+Write-Output 'MARCA_ENSAIO_5'
+streamlit run app.py --server.address 127.0.0.1 --server.port 8599 > j9_web_stdout_2.txt
+Write-Output 'MARCA_ENSAIO_6'
+. .\tools\preparar_entrada_web.ps1
+Write-Output 'MARCA_ENSAIO_7'
+streamlit run app.py --server.address 127.0.0.1 --server.port 8599 > j9_web_stdout_3.txt
+Write-Output 'MARCA_ENSAIO_8'
+Remove-Item -LiteralPath "$env:LOCALAPPDATA\AgentDBA\run\web_entrada.url"
+Remove-Item Env:AGENTDBA_WEB_TOKEN
+(Test-Path -LiteralPath "$env:LOCALAPPDATA\AgentDBA\run\web_entrada.url"), (Test-Path Env:AGENTDBA_WEB_TOKEN) -join ","
+Write-Output 'MARCA_ENSAIO_9'

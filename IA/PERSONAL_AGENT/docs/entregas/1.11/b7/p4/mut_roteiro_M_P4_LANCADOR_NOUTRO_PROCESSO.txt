@@ -1,0 +1,22 @@
+F............                                                            [100%]
+================================== FAILURES ===================================
+__ test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada __
+
+    def test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada():
+        par = _par()
+        _em_ordem(par, ["(1) **lançador**", LANCADOR, "(2) **subida**", CMD, "(3) **abertura** pelo arquivo", ARQUIVO,
+                        "(4) **linha do AJ13 antes de qualquer kill:**", "(5) **parada**"])
+        assert par.count(LANCADOR) == 1 and par.count(CMD) == 1, par
+>       assert "por dot-source **no mesmo `pwsh`** da subida" in par
+E       AssertionError: assert 'por dot-source **no mesmo `pwsh`** da subida' in '**Entrada da Web pelo arquivo do lançador** (plano `1.11-b7`, P4; B7): a Web só abre a sessão que chega pela URL do a...token nunca vai para o `.env`, o perfil, o `setx`, a linha de comando nem a evidência, e nada aqui imprime a variável.'
+
+tests\test_roteiro_entrada_web.py:47: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_paragrafo_da_entrada_na_ordem_lancador_subida_arquivo_aj13_parada
+1 failed, 12 passed, 13 warnings in 1.88s

@@ -1,0 +1,24 @@
+..F..........                                                            [100%]
+================================== FAILURES ===================================
+_________ test_p4_aj13_lido_antes_de_qualquer_kill_e_antes_da_parada __________
+
+    def test_p4_aj13_lido_antes_de_qualquer_kill_e_antes_da_parada():
+        par = _par()
+        aj13 = par[par.index("(4) "):par.index("(5) ")]
+        for trecho in ["logo depois de abrir, e a cada nova subida", "`Log de aprovação de kill: <caminho>",
+                       "(`docs/OPERACAO.md` §6)", "antes do pedido de kill do 9b e antes de qualquer parada",
+                       "não seguir para o 9b e acionar o responsável"]:
+>           assert trecho in aj13, trecho
+E           AssertionError: antes do pedido de kill do 9b e antes de qualquer parada
+E           assert 'antes do pedido de kill do 9b e antes de qualquer parada' in '(4) **linha do AJ13 antes de qualquer kill:** logo depois de abrir, e a cada nova subida, ler na barra lateral a linh...PERACAO.md` §6), depois do pedido de kill do 9b; diferente do esperado: não seguir para o 9b e acionar o responsável; '
+
+tests\test_roteiro_entrada_web.py:68: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_aj13_lido_antes_de_qualquer_kill_e_antes_da_parada
+1 failed, 12 passed, 13 warnings in 1.77s

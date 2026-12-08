@@ -1,0 +1,4 @@
+Suite inteira no repositorio, working tree final do P4 (base 526743f), 2026-12-08 19:32:43-19:48:15, sem ORACLE_SANDBOX no shell (env | grep -c ORACLE_SANDBOX = 0); bruto em C:\AgentDBA\b7\p4\bruto\suite_p4.txt
+
+2148 passed, 32 skipped, 16 warnings in 926.13s (0:15:26)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)

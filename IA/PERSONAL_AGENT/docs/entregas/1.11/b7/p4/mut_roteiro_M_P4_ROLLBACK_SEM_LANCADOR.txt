@@ -1,0 +1,36 @@
+.....F..F....                                                            [100%]
+================================== FAILURES ===================================
+_ test_p4_toda_linha_com_o_comando_de_subida_aponta_para_a_entrada_pelo_arquivo _
+
+    def test_p4_toda_linha_com_o_comando_de_subida_aponta_para_a_entrada_pelo_arquivo():
+        linhas = [l for l in _ler_roteiro().split("\n") if CMD in l]
+        assert len(linhas) == 6, len(linhas)  # passos 3, 9 e 9b, critério 9b, passo 1 do Rollback e o parágrafo novo
+        for linha in linhas:
+>           assert TITULO in linha, linha[:160]
+E           AssertionError: 1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e subir sem `OPS_KILL_PKG_VERSAO` (a Web com `s
+E           assert '**Entrada da Web pelo arquivo do lançador**' in '1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e su...O aviso "HABILITADO" não pode aparecer. **Antes do passo 3, conferir no PowerShell** (plano `1.11-janela-gemini`, G5):'
+
+tests\test_roteiro_entrada_web.py:99: AssertionError
+_________ test_p4_rollback_e_retomada_sem_o_gate_sobem_com_o_lancador _________
+
+    def test_p4_rollback_e_retomada_sem_o_gate_sobem_com_o_lancador():
+        texto = _ler_roteiro()
+        rollback = texto[texto.index("## Rollback (implantacao.md §4)"):]
+        passo1 = rollback[rollback.index("1. **Desligar o gate:**"):rollback.index("2. **Conferência da janela salva**")]
+        trecho = f"(a Web com o lançador e {CMD} no mesmo `pwsh`, na ordem do parágrafo {TITULO} da seção Passos)"
+>       assert passo1.count(trecho) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002CFD6D18790>('(a Web com o lançador e `streamlit run app.py --server.address 127.0.0.1 --server.port 8501` no mesmo `pwsh`, na ordem do parágrafo **Entrada da Web pelo arquivo do lançador** da seção Passos)')
+E        +    where <built-in method count of str object at 0x000002CFD6D18790> = '1. **Desligar o gate:** fechar a janela do pytest (passo 6). Se a CLI e a Web estiverem com a variável, pará-las e su...sso 3**. Com o PKG v1 e o gate ligado em algum processo, um kill do agente daria PLS-00306 e resultado desconhecido.\n'.count
+
+tests\test_roteiro_entrada_web.py:124: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_toda_linha_com_o_comando_de_subida_aponta_para_a_entrada_pelo_arquivo
+FAILED tests/test_roteiro_entrada_web.py::test_p4_rollback_e_retomada_sem_o_gate_sobem_com_o_lancador
+2 failed, 11 passed, 13 warnings in 1.48s

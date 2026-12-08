@@ -1,0 +1,85 @@
+{
+ "base": "526743f",
+ "preparacao": [
+  "psreadline=ok"
+ ],
+ "lancador_saida": [
+  "Entrada da Web: <redigido L57>"
+ ],
+ "1_servidor_de_pe": true,
+ "3_sessao_com_k_do_arquivo": {
+  "app": true,
+  "recusa": false,
+  "aj13": true
+ },
+ "3_recarga_sem_k": {
+  "app": false,
+  "recusa": true,
+  "aj13": false
+ },
+ "5_parada": [
+  "parado",
+  "categoria=ObjectNotFound"
+ ],
+ "5_antes_da_remocao": [
+  "Entrada da Web: <redigido L57>",
+  "MARCA_ENSAIO_2",
+  "2026-12-08 19:29:51.718 Uvicorn server started on 127.0.0.1:8599"
+ ],
+ "5_variavel_no_pwsh_antes_do_remove": [
+  "True"
+ ],
+ "5_conferencias_arquivo_e_variavel": [
+  "False",
+  "False"
+ ],
+ "6a_conexao_com_servidor_parado": {
+  "conexao_recusada": true,
+  "erro": "ConnectionRefusedError"
+ },
+ "6b_servidor_de_pe": true,
+ "6b_k_antigo_sem_lancador": {
+  "app": false,
+  "recusa": true,
+  "aj13": false
+ },
+ "6b_parada": [
+  "parado",
+  "categoria=ObjectNotFound"
+ ],
+ "6c_servidor_de_pe": true,
+ "6c_token_novo_diferente": true,
+ "6c_k_antigo": {
+  "app": false,
+  "recusa": true,
+  "aj13": false
+ },
+ "6c_k_novo_do_arquivo": {
+  "app": true,
+  "recusa": false,
+  "aj13": true
+ },
+ "6c_parada": [
+  "parado",
+  "categoria=ObjectNotFound"
+ ],
+ "6c_conferencias_finais": [
+  "False,False"
+ ],
+ "historico": [
+  "addtohistory=MethodInvocationException"
+ ],
+ "arquivos_varridos": [
+  "copia\\auditoria_oracle.log",
+  "copia\\data\\logs\\auditoria_oracle.log",
+  "saida\\get_history.txt",
+  "saida\\j9_web_stdout.txt",
+  "saida\\j9_web_stdout_2.txt",
+  "saida\\j9_web_stdout_3.txt",
+  "saida\\pwsh_saida.txt"
+ ],
+ "token_em_algum_arquivo": [],
+ "psreadline_historico_existe": false,
+ "get_history_linhas": 25,
+ "tokens_lidos": 2
+}

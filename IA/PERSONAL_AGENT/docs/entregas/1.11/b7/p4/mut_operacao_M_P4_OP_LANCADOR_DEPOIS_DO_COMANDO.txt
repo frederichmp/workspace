@@ -1,0 +1,30 @@
+.........F...                                                            [100%]
+================================== FAILURES ===================================
+_______________ test_p4_operacao_ordem_lancador_comando_arquivo _______________
+
+    def test_p4_operacao_ordem_lancador_comando_arquivo():
+        s = _operacao_4()
+>       _em_ordem(s, ["  1. Lançador, por dot-source no mesmo `pwsh`: " + LANCADOR, "  2. Comando: " + CMD,
+                      "  3. Abrir a Web pelo arquivo `web_entrada.url`"])
+
+tests\test_roteiro_entrada_web.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+texto = '## 4. Subida da Web (só loopback, plano `1.11-ensaio-geral-ajustes`, AJ8)\n\n- **Entrada com token (plano `1.11-b7`, ...er, em `127.0.0.1`\n  (vazio, mais de um, `0.0.0.0` ou `::` é falha), e a saída do Streamlit não traz "Network URL".\n'
+trechos = ['  1. Lançador, por dot-source no mesmo `pwsh`: `. .\\tools\\preparar_entrada_web.ps1`', '  2. Comando: `streamlit run app.py --server.address 127.0.0.1 --server.port 8501`', '  3. Abrir a Web pelo arquivo `web_entrada.url`']
+
+    def _em_ordem(texto, trechos):
+>       posicoes = [texto.index(t) for t in trechos]
+                    ^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_roteiro_entrada_web.py:37: ValueError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_roteiro_entrada_web.py::test_p4_operacao_ordem_lancador_comando_arquivo
+1 failed, 12 passed, 13 warnings in 1.28s

@@ -1,0 +1,29 @@
+Duracao da suite no P4 (plano 1.11-b7), no repositorio, sem ORACLE_SANDBOX no shell. TIMEOUT_PYTEST do tools/verificacao_padrao.py = 900 s. Bruto em C:\AgentDBA\b7\p4\bruto\suite_p4.txt e suite_p4_r2.txt
+
+rodada 1 (19:32:43-19:48:15): 2148 passed, 32 skipped, 16 warnings in 926.13s (0:15:26)
+rodada 2 (19:48:51-20:04:15, --durations=20): 2148 passed, 32 skipped, 16 warnings in 918.59s (0:15:18)
+referencia: P2''' 464,41 s (pytest_p2c.txt); ACH1 do C010 489,63 s em 1d76cf8 (p2b/duracoes_ach1.txt)
+nenhum processo do ensaio ficou vivo (Get-CimInstance python/pwsh/streamlit; 8599 sem listener); carga da CPU depois da rodada 1: 1%
+5x 'python -I -c "import streamlit"' depois da rodada 2: 11,8 s de parede (sem referencia anterior)
+
+== rodada 2, 20 mais lentos
+35.06s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web]
+32.52s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli]
+28.44s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[web]
+17.18s call     tests/test_entrada_web.py::test_e2b_token_do_env_fica_fora_do_ambiente_e_nao_derruba_a_entrada
+17.07s call     tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+16.78s call     tests/test_carga_env_entrada.py::test_b4_web_chave_nova_entre_reruns_nao_entra
+15.94s call     tests/test_carga_env_entrada.py::test_r_f2_1_duas_sessoes_uma_carga
+15.83s call     tests/test_carga_env_entrada.py::test_f4a_oserror_antes_da_escrita_permite_nova_tentativa[web]
+15.68s call     tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web]
+15.07s call     tests/test_carga_env_entrada.py::test_c3_web_st_warning_em_todo_rerun
+15.01s call     tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+14.95s call     tests/test_carga_env_entrada.py::test_k6_t4_web_aviso_de_habilitado_em_todo_rerun
+14.88s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[cli]
+14.79s call     tests/test_carga_env_entrada.py::test_b3_nomes_sombreados_sem_valores[web]
+14.72s call     tests/test_carga_env_entrada.py::test_f4b_uma_unica_leitura_do_env[web]
+14.67s call     tests/test_carga_env_entrada.py::test_f4d_linhas_malformadas_so_contagem[web]
+14.66s call     tests/test_carga_env_entrada.py::test_oracle_sandbox_do_env_descartada[web]
+14.44s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-web]
+14.36s call     tests/test_carga_env_entrada.py::test_d63_valor_lido_no_import_prova_carga_antes_dos_imports[web]
+14.21s call     tests/test_carga_env_entrada.py::test_aj13_destino_do_log_depois_da_carga[web]

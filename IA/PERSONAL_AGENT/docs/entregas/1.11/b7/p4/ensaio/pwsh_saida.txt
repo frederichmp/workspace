@@ -1,0 +1,31 @@
+psreadline=ok
+MARCA_ENSAIO_1
+Entrada da Web: <redigido L57>
+MARCA_ENSAIO_2
+2026-12-08 19:29:51.718 Uvicorn server started on 127.0.0.1:8599
+MARCA_ENSAIO_3
+True
+MARCA_ENSAIO_4
+False
+False
+MARCA_ENSAIO_5
+2026-12-08 19:30:33.885 Uvicorn server started on 127.0.0.1:8599
+MARCA_ENSAIO_6
+Entrada da Web: <redigido L57>
+MARCA_ENSAIO_7
+2026-12-08 19:30:53.585 Uvicorn server started on 127.0.0.1:8599
+Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+Traceback (most recent call last):
+  File "<redigido L57>", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<redigido L57>", line 167, in _call_connection_lost
+    self._sock.shutdown(socket.SHUT_RDWR)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] Foi forçado o cancelamento de uma conexão existente pelo host remoto
+MARCA_ENSAIO_8
+False,False
+MARCA_ENSAIO_9
+addtohistory=MethodInvocationException
+MARCA_ENSAIO_10
