@@ -261,15 +261,21 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
 
     Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
     não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
-    EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1)."""
+    EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+
+    Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+    cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+    asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
     criados = []
     estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
     entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
 
-    def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2"):
+    def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                 espera_carga=True):
         vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
         vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
         amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+        amb.espera_carga = espera_carga
         criados.append(amb)
         return amb
 
@@ -289,7 +295,10 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
     for amb in criados:
         assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
         assert amb.destinos_inesperados == []
-        assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+        if amb.espera_carga:
+            assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+        else:
+            assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
 
 
 def _ate_painel_hitl(amb):

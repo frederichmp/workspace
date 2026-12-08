@@ -1,0 +1,73 @@
+..........E..................................                            [100%]
+=================================== ERRORS ====================================
+___ ERROR at teardown of test_k_certo_libera_limpa_a_query_e_marca_a_sessao ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021FB36511D0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:14:28.911 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  __main__:app.py:281 Encerramento de sessão HABILITADO nesta subida por OPS_KILL_PKG_VERSAO no ambiente (shell ou perfil do Windows). Confira se é intencional. Canal: WEB
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_entrada_web.py::test_k_certo_libera_limpa_a_query_e_marca_a_sessao
+44 passed, 13 warnings, 1 error in 55.44s

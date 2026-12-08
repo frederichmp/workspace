@@ -197,6 +197,7 @@ def _estado(excecoes):
         "oracle_dsn_do_shell": os.environ.get("ORACLE_DSN") == "dsn_shell_ficticio",  # nunca imprime o valor
         "excecoes": excecoes,
         "warning_tela": [],
+        "erro_tela": [],  # plano 1.11-b7, P2'': textos de st.error (a recusa da entrada da Web)
         "tela_texto": "",
     }
 
@@ -208,11 +209,17 @@ try:
         # Plano 1.11-b7, P2' (troca de harness, declarada): conexão com Host e Origin de loopback e o k certo na 1ª
         # URL de cada sessão. A variável e o arquivo de entrada vêm do pai (_rodar), com LOCALAPPDATA no tmp_path.
         from tests import _entrada_web as _ew
-        _ew.instalar_contexto(setattr, _ew.cabecalhos_loopback())
+        # P2'' (emenda E2'): "conexao_web" escolhe a conexão; o padrão "operador" é o de sempre. "hostil" = Origin de
+        # outra origem e sem k; "sem_k" = Host e Origin de loopback, sem k. As duas são recusadas pela checagem.
+        _conexao_web = cfg.get("conexao_web", "operador")
+        _ew.instalar_contexto(
+            setattr,
+            _ew.cabecalhos_hostis() if _conexao_web == "hostil" else _ew.cabecalhos_loopback(),
+        )
         _token_web = os.environ.get(_ew.VARIAVEL_TOKEN)
         for _ in range(cfg.get("sessoes", 1)):
             _at = AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=30)
-            if _token_web is not None:
+            if _token_web is not None and _conexao_web == "operador":
                 _at.query_params["k"] = _token_web
             ats.append(_at)
     for i in range(cfg.get("runs", 1)):
@@ -236,6 +243,7 @@ try:
         estado = _estado(excecoes)
         for at in ats:
             estado["warning_tela"].extend(str(w.value) for w in at.warning)
+            estado["erro_tela"].extend(str(e.value) for e in at.error)
             estado["tela_texto"] += repr(at.main) + repr(at.sidebar)
         por_run.append(estado)
         aberturas_por_run.append(_aberturas_do_run())
@@ -287,13 +295,15 @@ MENSAGEM_FALHA_CARGA = "Carga do .env falhou"
 def _rodar(
     entrada, tmp_path, conteudo_env, sandbox_shell=None, runs=1, sessoes=1, apos_run=None,
     sem_log_dir=False, pre_importar_src=False, env_extra=None, raiz_em_error=False,
-    ficticio_tipo="arquivo", injecoes=None,
+    ficticio_tipo="arquivo", injecoes=None, conexao_web="operador",
 ):
     """Roda a entrada em subprocesso. `conteudo_env` e os valores de `apos_run` ({índice_do_run: conteúdo})
     aceitam str ou bytes; `apos_run` regrava o fictício depois do run indicado (alteração em disco).
     `sem_log_dir` tira AGENTDBA_LOG_DIR do ambiente do filho; `pre_importar_src` importa
     src.tools.oracle_dba antes da entrada; `env_extra` acrescenta variáveis ao ambiente do filho (depois do
-    filtro de prefixos); `raiz_em_error` chama logging.basicConfig(level=ERROR) antes da entrada."""
+    filtro de prefixos); `raiz_em_error` chama logging.basicConfig(level=ERROR) antes da entrada; `conexao_web`
+    (só Web; plano 1.11-b7, P2'') é "operador" (padrão), "hostil" ou "sem_k"."""
+    assert conexao_web in ("operador", "hostil", "sem_k"), conexao_web
     def _bytes(c):
         return c if isinstance(c, bytes) else c.encode("utf-8")
 
@@ -311,6 +321,7 @@ def _rodar(
         "pre_importar_src": pre_importar_src,
         "raiz_em_error": raiz_em_error,
         "apos_run": {str(i): _bytes(c).hex() for i, c in (apos_run or {}).items()},
+        "conexao_web": conexao_web,
     }
     env = {k: v for k, v in os.environ.items() if not k.startswith(_PREFIXOS)}
     if sem_log_dir:

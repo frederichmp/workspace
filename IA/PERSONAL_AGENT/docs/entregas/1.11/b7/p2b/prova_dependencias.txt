@@ -1,0 +1,47 @@
+nomes usados nos dois blocos e a origem:
+  Exception: builtin
+  OSError: builtin
+  Path: import antes dos blocos (pathlib.Path)
+  ValueError: builtin
+  _CHAVE_SESSAO_AUTENTICADA: definido nos próprios blocos
+  _ENTRADA_LIBERADA: definido nos próprios blocos
+  _ENTRADA_WEB: definido nos próprios blocos
+  _FORMATO_TOKEN_WEB: definido nos próprios blocos
+  _HOSTS_LOOPBACK_WEB: definido nos próprios blocos
+  _LINHA_URL_ENTRADA_WEB: definido nos próprios blocos
+  _MENSAGEM_ENTRADA_RECUSADA: definido nos próprios blocos
+  _VARIAVEL_TOKEN_WEB: definido nos próprios blocos
+  _cabecalho_unico: definido nos próprios blocos
+  _entrada_web_liberada: definido nos próprios blocos
+  _k_da_entrada_confere: definido nos próprios blocos
+  _ler_token_entrada_web: definido nos próprios blocos
+  _origem_da_conexao_permitida: definido nos próprios blocos
+  base: definido nos próprios blocos
+  bool: builtin
+  h: definido nos próprios blocos
+  hmac: import antes dos blocos (hmac)
+  host: definido nos próprios blocos
+  isinstance: builtin
+  ks: definido nos próprios blocos
+  len: builtin
+  linhas: definido nos próprios blocos
+  m: definido nos próprios blocos
+  map: builtin
+  nome: definido nos próprios blocos
+  origem: definido nos próprios blocos
+  os: import antes dos blocos (os)
+  porta: definido nos próprios blocos
+  re: import antes dos blocos (re)
+  separador: definido nos próprios blocos
+  st: import antes dos blocos (streamlit)
+  str: builtin
+  sys: import antes dos blocos (sys)
+  threading: import antes dos blocos (threading)
+  token: definido nos próprios blocos
+  tuple: builtin
+  valores: definido nos próprios blocos
+  vars: builtin
+variáveis de ambiente lidas: ['LOCALAPPDATA', '_VARIAVEL_TOKEN_WEB']
+valores das constantes: {'_VARIAVEL_TOKEN_WEB': 'AGENTDBA_WEB_TOKEN'}
+nomes do carga-env, do basicConfig, de caminhos do projeto ou de saída usados: []
+nomes sem origem: []

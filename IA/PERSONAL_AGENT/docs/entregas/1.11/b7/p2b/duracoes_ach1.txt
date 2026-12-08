@@ -1,0 +1,63 @@
+ACH1 do C010: suite inteira com --durations=20 em duas copias no scratchpad, em sequencia, mesma maquina e interpretador, sem ORACLE_*/EMAIL_*/GEMINI_*/OPS_KILL_*/OLLAMA_*/*_PROXY/AGENTDBA_WEB_TOKEN no filho (script b7_p2b_duracoes.py). Bruto em C:\AgentDBA\b7\p2b\bruto\duracoes_*.txt
+
+== duracoes_1d76cf8
+base=1d76cf8 incluir=[app.py e os 4 arquivos de teste do P2''] rc=1 parede=492.6s
+============================ slowest 20 durations =============================
+16.22s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web]
+15.38s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[web]
+13.98s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli]
+9.45s call     tests/test_carga_env_entrada.py::test_r_f2_1_duas_sessoes_uma_carga
+9.13s call     tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+8.91s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[cli]
+8.44s call     tests/test_carga_env_entrada.py::test_b4_web_chave_nova_entre_reruns_nao_entra
+8.05s call     tests/test_carga_env_entrada.py::test_oracle_sandbox_do_env_descartada[web]
+8.02s call     tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web]
+7.71s call     tests/test_carga_env_entrada.py::test_oracle_sandbox_do_shell_prevalece[web]
+7.59s call     tests/test_carga_env_entrada.py::test_k6_t4_web_aviso_de_habilitado_em_todo_rerun
+7.55s call     tests/test_carga_env_entrada.py::test_c3_web_st_warning_em_todo_rerun
+7.49s call     tests/test_carga_env_entrada.py::test_f4b_uma_unica_leitura_do_env[web]
+7.42s call     tests/test_carga_env_entrada.py::test_f4d_linhas_malformadas_so_contagem[web]
+7.40s call     tests/test_carga_env_entrada.py::test_a3_src_tools_antes_da_entrada_mesmo_destino[web]
+7.37s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-web]
+7.34s call     tests/test_carga_env_entrada.py::test_aj13_destino_do_log_depois_da_carga[web]
+7.22s call     tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+7.20s call     tests/test_carga_env_entrada.py::test_b3_nomes_sombreados_sem_valores[web]
+6.93s call     tests/test_carga_env_entrada.py::test_d63_valor_lido_no_import_prova_carga_antes_dos_imports[web]
+8 failed, 2121 passed, 32 skipped, 16 warnings in 489.63s (0:08:09)
+falhas (iguais nas duas copias; dependem do repositorio real: registry/db/caminho, passam no repositorio):
+test_comandos_bloqueados[grep -rn ORACLE ../PERSONAL_AGENT-R2]
+test_j1_db_ops_kill_e_o_v2_aprovado_byte_a_byte
+test_l1_procedure_t7_tipo_divergente_com_mock
+test_r1_varredura_executor[plsql]
+test_t8_diretivas_sqlplus_recusadas
+
+== duracoes_p2b
+base=1d76cf8 incluir=[app.py e os 4 arquivos de teste do P2''] rc=1 parede=493.0s
+============================ slowest 20 durations =============================
+16.52s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web]
+15.46s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli]
+13.75s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[web]
+10.61s call     tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+8.76s call     tests/test_carga_env_entrada.py::test_r_f2_1_duas_sessoes_uma_carga
+7.55s call     tests/test_carga_env_entrada.py::test_f4b_uma_unica_leitura_do_env[web]
+7.52s call     tests/test_carga_env_entrada.py::test_c3_web_st_warning_em_todo_rerun
+7.52s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[cli]
+7.48s call     tests/test_carga_env_entrada.py::test_aj13_destino_do_log_depois_da_carga[web]
+7.37s call     tests/test_carga_env_entrada.py::test_k6_t4_web_aviso_de_habilitado_em_todo_rerun
+7.34s call     tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web]
+7.33s call     tests/test_carga_env_entrada.py::test_f4d_linhas_malformadas_so_contagem[web]
+7.29s call     tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+7.22s call     tests/test_carga_env_entrada.py::test_b4_web_chave_nova_entre_reruns_nao_entra
+7.16s call     tests/test_carga_env_entrada.py::test_f4a_oserror_antes_da_escrita_permite_nova_tentativa[web]
+7.13s call     tests/test_carga_env_entrada.py::test_b3_nomes_sombreados_sem_valores[web]
+7.09s call     tests/test_carga_env_entrada.py::test_a3_src_tools_antes_da_entrada_mesmo_destino[web]
+6.86s call     tests/test_carga_env_entrada.py::test_d63_warning_de_descarte_depois_do_basicconfig[web]
+6.83s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_sem_chave-web]
+6.83s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-web]
+8 failed, 2126 passed, 32 skipped, 16 warnings in 490.32s (0:08:10)
+falhas (iguais nas duas copias; dependem do repositorio real: registry/db/caminho, passam no repositorio):
+test_comandos_bloqueados[grep -rn ORACLE ../PERSONAL_AGENT-R2]
+test_j1_db_ops_kill_e_o_v2_aprovado_byte_a_byte
+test_l1_procedure_t7_tipo_divergente_com_mock
+test_r1_varredura_executor[plsql]
+test_t8_diretivas_sqlplus_recusadas

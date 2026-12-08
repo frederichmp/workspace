@@ -1,0 +1,3089 @@
+FEFEFEFEFEFEFEFEFE..FEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFE......FFFFF......    [100%]
+=================================== ERRORS ====================================
+_______ ERROR at teardown of test_k_invalido_para_antes_de_tudo[sem_k] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026858507490>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:21.327 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_vazio] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E19DE00>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:22.768 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_errado] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E2416D0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:23.249 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_de_outro_processo] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E21FBD0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:23.741 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_____ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_prefixo] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4BD7B0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:24.311 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_com_sufixo] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4C9450>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:24.888 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E544A50>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:25.372 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E236F30>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:25.877 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E465310>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:26.413 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[variavel_ausente] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026843D02820>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:33.103 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[formato_errado] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E5F6390>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:33.715 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[arquivo_ausente] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685AB20950>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:34.197 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[arquivo_divergente] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E6A85D0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:34.681 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E6A8260>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:35.180 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_sem_token_valido_toda_sessao_para[localappdata_ausente] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E527930>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:35.660 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613345F0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:36.122 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685BE28170>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:36.616 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E75B050>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:37.155 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4E35D0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:37.698 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026861417620>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:38.203 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E432AC0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:38.684 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E432580>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:39.156 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002686131BF50>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:39.665 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613CBD90>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:40.145 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ ERROR at teardown of test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613C83D0>
+tmp_path = WindowsPath('<redigido L57>
+snapshot_logs_reais = None
+
+    @pytest.fixture
+    def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+        """Fábrica de cenários; remove o NullHandler da raiz ao fim.
+    
+        Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+        não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+        EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
+    
+        Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
+        cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
+        asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+        criados = []
+        estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+        entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+    
+        def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
+                     espera_carga=True):
+            vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
+            amb.espera_carga = espera_carga
+            criados.append(amb)
+            return amb
+    
+        try:
+            yield _fabrica
+        finally:
+            if estado_env_antes is _AUSENTE:
+                vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+            else:
+                vars(sys)[_ATRIBUTO_ESTADO_ENV] = estado_env_antes
+            if entrada_web_antes is _AUSENTE:
+                vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+            else:
+                vars(sys)[_ew.ATRIBUTO_ESTADO] = entrada_web_antes
+            for amb in criados:
+                logging.getLogger().removeHandler(amb._null)
+        for amb in criados:
+            assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+            assert amb.destinos_inesperados == []
+            if amb.espera_carga:
+                assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
+            else:
+>               assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+E               AssertionError: a carga do .env rodou numa cena de recusa da entrada da Web
+E               assert [{'funcao': 'load_dotenv'}] == []
+E                 
+E                 Left contains one more item: {'funcao': 'load_dotenv'}
+E                 Use -v to get more diff
+
+tests\test_fluxo_web.py:301: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:40.643 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+================================== FAILURES ===================================
+__________________ test_k_invalido_para_antes_de_tudo[sem_k] __________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685862C510>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026858507490>
+caso = 'sem_k'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x0000026859981010>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:21.327 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________________ test_k_invalido_para_antes_de_tudo[k_vazio] _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E4E4EB0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E19DE00>
+caso = 'k_vazio'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4ECB90>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:22.768 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________ test_k_invalido_para_antes_de_tudo[k_errado] _________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E437060>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E2416D0>
+caso = 'k_errado'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4EEE90>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:23.249 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_k_invalido_para_antes_de_tudo[k_de_outro_processo] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E51F5E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E21FBD0>
+caso = 'k_de_outro_processo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4789D0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:23.741 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________ test_k_invalido_para_antes_de_tudo[k_prefixo] ________________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E470930>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4BD7B0>
+caso = 'k_prefixo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E47AFD0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:24.311 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______________ test_k_invalido_para_antes_de_tudo[k_com_sufixo] _______________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E6AC250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4C9450>
+caso = 'k_com_sufixo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E242C30>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:24.888 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________ test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E4A2980>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E544A50>
+caso = 'k_repetido_certo_primeiro'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4BCAF0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:25.372 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E437110>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E236F30>
+caso = 'k_repetido_certo_ultimo'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4BC050>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:25.877 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E6AB8A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E465310>
+caso = 'k_repetido_dois_certos'
+
+    @pytest.mark.parametrize("caso", [
+        "sem_k", "k_vazio", "k_errado", "k_de_outro_processo", "k_prefixo", "k_com_sufixo",
+        "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+    ])
+    def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        token, outro = amb.token, _ew.novo_token()
+        valores = {
+            "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+            "k_prefixo": token[:-1], "k_com_sufixo": token + "A",
+            "k_repetido_certo_primeiro": [token, outro], "k_repetido_certo_ultimo": [outro, token],
+            "k_repetido_dois_certos": [token, token],
+        }
+        if valores[caso] is None:
+            amb.at.query_params.pop("k")
+        else:
+            amb.at.query_params["k"] = valores[caso]
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E544250>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:26.413 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+__________ test_sem_token_valido_toda_sessao_para[variavel_ausente] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E6EDDD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026843D02820>
+caso = 'variavel_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E4656D0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:33.103 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_sem_token_valido_toda_sessao_para[formato_errado] ____________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E4A1900>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E5F6390>
+caso = 'formato_errado'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AFD40>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:33.715 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_sem_token_valido_toda_sessao_para[arquivo_ausente] ___________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E473110>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685AB20950>
+caso = 'arquivo_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AD130>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:34.197 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_sem_token_valido_toda_sessao_para[arquivo_divergente] __________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E6A8BF0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E6A85D0>
+caso = 'arquivo_divergente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E465040>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:34.681 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________ test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls] ________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000026861648A90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E6A8260>
+caso = 'arquivo_com_duas_urls'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AF5C0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:35.180 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________ test_sem_token_valido_toda_sessao_para[localappdata_ausente] _________
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000268616AC9E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E527930>
+caso = 'localappdata_ausente'
+
+    @pytest.mark.parametrize("caso", [
+        "variavel_ausente", "formato_errado", "arquivo_ausente", "arquivo_divergente", "arquivo_com_duas_urls",
+        "localappdata_ausente",
+    ])
+    def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+        if caso == "variavel_ausente":
+            monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+        elif caso == "formato_errado":
+            monkeypatch.setenv(_ew.VARIAVEL_TOKEN, amb.token[:-1] + "=")
+            amb.at.query_params["k"] = amb.token[:-1] + "="
+        elif caso == "arquivo_ausente":
+            arquivo.unlink()
+        elif caso == "arquivo_divergente":
+            _ew.gravar_arquivo(amb.localappdata, _ew.novo_token())
+        elif caso == "arquivo_com_duas_urls":
+            arquivo.write_text(arquivo.read_text(encoding="ascii") + f"URL=http://127.0.0.1:8501/?k={amb.token}\n",
+                               encoding="ascii")
+        else:
+            monkeypatch.delenv("LOCALAPPDATA")
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E466B70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:35.660 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E51F690>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613345F0>
+caso = 'origin_hostil'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://localhost:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AEC60>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:36.122 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E435590>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685BE28170>
+caso = 'origin_mesmo_nome_outra_porta'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://127.0.0.1:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E467A70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:36.616 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E4A1170>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E75B050>
+caso = 'origin_https'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'https://127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AD040>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:37.155 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x0000026859580CA0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E4E35D0>
+caso = 'origin_ausente', cabecalhos = [('Host', '127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268612A6D50>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:37.698 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E6A9430>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026861417620>
+caso = 'origin_vazia', cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', '')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AE300>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:38.203 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000268613FBB60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E432AC0>
+caso = 'origin_null'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'null')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E3E0320>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:38.684 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000268616483B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002685E432580>
+caso = 'origin_repetida'
+cabecalhos = [('Host', '127.0.0.1:8501'), ('Origin', 'http://127.0.0.1:8501'), ('Origin', 'http://localhost:9999')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E467A70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:39.156 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x00000268613A2F00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002686131BF50>
+caso = 'host_ausente', cabecalhos = [('Origin', 'http://127.0.0.1:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615AE3F0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:39.665 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8] __
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E471D20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613CBD90>
+caso = 'rebinding'
+cabecalhos = [('Host', 'evil.example:8501'), ('Origin', 'http://evil.example:8501')]
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x000002685E2372F0>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:40.145 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9] _
+
+montar_web = <function montar_web.<locals>._fabrica at 0x000002685E437ED0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000268613C83D0>
+caso = 'sem_cabecalhos', cabecalhos = []
+
+    @pytest.mark.parametrize("caso, cabecalhos", [
+        ("origin_hostil", HOSTIL),
+        ("origin_mesmo_nome_outra_porta", [("Host", "127.0.0.1:8501"), ("Origin", "http://127.0.0.1:9999")]),
+        ("origin_https", [("Host", "127.0.0.1:8501"), ("Origin", "https://127.0.0.1:8501")]),
+        ("origin_ausente", [("Host", "127.0.0.1:8501")]),
+        ("origin_vazia", [("Host", "127.0.0.1:8501"), ("Origin", "")]),
+        ("origin_null", [("Host", "127.0.0.1:8501"), ("Origin", "null")]),
+        ("origin_repetida", _ew.cabecalhos_loopback() + [("Origin", "http://localhost:9999")]),
+        ("host_ausente", [("Origin", "http://127.0.0.1:8501")]),
+        ("rebinding", [("Host", "evil.example:8501"), ("Origin", "http://evil.example:8501")]),
+        ("sem_cabecalhos", []),
+    ])
+    def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+        amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+        amb.contexto.cabecalhos = cabecalhos
+        amb.at.run()
+>       _parou(amb)
+
+tests\test_entrada_web.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amb = <tests.test_fluxo_web._Ambiente object at 0x00000268615ADC70>
+
+    def _parou(amb):
+        """Parou na checagem: só o erro fixo; nada do app depois dela; sem traceback; nada gravado nem chamado."""
+        at = amb.at
+        assert not at.exception, [e.value for e in at.exception]
+        assert [e.value for e in at.error] == [MENSAGEM]
+        assert len(at.chat_input) == 0 and len(at.button) == 0 and len(at.text_input) == 0
+        assert len(at.warning) == 0 and len(at.caption) == 0 and len(at.title) == 0
+        assert amb.reconciliacoes == []
+        assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+        assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+        assert _ew.CHAVE_SESSAO not in at.session_state
+>       assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'funcao': 'load_dotenv'}] == []
+E         
+E         Left contains one more item: {'funcao': 'load_dotenv'}
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:80: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-08 15:12:40.643 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-hostil] _
+
+tmp_path = WindowsPath('<redigido L57>
+conexao = 'hostil', falha = 'leitura_permissionerror'
+
+    @pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
+    @pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
+    def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
+        """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
+        basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
+        continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
+        from tests.test_carga_env_entrada import _rodar
+    
+        if falha == "leitura_permissionerror":
+            dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
+                           injecoes={"leitura": "PermissionError"})
+        else:
+            dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
+        runs = dados["por_run"]
+        resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
+        for run in runs:
+>           assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: por_run=[(['Exception: Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova tentativa na próxima subida (Web: recarregue a página; CLI: rode de novo).'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova te"), ([], ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'], "SpecialBlock(\n    type='main',\n    children={\n        0: Error()\n    }\n)SpecialBlock(\n    type='sidebar'\n)")], eventos=[['basicConfig']]
+E           assert ['Exception: ...de de novo).'] == []
+E             
+E             Left contains one more item: 'Exception: Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova tentativa na próxima subida (Web: recarregue a página; CLI: rode de novo).'
+E             Use -v to get more diff
+
+tests\test_entrada_web.py:287: AssertionError
+_ test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-sem_k] _
+
+tmp_path = WindowsPath('<redigido L57>
+conexao = 'sem_k', falha = 'leitura_permissionerror'
+
+    @pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
+    @pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
+    def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
+        """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
+        basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
+        continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
+        from tests.test_carga_env_entrada import _rodar
+    
+        if falha == "leitura_permissionerror":
+            dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
+                           injecoes={"leitura": "PermissionError"})
+        else:
+            dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
+        runs = dados["por_run"]
+        resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
+        for run in runs:
+>           assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: por_run=[(['Exception: Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova tentativa na próxima subida (Web: recarregue a página; CLI: rode de novo).'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova te"), ([], ['Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador (docs/OPERACAO.md, seção 4).'], "SpecialBlock(\n    type='main',\n    children={\n        0: Error()\n    }\n)SpecialBlock(\n    type='sidebar'\n)")], eventos=[['basicConfig']]
+E           assert ['Exception: ...de de novo).'] == []
+E             
+E             Left contains one more item: 'Exception: Carga do .env falhou nesta subida (PermissionError); nada do agente foi carregado e nada do .env entrou no ambiente. Nova tentativa na próxima subida (Web: recarregue a página; CLI: rode de novo).'
+E             Use -v to get more diff
+
+tests\test_entrada_web.py:287: AssertionError
+_ test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-hostil] _
+
+tmp_path = WindowsPath('<redigido L57>
+conexao = 'hostil', falha = 'env_diretorio'
+
+    @pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
+    @pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
+    def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
+        """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
+        basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
+        continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
+        from tests.test_carga_env_entrada import _rodar
+    
+        if falha == "leitura_permissionerror":
+            dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
+                           injecoes={"leitura": "PermissionError"})
+        else:
+            dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
+        runs = dados["por_run"]
+        resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
+        for run in runs:
+>           assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: por_run=[(['Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'"), (['Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'")], eventos=[]
+E           assert ['Exception: ... o processo.'] == []
+E             
+E             Left contains one more item: 'Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'
+E             Use -v to get more diff
+
+tests\test_entrada_web.py:287: AssertionError
+_ test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-sem_k] _
+
+tmp_path = WindowsPath('<redigido L57>
+conexao = 'sem_k', falha = 'env_diretorio'
+
+    @pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
+    @pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
+    def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
+        """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
+        basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
+        continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
+        from tests.test_carga_env_entrada import _rodar
+    
+        if falha == "leitura_permissionerror":
+            dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
+                           injecoes={"leitura": "PermissionError"})
+        else:
+            dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
+        runs = dados["por_run"]
+        resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
+        for run in runs:
+>           assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: por_run=[(['Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'"), (['Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], [], "SpecialBlock(\n    type='main',\n    children={\n        0: Exception(message='Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'")], eventos=[]
+E           assert ['Exception: ... o processo.'] == []
+E             
+E             Left contains one more item: 'Exception: Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.'
+E             Use -v to get more diff
+
+tests\test_entrada_web.py:287: AssertionError
+_______ test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto _______
+
+    def test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto():
+        """E2': a leitura do token e a checagem vêm logo depois dos imports de terceiros, antes do carga-env, do
+        basicConfig, dos imports do projeto e do set_page_config. A carga do .env fica com o texto de sempre."""
+        texto = (RAIZ / "app.py").read_text(encoding="utf-8")
+        pos = {marca: texto.index(marca) for marca in (
+            "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
+            "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
+        )}
+        ordem = sorted(pos, key=pos.get)
+>       assert ordem == [
+            "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
+            "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
+        ], ordem
+E       AssertionError: ['from openai import OpenAI', '# >>> carga-env', 'logging.basicConfig(', '# >>> entrada-web', '# <<< entrada-web', '# >>> checagem-entrada-web', ...]
+E       assert ['from openai...ada-web', ...] == ['from openai...rga-env', ...]
+E         
+E         At index 1 diff: '# >>> carga-env' != '# >>> entrada-web'
+E         Use -v to get more diff
+
+tests\test_entrada_web.py:309: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[sem_k]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_vazio]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_errado]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_de_outro_processo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_prefixo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_com_sufixo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo]
+FAILED tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[variavel_ausente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[formato_errado]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_ausente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_divergente]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls]
+FAILED tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[localappdata_ausente]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8]
+FAILED tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-hostil]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-sem_k]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-hostil]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-sem_k]
+FAILED tests/test_entrada_web.py::test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[sem_k] - ...
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_vazio]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_errado]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_de_outro_processo]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_prefixo]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_com_sufixo]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_primeiro]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_certo_ultimo]
+ERROR tests/test_entrada_web.py::test_k_invalido_para_antes_de_tudo[k_repetido_dois_certos]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[variavel_ausente]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[formato_errado]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_ausente]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_divergente]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[arquivo_com_duas_urls]
+ERROR tests/test_entrada_web.py::test_sem_token_valido_toda_sessao_para[localappdata_ausente]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_hostil-cabecalhos0]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_mesmo_nome_outra_porta-cabecalhos1]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_https-cabecalhos2]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_ausente-cabecalhos3]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_vazia-cabecalhos4]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_null-cabecalhos5]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[origin_repetida-cabecalhos6]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[host_ausente-cabecalhos7]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[rebinding-cabecalhos8]
+ERROR tests/test_entrada_web.py::test_origin_fora_da_loopback_para_mesmo_com_k_certo[sem_cabecalhos-cabecalhos9]
+30 failed, 14 passed, 13 warnings, 25 errors in 56.90s

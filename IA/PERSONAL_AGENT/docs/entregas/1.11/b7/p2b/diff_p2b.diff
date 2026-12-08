@@ -1,0 +1,560 @@
+diff --git a/IA/PERSONAL_AGENT/app.py b/IA/PERSONAL_AGENT/app.py
+index 2b84b19..e9a93da 100644
+--- a/IA/PERSONAL_AGENT/app.py
++++ b/IA/PERSONAL_AGENT/app.py
+@@ -31,6 +31,122 @@ from dotenv import dotenv_values, load_dotenv
+ from dotenv.parser import parse_stream
+ from openai import OpenAI
+ 
++# >>> entrada-web (plano 1.11-b7, P2' e emenda E2'; B7, opção a'): token por processo, autenticação por sessão.
++# - O token nasce no lançador tools/preparar_entrada_web.ps1, rodado por dot-source no mesmo pwsh antes do
++#   comando de subida da docstring: ele grava %LOCALAPPDATA%\AgentDBA\run\web_entrada.url e define AGENTDBA_WEB_TOKEN. O app nunca
++#   gera token (o script só roda quando a 1ª sessão abre, que pode ser a página hostil).
++# - Uma leitura por processo, sob lock próprio e numa chave própria de sys: confere o formato (base64url de 43) e
++#   que o token é igual ao k da URL do arquivo de entrada, e retira a variável do os.environ (filhos não a herdam).
++# - Qualquer falha deixa o token ausente, e a checagem logo abaixo para toda sessão (fail-closed). Nada aqui grava
++#   log, imprime ou guarda o token fora deste estado.
++_VARIAVEL_TOKEN_WEB = "AGENTDBA_WEB_TOKEN"
++_FORMATO_TOKEN_WEB = re.compile(r"[A-Za-z0-9_-]{43}")
++_LINHA_URL_ENTRADA_WEB = re.compile(r"URL=http://127\.0\.0\.1:[0-9]{1,5}/\?k=([A-Za-z0-9_-]{43})")
++_ENTRADA_WEB = vars(sys).setdefault(
++    "_personal_agent_entrada_web", {"lock": threading.Lock(), "lido": False, "token": None}
++)
++
++
++def _ler_token_entrada_web() -> str | None:
++    """Token do lançador, só se o formato e o arquivo de entrada conferem; None em qualquer outro caso."""
++    token = os.environ.pop(_VARIAVEL_TOKEN_WEB, None)
++    if not isinstance(token, str) or not _FORMATO_TOKEN_WEB.fullmatch(token):
++        return None
++    base = os.environ.get("LOCALAPPDATA")
++    if not base:
++        return None
++    try:
++        linhas = (Path(base) / "AgentDBA" / "run" / "web_entrada.url").read_text(encoding="ascii").splitlines()
++    except (OSError, ValueError):
++        return None
++    ks = [m.group(1) for m in map(_LINHA_URL_ENTRADA_WEB.fullmatch, linhas) if m]
++    if len(ks) != 1 or not hmac.compare_digest(ks[0].encode("ascii"), token.encode("ascii")):
++        return None
++    return token
++
++
++with _ENTRADA_WEB["lock"]:
++    if not _ENTRADA_WEB["lido"]:
++        try:
++            _ENTRADA_WEB["token"] = _ler_token_entrada_web()
++        except Exception:
++            _ENTRADA_WEB["token"] = None
++        finally:
++            _ENTRADA_WEB["lido"] = True
++# <<< entrada-web
++
++# >>> checagem-entrada-web (plano 1.11-b7, P2', emendas E1 e E2'): a cada rerun, antes da carga do .env, do
++# basicConfig, dos imports do projeto e de qualquer aviso, widget, reconciliador ou ferramenta. Libera só se (i) a
++# Origin da conexão corrente é a origem de loopback da própria Web e (ii) a sessão já está autenticada ou traz
++# exatamente um k igual ao token do processo.
++# - (i) vale também para a sessão autenticada: a retomada por id vinda de outra origem vê a Origin da conexão nova e
++#   para aqui (prova do P1, H2). A porta vem do Host do handshake, que o navegador define pelo destino real; não é
++#   um 8501 fixo e não lê a configuração do servidor.
++# - Ao autenticar, a query string é limpa e a marca fica numa chave de session_state que nenhum widget usa.
++# - Texto fixo, que não diz qual condição falhou; sem exceção para k ausente, vazio, repetido ou de outro tipo.
++# - E2' (R1 da C7 do P2'): a conexão recusada para aqui, antes da carga do .env e dos imports do projeto, então
++#   não dispara nada deles nem recebe a exceção de uma falha deles; o operador autenticado continua vendo a
++#   mensagem inteira do carga-env. Fica antes do set_page_config: o Streamlit 1.67 aceita o st.error e o
++#   st.stop antes dele. Nada daqui lê variável do .env nem grava log.
++_HOSTS_LOOPBACK_WEB = ("127.0.0.1", "localhost")
++_CHAVE_SESSAO_AUTENTICADA = "_b7_sessao_autenticada"
++_MENSAGEM_ENTRADA_RECUSADA = (
++    "Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador "
++    "(docs/OPERACAO.md, seção 4)."
++)
++
++
++def _cabecalho_unico(nome: str) -> str | None:
++    try:
++        valores = st.context.headers.get_all(nome)
++    except Exception:
++        return None
++    return valores[0] if len(valores) == 1 and isinstance(valores[0], str) else None
++
++
++def _origem_da_conexao_permitida() -> bool:
++    host = _cabecalho_unico("Host")
++    origem = _cabecalho_unico("Origin")
++    if host is None or origem is None:
++        return False
++    nome, separador, porta = host.rpartition(":")
++    if not separador or nome not in _HOSTS_LOOPBACK_WEB or not re.fullmatch(r"[0-9]{1,5}", porta):
++        return False
++    return origem in tuple(f"http://{h}:{porta}" for h in _HOSTS_LOOPBACK_WEB)
++
++
++def _k_da_entrada_confere(token: str) -> bool:
++    try:
++        valores = st.query_params.get_all("k")
++    except Exception:
++        return False
++    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:
++        return False
++    return hmac.compare_digest(valores[0].encode("utf-8"), token.encode("ascii"))
++
++
++def _entrada_web_liberada() -> bool:
++    token = _ENTRADA_WEB.get("token")
++    if not token or not _origem_da_conexao_permitida():
++        return False
++    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:
++        return True
++    if not _k_da_entrada_confere(token):
++        return False
++    st.query_params.clear()
++    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True
++    return True
++
++
++try:
++    _ENTRADA_LIBERADA = _entrada_web_liberada()
++except Exception:
++    _ENTRADA_LIBERADA = False
++if not _ENTRADA_LIBERADA:
++    st.error(_MENSAGEM_ENTRADA_RECUSADA)
++    st.stop()
++# <<< checagem-entrada-web
++
+ # ==============================================================================
+ # 1. CONFIGURAÇÃO DE CAMINHOS, AMBIENTE E AUDITORIA
+ # ==============================================================================
+@@ -136,50 +252,6 @@ if _ESTADO_DESTA_SUBIDA != "ok":
+     )
+ # <<< carga-env
+ 
+-# >>> entrada-web (plano 1.11-b7, P2'; B7, opção a'): token por processo, autenticação por sessão.
+-# - O token nasce no lançador tools/preparar_entrada_web.ps1, rodado por dot-source no mesmo pwsh antes do
+-#   comando de subida da docstring: ele grava %LOCALAPPDATA%\AgentDBA\run\web_entrada.url e define AGENTDBA_WEB_TOKEN. O app nunca
+-#   gera token (o script só roda quando a 1ª sessão abre, que pode ser a página hostil).
+-# - Uma leitura por processo, sob lock próprio e numa chave própria de sys: confere o formato (base64url de 43) e
+-#   que o token é igual ao k da URL do arquivo de entrada, e retira a variável do os.environ (filhos não a herdam).
+-# - Qualquer falha deixa o token ausente, e a checagem logo depois do set_page_config para toda sessão
+-#   (fail-closed). Nada aqui grava log, imprime ou guarda o token fora deste estado.
+-_VARIAVEL_TOKEN_WEB = "AGENTDBA_WEB_TOKEN"
+-_FORMATO_TOKEN_WEB = re.compile(r"[A-Za-z0-9_-]{43}")
+-_LINHA_URL_ENTRADA_WEB = re.compile(r"URL=http://127\.0\.0\.1:[0-9]{1,5}/\?k=([A-Za-z0-9_-]{43})")
+-_ENTRADA_WEB = vars(sys).setdefault(
+-    "_personal_agent_entrada_web", {"lock": threading.Lock(), "lido": False, "token": None}
+-)
+-
+-
+-def _ler_token_entrada_web() -> str | None:
+-    """Token do lançador, só se o formato e o arquivo de entrada conferem; None em qualquer outro caso."""
+-    token = os.environ.pop(_VARIAVEL_TOKEN_WEB, None)
+-    if not isinstance(token, str) or not _FORMATO_TOKEN_WEB.fullmatch(token):
+-        return None
+-    base = os.environ.get("LOCALAPPDATA")
+-    if not base:
+-        return None
+-    try:
+-        linhas = (Path(base) / "AgentDBA" / "run" / "web_entrada.url").read_text(encoding="ascii").splitlines()
+-    except (OSError, ValueError):
+-        return None
+-    ks = [m.group(1) for m in map(_LINHA_URL_ENTRADA_WEB.fullmatch, linhas) if m]
+-    if len(ks) != 1 or not hmac.compare_digest(ks[0].encode("ascii"), token.encode("ascii")):
+-        return None
+-    return token
+-
+-
+-with _ENTRADA_WEB["lock"]:
+-    if not _ENTRADA_WEB["lido"]:
+-        try:
+-            _ENTRADA_WEB["token"] = _ler_token_entrada_web()
+-        except Exception:
+-            _ENTRADA_WEB["token"] = None
+-        finally:
+-            _ENTRADA_WEB["lido"] = True
+-# <<< entrada-web
+-
+ LOG_FILE_ROOT = ROOT_DIR / "auditoria_oracle.log"
+ LOG_FILE_DATA = ROOT_DIR / "data" / "logs" / "auditoria_oracle.log"
+ LOG_FILE_DATA.parent.mkdir(parents=True, exist_ok=True)
+@@ -732,73 +804,6 @@ st.set_page_config(
+     initial_sidebar_state="expanded",
+ )
+ 
+-# >>> checagem-entrada-web (plano 1.11-b7, P2', emenda E1): a cada rerun, antes de qualquer aviso, widget,
+-# reconciliador ou ferramenta. Libera só se (i) a Origin da conexão corrente é a origem de loopback da própria Web e
+-# (ii) a sessão já está autenticada ou traz exatamente um k igual ao token do processo.
+-# - (i) vale também para a sessão autenticada: a retomada por id vinda de outra origem vê a Origin da conexão nova e
+-#   para aqui (prova do P1, H2). A porta vem do Host do handshake, que o navegador define pelo destino real; não é
+-#   um 8501 fixo e não lê a configuração do servidor.
+-# - Ao autenticar, a query string é limpa e a marca fica numa chave de session_state que nenhum widget usa.
+-# - Texto fixo, que não diz qual condição falhou; sem exceção para k ausente, vazio, repetido ou de outro tipo.
+-_HOSTS_LOOPBACK_WEB = ("127.0.0.1", "localhost")
+-_CHAVE_SESSAO_AUTENTICADA = "_b7_sessao_autenticada"
+-_MENSAGEM_ENTRADA_RECUSADA = (
+-    "Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador "
+-    "(docs/OPERACAO.md, seção 4)."
+-)
+-
+-
+-def _cabecalho_unico(nome: str) -> str | None:
+-    try:
+-        valores = st.context.headers.get_all(nome)
+-    except Exception:
+-        return None
+-    return valores[0] if len(valores) == 1 and isinstance(valores[0], str) else None
+-
+-
+-def _origem_da_conexao_permitida() -> bool:
+-    host = _cabecalho_unico("Host")
+-    origem = _cabecalho_unico("Origin")
+-    if host is None or origem is None:
+-        return False
+-    nome, separador, porta = host.rpartition(":")
+-    if not separador or nome not in _HOSTS_LOOPBACK_WEB or not re.fullmatch(r"[0-9]{1,5}", porta):
+-        return False
+-    return origem in tuple(f"http://{h}:{porta}" for h in _HOSTS_LOOPBACK_WEB)
+-
+-
+-def _k_da_entrada_confere(token: str) -> bool:
+-    try:
+-        valores = st.query_params.get_all("k")
+-    except Exception:
+-        return False
+-    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:
+-        return False
+-    return hmac.compare_digest(valores[0].encode("utf-8"), token.encode("ascii"))
+-
+-
+-def _entrada_web_liberada() -> bool:
+-    token = _ENTRADA_WEB.get("token")
+-    if not token or not _origem_da_conexao_permitida():
+-        return False
+-    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:
+-        return True
+-    if not _k_da_entrada_confere(token):
+-        return False
+-    st.query_params.clear()
+-    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True
+-    return True
+-
+-
+-try:
+-    _ENTRADA_LIBERADA = _entrada_web_liberada()
+-except Exception:
+-    _ENTRADA_LIBERADA = False
+-if not _ENTRADA_LIBERADA:
+-    st.error(_MENSAGEM_ENTRADA_RECUSADA)
+-    st.stop()
+-# <<< checagem-entrada-web
+-
+ # Avisos da carga do .env (C3/B3): em todo rerun, enquanto valerem neste processo; texto fixo e só nomes.
+ if _ESTADO_ENV["sandbox_descartada"]:
+     st.warning(_AVISO_SANDBOX_DESCARTADA)
+diff --git a/IA/PERSONAL_AGENT/docs/plans/1.11-b7.md b/IA/PERSONAL_AGENT/docs/plans/1.11-b7.md
+index a7a0e34..597d8cf 100644
+--- a/IA/PERSONAL_AGENT/docs/plans/1.11-b7.md
++++ b/IA/PERSONAL_AGENT/docs/plans/1.11-b7.md
+@@ -146,14 +146,14 @@ Commit `docs(b7): prova das hipoteses H1 a H3 e do lancador`.
+   - se faltar um motor no ambiente de teste, não vale skip novo: é PARE.
+ 
+ **`app.py`, leitura do token:**
+-- É um bloco próprio, depois do bloco carga-env e antes do `st.set_page_config`. Uma vez por processo, sob lock próprio e numa chave própria de `vars(sys)`, ele:
++- É um bloco próprio, depois do bloco carga-env e antes do `st.set_page_config` (**emenda E2', §9: passou para antes do carga-env**). Uma vez por processo, sob lock próprio e numa chave própria de `vars(sys)`, ele:
+   - lê o `AGENTDBA_WEB_TOKEN`;
+   - confere o formato (base64url de 43 caracteres) e que o token é igual ao `k` da URL no arquivo de entrada. Isso fecha o caso de um token estático vindo do `.env` sem o lançador, [F];
+   - retira a variável do `os.environ`, para os processos filhos não a herdarem.
+ - O `app.py` **nunca gera** token.
+ - **Sem token válido carregado, toda sessão para (fail-closed).** Isso cobre a variável ausente, o formato errado, o arquivo ausente e o arquivo divergente.
+ 
+-**`app.py`, checagem logo depois do `st.set_page_config`**, antes dos avisos da carga, do reconciliador e da barra lateral:
++**`app.py`, checagem logo depois do `st.set_page_config`** (**emenda E2', §9: passou para antes do carga-env**), antes dos avisos da carga, do reconciliador e da barra lateral:
+ - **Sessão ainda não autenticada:**
+   - lê todos os valores com `st.query_params.get_all("k")` e aceita só se houver **exatamente um** (C006, X4);
+   - esse valor tem de ser `str` não vazio **e** `hmac.compare_digest(k.encode(), token.encode())` tem de dar verdadeiro;
+@@ -310,7 +310,7 @@ Commit `feat(web): entrada com token por processo e checagem antes do primeiro w
+ - **Origem:** no P1, o H2 deu [C] e o plano parou (PARE do §3, P1). Uma conexão com Origin hostil que apresenta o id de uma sessão autenticada retoma essa sessão, com a autenticação. A sessão retomada, porém, vê a Origin da **conexão nova** [C] (`docs/entregas/1.11/b7/p1/prova.md`).
+ - **Decisão do responsável, relatada pelo coordenador (C007, DEC2), com o texto literal:** "Emenda E1 (Recomendado)". A E1 vale com as condições E1.1 a E1.7.
+ - **E1.1 e E1.2, feitos no P1 [C]:** não há callback nem fragment no `app.py` (`p1/inventario_callbacks.md`). O E1.2 não dá PARE.
+-- **E1.3, desenho do P2':** uma checagem só, a cada rerun, logo depois do `st.set_page_config`. Ela exige as duas condições:
++- **E1.3, desenho do P2':** uma checagem só, a cada rerun, ~~logo depois do `st.set_page_config`~~ **antes do carga-env** (emenda E2', C009 DEC2, §9). Ela exige as duas condições:
+   - **(i)** a Origin da conexão corrente dentro das origens do `server.port` efetivo;
+   - **(ii)** sessão já autenticada **ou** `k` válido, com exatamente um `k` (X4).
+   - **Origin ausente ou outra:** `st.stop()`, **inclusive em sessão já autenticada**. O texto é fixo.
+@@ -335,3 +335,35 @@ Commit `feat(web): entrada com token por processo e checagem antes do primeiro w
+ - **INC1:** o incidente da 1ª tentativa do P1, com o estado final [C], está registrado no `prova.md` e no `GOVERNANCA_LOG`.
+ - **Repasse:** o D009 vai ao fim do P2', antes do P4, com a C7 e os mutantes (C007, ACAO2).
+ - **Numeração:** o §8 continua reservado ao fechamento (P6).
++
++## 9. Emenda E2' (C008 e C009, 2026-12-08)
++
++- **Origem:** o R1 da C7 do P2' (`p2/conferencia_p2.md`). Uma exceção **antes** da checagem chegava também à conexão recusada, com traceback e caminhos. Exemplos: a `RuntimeError` do carga-env e um erro de import.
++- **C008, decisões do responsável (08/12, cerca de 08:48), com o texto literal:**
++  - **DEC1:** "Ciente, aceito (Recomendado)". O DEV1 foi aceito: a porta das origens vem do `Host` do handshake, no lugar do `server.port` do A8 (§7, E1.3).
++  - **DEC2:** "Incluir no B7 agora". O R1 virou a emenda E2, executada como P2'' antes do P4.
++- **E2, PARE no D010 [C]:** o `client.showErrorDetails` = `"none"` (e também o `"type"`) tira da tela do operador a mensagem do carga-env. Com ele, 7 asserções antigas de `tests/test_carga_env_entrada.py` (`[web]`) cairiam (`p2b/inventario_erros.md`).
++- **C009, decisões do responsável (08/12, cerca de 09:06), com o texto literal:**
++  - **DEC1:** "OPC_B (Recomendado)". A E2 foi revista para E2': sem `client.showErrorDetails` e sem mudar o `.streamlit/config.toml`. Os blocos `entrada-web` (leitura do token) e `checagem-entrada-web` passam para **antes** do `# >>> carga-env`, logo depois dos imports de terceiros.
++  - **DEC2:** "Confirmo (Recomendado)". A opção B não fere o PARE1: o texto do carga-env não muda, e ele só passa a ter a checagem antes. O E1.3 troca "logo depois do set_page_config" por "antes do carga-env".
++- **E2'.2:** o carga-env fica igual byte a byte. O diff é só deslocamento, mais comentários (`p2b/prova_deslocamento.txt`). A prova [C] de que os blocos movidos não usam nada do carga-env nem do `basicConfig` está em `p2b/prova_dependencias.txt`.
++- **E2'.3:** a checagem não grava log de recusa, nem antes nem depois do P2''. Não há registro a perder [C].
++- **E2'.4 a E2'.6:** só Opus. Têm C7, prova viva com controle negativo em `1d76cf8` e mutantes (`p2b/notas_p2b.md`). Nenhuma asserção antiga trocada, salvo a do teardown do `montar_web` autorizada no C010 (abaixo).
++- **E2'.4, PARE no D011 [C]:** o teardown do `montar_web` (`tests/test_fluxo_web.py`, asserção de `216a6fd`, isolamento do `.env` fase 4) exigia `len(amb.cargas) >= 1` em toda cena. Com a E2', as 25 cenas de recusa do P2' davam ERROR nesse teardown (`p2b/pytest_e2_pare.txt`).
++- **C010, decisão do responsável (08/12, cerca de 12:14), com o texto literal:**
++  - **DEC1:** "OPC_1 (Recomendado)". Fica autorizada a troca da asserção do teardown do `montar_web` de incondicional para condicional por cena.
++  - **E2'.8:** o teardown afirma nos dois ramos. Com `espera_carga=True`, o padrão, vale `len(amb.cargas) >= 1`, com o texto atual. Com `espera_carga=False`, vale `amb.cargas == []` no próprio teardown, e também no `_parou`. O `espera_carga=False` aparece só nas cenas de recusa de `tests/test_entrada_web.py`.
++  - **E2'.9:** mutante da asserção: `espera_carga=False` numa cena que autentica. O teardown tem de cair.
++- **Riscos residuais para o aceite do responsável no fechamento (C009, OBS4; C008, OBS3; C010, OBS3):** ficam ao lado do A7.
++  - um erro nos imports das linhas 9 a 32 do `app.py` (stdlib, `streamlit`, `dotenv`, `pandas`, `openai`) ainda chega ao cliente;
++  - o R3: valores de widget de uma conexão recusada ficam no estado até o rerun seguinte, e isso exige o id da sessão;
++  - o `main_script_path` (ACH2 do D011, anterior ao B7): o `new_session` do Streamlit leva o caminho completo do `app.py`, com o usuário do Windows, a toda conexão, inclusive a recusada.
++- **Backlog:**
++  - **B11 (C008, OBS4):** `controle_mutacao.py` com m0 INVÁLIDO pelo `snapshot_logs_reais` (L115).
++  - **B12 (C008, OBS4):** o AST da L1 não pega `os.exec*`, `spawn*` e `getoutput` (baixo).
++  - **B13 (C010, BKL1) [H]:** recusa no handshake do WebSocket pelo próprio Streamlit ou tornado, para Origin fora da loopback. Fecharia o `main_script_path` e o resíduo dos imports 9 a 32. Fica para o próximo plano.
++- **Para o P4 (C008, OBS5; C010, OBS2):**
++  - o R2: apagar o arquivo de entrada e rodar `Remove-Item Env:AGENTDBA_WEB_TOKEN` na parada; a recarga pede o arquivo;
++  - o REC1 do C009 (redirecionar o stderr) foi **retirado** no C010. O OPERACAO §4 registra que o traceback vai para o stdout, e portanto para o `j9_web_stdout.txt`, porque o `logger.enableRich` está ativo. Se essa opção mudar, o traceback passa para o stderr (`p2b/inventario_erros.md` §3).
++- **C010, ACH1 [H]:** a suíte subiu de 417,57 s para 648,52 s. O D012 traz `--durations=20` comparado com `1d76cf8`, com a causa [C]. Se o C8 passar de cerca de 80% do teto por delegação, é PARE antes do P6.
++- **Repasses:** D011 ao fim do P2'', antes do P4 (C009, ACAO1). D012 depois do commit do P2'' (C010, ACAO1).
+diff --git a/IA/PERSONAL_AGENT/tests/_entrada_web.py b/IA/PERSONAL_AGENT/tests/_entrada_web.py
+index 39b3e02..4d8441e 100644
+--- a/IA/PERSONAL_AGENT/tests/_entrada_web.py
++++ b/IA/PERSONAL_AGENT/tests/_entrada_web.py
+@@ -38,6 +38,11 @@ def cabecalhos_loopback(porta=PORTA_PADRAO, host="127.0.0.1"):
+     return [("Host", f"{host}:{porta}"), ("Origin", f"http://{host}:{porta}")]
+ 
+ 
++def cabecalhos_hostis(porta=PORTA_PADRAO):
++    """Página de outra origem local abrindo o WebSocket da Web (B7): Host de loopback, Origin de outra porta."""
++    return [("Host", f"127.0.0.1:{porta}"), ("Origin", "http://localhost:9999")]
++
++
+ class ContextoFalso:
+     """Cliente falso da sessão: `cabecalhos` é mutável, para o teste trocar a conexão entre os reruns."""
+ 
+diff --git a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+index fdf87eb..cb0da07 100644
+--- a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
++++ b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+@@ -197,6 +197,7 @@ def _estado(excecoes):
+         "oracle_dsn_do_shell": os.environ.get("ORACLE_DSN") == "dsn_shell_ficticio",  # nunca imprime o valor
+         "excecoes": excecoes,
+         "warning_tela": [],
++        "erro_tela": [],  # plano 1.11-b7, P2'': textos de st.error (a recusa da entrada da Web)
+         "tela_texto": "",
+     }
+ 
+@@ -208,11 +209,17 @@ try:
+         # Plano 1.11-b7, P2' (troca de harness, declarada): conexão com Host e Origin de loopback e o k certo na 1ª
+         # URL de cada sessão. A variável e o arquivo de entrada vêm do pai (_rodar), com LOCALAPPDATA no tmp_path.
+         from tests import _entrada_web as _ew
+-        _ew.instalar_contexto(setattr, _ew.cabecalhos_loopback())
++        # P2'' (emenda E2'): "conexao_web" escolhe a conexão; o padrão "operador" é o de sempre. "hostil" = Origin de
++        # outra origem e sem k; "sem_k" = Host e Origin de loopback, sem k. As duas são recusadas pela checagem.
++        _conexao_web = cfg.get("conexao_web", "operador")
++        _ew.instalar_contexto(
++            setattr,
++            _ew.cabecalhos_hostis() if _conexao_web == "hostil" else _ew.cabecalhos_loopback(),
++        )
+         _token_web = os.environ.get(_ew.VARIAVEL_TOKEN)
+         for _ in range(cfg.get("sessoes", 1)):
+             _at = AppTest.from_file(os.path.join(raiz, "app.py"), default_timeout=30)
+-            if _token_web is not None:
++            if _token_web is not None and _conexao_web == "operador":
+                 _at.query_params["k"] = _token_web
+             ats.append(_at)
+     for i in range(cfg.get("runs", 1)):
+@@ -236,6 +243,7 @@ try:
+         estado = _estado(excecoes)
+         for at in ats:
+             estado["warning_tela"].extend(str(w.value) for w in at.warning)
++            estado["erro_tela"].extend(str(e.value) for e in at.error)
+             estado["tela_texto"] += repr(at.main) + repr(at.sidebar)
+         por_run.append(estado)
+         aberturas_por_run.append(_aberturas_do_run())
+@@ -287,13 +295,15 @@ MENSAGEM_FALHA_CARGA = "Carga do .env falhou"
+ def _rodar(
+     entrada, tmp_path, conteudo_env, sandbox_shell=None, runs=1, sessoes=1, apos_run=None,
+     sem_log_dir=False, pre_importar_src=False, env_extra=None, raiz_em_error=False,
+-    ficticio_tipo="arquivo", injecoes=None,
++    ficticio_tipo="arquivo", injecoes=None, conexao_web="operador",
+ ):
+     """Roda a entrada em subprocesso. `conteudo_env` e os valores de `apos_run` ({índice_do_run: conteúdo})
+     aceitam str ou bytes; `apos_run` regrava o fictício depois do run indicado (alteração em disco).
+     `sem_log_dir` tira AGENTDBA_LOG_DIR do ambiente do filho; `pre_importar_src` importa
+     src.tools.oracle_dba antes da entrada; `env_extra` acrescenta variáveis ao ambiente do filho (depois do
+-    filtro de prefixos); `raiz_em_error` chama logging.basicConfig(level=ERROR) antes da entrada."""
++    filtro de prefixos); `raiz_em_error` chama logging.basicConfig(level=ERROR) antes da entrada; `conexao_web`
++    (só Web; plano 1.11-b7, P2'') é "operador" (padrão), "hostil" ou "sem_k"."""
++    assert conexao_web in ("operador", "hostil", "sem_k"), conexao_web
+     def _bytes(c):
+         return c if isinstance(c, bytes) else c.encode("utf-8")
+ 
+@@ -311,6 +321,7 @@ def _rodar(
+         "pre_importar_src": pre_importar_src,
+         "raiz_em_error": raiz_em_error,
+         "apos_run": {str(i): _bytes(c).hex() for i, c in (apos_run or {}).items()},
++        "conexao_web": conexao_web,
+     }
+     env = {k: v for k, v in os.environ.items() if not k.startswith(_PREFIXOS)}
+     if sem_log_dir:
+diff --git a/IA/PERSONAL_AGENT/tests/test_entrada_web.py b/IA/PERSONAL_AGENT/tests/test_entrada_web.py
+index 6b3e8dc..52d0e36 100644
+--- a/IA/PERSONAL_AGENT/tests/test_entrada_web.py
++++ b/IA/PERSONAL_AGENT/tests/test_entrada_web.py
+@@ -10,6 +10,9 @@
+ - Lançador tools/preparar_entrada_web.ps1 nos dois motores (pwsh 7 e Windows PowerShell 5.1). Motor ausente é falha,
+   não skip (C006, X1). O LOCALAPPDATA é trocado DENTRO do motor, nunca no processo que o inicia (L1).
+ - L1: harness que troca LOCALAPPDATA nunca chama python/py/pip pelo nome.
++- P2'' (emenda E2'): a checagem vem antes da carga do .env; a conexão recusada não dispara a carga, o basicConfig
++  nem os imports do projeto, e não recebe a exceção de uma carga que falha. As cenas de recusa passam
++  espera_carga=False ao montar_web (C010, E2'.8): o teardown exige que a carga do .env não rodou.
+ """
+ import ast
+ import json
+@@ -42,10 +45,11 @@ HOSTIL = [("Host", "127.0.0.1:8501"), ("Origin", "http://localhost:9999")]
+ 
+ # ---- apoio -------------------------------------------------------------------------------------------------------
+ 
+-def _cenario(montar_web, monkeypatch):
+-    """Cenário do fluxo HITL com o reconciliador contado (o app reimporta o nome a cada rerun)."""
++def _cenario(montar_web, monkeypatch, espera_carga=True):
++    """Cenário do fluxo HITL com o reconciliador contado (o app reimporta o nome a cada rerun). `espera_carga=False`
++    só nas cenas de recusa (E2'.8): o teardown do montar_web passa a exigir que a carga do .env NÃO rodou."""
+     linha = _linha_alvo()
+-    amb = montar_web([linha, linha], status_pkg="ENCERRADA")
++    amb = montar_web([linha, linha], status_pkg="ENCERRADA", espera_carga=espera_carga)
+     import tools.oracle_dba as od
+ 
+     amb.reconciliacoes = []
+@@ -74,6 +78,7 @@ def _parou(amb):
+     assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
+     assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
+     assert _ew.CHAVE_SESSAO not in at.session_state
++    assert amb.cargas == []  # E2': a recusa para antes da carga do .env
+ 
+ 
+ def _liberou(amb):
+@@ -91,7 +96,7 @@ def _liberou(amb):
+     "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
+ ])
+ def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
+-    amb = _cenario(montar_web, monkeypatch)
++    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+     token, outro = amb.token, _ew.novo_token()
+     valores = {
+         "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
+@@ -162,7 +167,7 @@ def test_autenticacao_e_por_sessao_nao_por_processo(montar_web, monkeypatch):
+     "localappdata_ausente",
+ ])
+ def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+-    amb = _cenario(montar_web, monkeypatch)
++    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+     arquivo = _ew.arquivo_de_entrada(amb.localappdata)
+     if caso == "variavel_ausente":
+         monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
+@@ -198,7 +203,7 @@ def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
+     ("sem_cabecalhos", []),
+ ])
+ def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
+-    amb = _cenario(montar_web, monkeypatch)
++    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
+     amb.contexto.cabecalhos = cabecalhos
+     amb.at.run()
+     _parou(amb)
+@@ -262,6 +267,55 @@ def test_token_fora_do_stdout_stderr_log_e_environ(tmp_path):
+             assert token.encode() not in arquivo.read_bytes(), arquivo.name
+ 
+ 
++# ---- P2'' (emenda E2'): checagem antes da carga do .env -----------------------------------------------------------
++
++@pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
++@pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
++def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
++    """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
++    basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
++    continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
++    from tests.test_carga_env_entrada import _rodar
++
++    if falha == "leitura_permissionerror":
++        dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
++                       injecoes={"leitura": "PermissionError"})
++    else:
++        dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
++    runs = dados["por_run"]
++    resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
++    for run in runs:
++        assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
++        assert run["erro_tela"] == [MENSAGEM] and run["warning_tela"] == [], resumo  # só a recusa, nada mais
++        assert "Carga do .env" not in run["tela_texto"], resumo
++        assert run["sentinela"] == "AUSENTE", resumo
++    assert dados["disparos"] == {}, resumo  # a injeção nunca foi alcançada
++    assert dados["chamadas"] == [] and dados["chamadas_values"] == [], resumo  # load_dotenv/dotenv_values
++    assert dados["leituras_efetivas_por_run"] == [0, 0] and dados["stats_por_run"] == [0, 0], resumo
++    assert dados["aberturas_por_run"] == [[], []], resumo
++    assert ["basicConfig"] not in dados["eventos"], resumo
++    assert dados["destino_log"] == {"src": None, "tools": None}, resumo  # tools.oracle_dba não importado
++    assert dados["log_total"] == [], resumo
++
++
++def test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto():
++    """E2': a leitura do token e a checagem vêm logo depois dos imports de terceiros, antes do carga-env, do
++    basicConfig, dos imports do projeto e do set_page_config. A carga do .env fica com o texto de sempre."""
++    texto = (RAIZ / "app.py").read_text(encoding="utf-8")
++    pos = {marca: texto.index(marca) for marca in (
++        "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
++        "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
++    )}
++    ordem = sorted(pos, key=pos.get)
++    assert ordem == [
++        "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
++        "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
++    ], ordem
++    antes = texto[:pos["# <<< checagem-entrada-web"]]
++    assert not re.search(r"^\s*(from|import)\s+(tools|src)\b", antes, re.MULTILINE)
++    assert not re.search(r"\blogging\.|\bload_dotenv\b|\bdotenv_values\b|_ESTADO_ENV", antes[pos["# >>> entrada-web"]:])
++
++
+ # ---- lançador ----------------------------------------------------------------------------------------------------
+ 
+ def _motor(nome):
+diff --git a/IA/PERSONAL_AGENT/tests/test_fluxo_web.py b/IA/PERSONAL_AGENT/tests/test_fluxo_web.py
+index d4e175e..730f2a4 100644
+--- a/IA/PERSONAL_AGENT/tests/test_fluxo_web.py
++++ b/IA/PERSONAL_AGENT/tests/test_fluxo_web.py
+@@ -261,15 +261,21 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+ 
+     Achado 2: o estado da carga do .env vive em sys; se já existir (outro teste, outra entrada), a carga
+     não rodaria e o teste não provaria nada. Salvo na abertura, removido antes de cada cenário e restaurado
+-    EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1)."""
++    EXATAMENTE no teardown (sem monkeypatch.delattr: não registra restauração sobre atributo ausente, L1).
++
++    Plano 1.11-b7, emenda E2' (C010, DEC1 e E2'.8; asserção antiga trocada de incondicional para condicional por
++    cena, autorizada): `espera_carga` (padrão True) diz se a cena carrega o .env. True: a carga rodou (texto e
++    asserção de antes). False, só nas cenas de recusa da entrada da Web: a carga NÃO rodou (a recusa para antes)."""
+     criados = []
+     estado_env_antes = vars(sys).get(_ATRIBUTO_ESTADO_ENV, _AUSENTE)
+     entrada_web_antes = vars(sys).get(_ew.ATRIBUTO_ESTADO, _AUSENTE)  # plano 1.11-b7, P2': idem para o token
+ 
+-    def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2"):
++    def _fabrica(linhas_diag, status_pkg=None, kill_permitido=True, ollama="local", versao_pkg="2",
++                 espera_carga=True):
+         vars(sys).pop(_ATRIBUTO_ESTADO_ENV, None)
+         vars(sys).pop(_ew.ATRIBUTO_ESTADO, None)
+         amb = _montar(monkeypatch, tmp_path, linhas_diag, status_pkg, kill_permitido, ollama, versao_pkg)
++        amb.espera_carga = espera_carga
+         criados.append(amb)
+         return amb
+ 
+@@ -289,7 +295,10 @@ def montar_web(monkeypatch, tmp_path, snapshot_logs_reais):
+     for amb in criados:
+         assert amb.leituras_env_reais == [], "leitura do .env real durante o teste Web"
+         assert amb.destinos_inesperados == []
+-        assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
++        if amb.espera_carga:
++            assert len(amb.cargas) >= 1, "a carga do .env não rodou neste teste Web"
++        else:
++            assert amb.cargas == [], "a carga do .env rodou numa cena de recusa da entrada da Web"
+ 
+ 
+ def _ate_painel_hitl(amb):

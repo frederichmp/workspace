@@ -1,0 +1,171 @@
+{
+ "nova": {
+  "falha_servidor_de_pe": true,
+  "falha_recusada_origin_hostil_sem_k": {
+   "app": false,
+   "recusa": true,
+   "excecoes": [],
+   "proibidos_no_conteudo": [],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_recusada_origin_certa_sem_k": {
+   "app": false,
+   "recusa": true,
+   "excecoes": [],
+   "proibidos_no_conteudo": [],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_tracebacks_no_servidor_depois_das_recusadas": 0,
+  "falha_autenticada": {
+   "app": false,
+   "recusa": false,
+   "excecoes": [
+    {
+     "type": "RuntimeError",
+     "message": "Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.",
+     "linhas_trace": 1
+    }
+   ],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "RuntimeError",
+    "Carga do .env",
+    "NaoEArquivoRegular",
+    "app.py"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_tracebacks_no_servidor_no_fim": 1,
+  "falha_token_no_stdout_ou_stderr": false,
+  "ok_servidor_de_pe": true,
+  "ok_logs_antes_de_conexao": [],
+  "ok_1a_conexao_hostil": {
+   "app": false,
+   "recusa": true,
+   "excecoes": [],
+   "proibidos_no_conteudo": [],
+   "new_session_traz_caminho_do_script": true
+  },
+  "ok_logs_depois_da_hostil": [],
+  "ok_tracebacks_no_servidor_depois_da_hostil": 0,
+  "ok_autenticada": {
+   "app": true,
+   "recusa": false,
+   "excecoes": [],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "AGENTDBA"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "ok_logs_depois_da_autenticada": [
+   "auditoria_oracle.log",
+   "data\\logs\\auditoria_oracle.log"
+  ],
+  "ok_token_no_stdout_ou_stderr": false
+ },
+ "antiga_1d76cf8": {
+  "falha_servidor_de_pe": true,
+  "falha_recusada_origin_hostil_sem_k": {
+   "app": false,
+   "recusa": false,
+   "excecoes": [
+    {
+     "type": "RuntimeError",
+     "message": "Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.",
+     "linhas_trace": 1
+    }
+   ],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "RuntimeError",
+    "Carga do .env",
+    "NaoEArquivoRegular",
+    "app.py"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_recusada_origin_certa_sem_k": {
+   "app": false,
+   "recusa": false,
+   "excecoes": [
+    {
+     "type": "RuntimeError",
+     "message": "Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.",
+     "linhas_trace": 1
+    }
+   ],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "RuntimeError",
+    "Carga do .env",
+    "NaoEArquivoRegular",
+    "app.py"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_tracebacks_no_servidor_depois_das_recusadas": 2,
+  "falha_autenticada": {
+   "app": false,
+   "recusa": false,
+   "excecoes": [
+    {
+     "type": "RuntimeError",
+     "message": "Carga do .env falhou nesta subida (NaoEArquivoRegular); nada do agente foi carregado. Corrija o .env e reinicie o processo.",
+     "linhas_trace": 1
+    }
+   ],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "RuntimeError",
+    "Carga do .env",
+    "NaoEArquivoRegular",
+    "app.py"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "falha_tracebacks_no_servidor_no_fim": 3,
+  "falha_token_no_stdout_ou_stderr": false,
+  "ok_servidor_de_pe": true,
+  "ok_logs_antes_de_conexao": [],
+  "ok_1a_conexao_hostil": {
+   "app": false,
+   "recusa": true,
+   "excecoes": [],
+   "proibidos_no_conteudo": [],
+   "new_session_traz_caminho_do_script": true
+  },
+  "ok_logs_depois_da_hostil": [
+   "auditoria_oracle.log",
+   "data\\logs\\auditoria_oracle.log"
+  ],
+  "ok_tracebacks_no_servidor_depois_da_hostil": 0,
+  "ok_autenticada": {
+   "app": true,
+   "recusa": false,
+   "excecoes": [],
+   "proibidos_no_conteudo": [
+    "Users",
+    "AppData",
+    "Temp",
+    "AGENTDBA"
+   ],
+   "new_session_traz_caminho_do_script": true
+  },
+  "ok_logs_depois_da_autenticada": [
+   "auditoria_oracle.log",
+   "data\\logs\\auditoria_oracle.log"
+  ],
+  "ok_token_no_stdout_ou_stderr": false
+ }
+}

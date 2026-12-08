@@ -31,6 +31,122 @@ from dotenv import dotenv_values, load_dotenv
 from dotenv.parser import parse_stream
 from openai import OpenAI
 
+# >>> entrada-web (plano 1.11-b7, P2' e emenda E2'; B7, opção a'): token por processo, autenticação por sessão.
+# - O token nasce no lançador tools/preparar_entrada_web.ps1, rodado por dot-source no mesmo pwsh antes do
+#   comando de subida da docstring: ele grava %LOCALAPPDATA%\AgentDBA\run\web_entrada.url e define AGENTDBA_WEB_TOKEN. O app nunca
+#   gera token (o script só roda quando a 1ª sessão abre, que pode ser a página hostil).
+# - Uma leitura por processo, sob lock próprio e numa chave própria de sys: confere o formato (base64url de 43) e
+#   que o token é igual ao k da URL do arquivo de entrada, e retira a variável do os.environ (filhos não a herdam).
+# - Qualquer falha deixa o token ausente, e a checagem logo abaixo para toda sessão (fail-closed). Nada aqui grava
+#   log, imprime ou guarda o token fora deste estado.
+_VARIAVEL_TOKEN_WEB = "AGENTDBA_WEB_TOKEN"
+_FORMATO_TOKEN_WEB = re.compile(r"[A-Za-z0-9_-]{43}")
+_LINHA_URL_ENTRADA_WEB = re.compile(r"URL=http://127\.0\.0\.1:[0-9]{1,5}/\?k=([A-Za-z0-9_-]{43})")
+_ENTRADA_WEB = vars(sys).setdefault(
+    "_personal_agent_entrada_web", {"lock": threading.Lock(), "lido": False, "token": None}
+)
+
+
+def _ler_token_entrada_web() -> str | None:
+    """Token do lançador, só se o formato e o arquivo de entrada conferem; None em qualquer outro caso."""
+    token = os.environ.pop(_VARIAVEL_TOKEN_WEB, None)
+    if not isinstance(token, str) or not _FORMATO_TOKEN_WEB.fullmatch(token):
+        return None
+    base = os.environ.get("LOCALAPPDATA")
+    if not base:
+        return None
+    try:
+        linhas = (Path(base) / "AgentDBA" / "run" / "web_entrada.url").read_text(encoding="ascii").splitlines()
+    except (OSError, ValueError):
+        return None
+    ks = [m.group(1) for m in map(_LINHA_URL_ENTRADA_WEB.fullmatch, linhas) if m]
+    if len(ks) != 1 or not hmac.compare_digest(ks[0].encode("ascii"), token.encode("ascii")):
+        return None
+    return token
+
+
+with _ENTRADA_WEB["lock"]:
+    if not _ENTRADA_WEB["lido"]:
+        try:
+            _ENTRADA_WEB["token"] = _ler_token_entrada_web()
+        except Exception:
+            _ENTRADA_WEB["token"] = None
+        finally:
+            _ENTRADA_WEB["lido"] = True
+# <<< entrada-web
+
+# >>> checagem-entrada-web (plano 1.11-b7, P2', emendas E1 e E2'): a cada rerun, antes da carga do .env, do
+# basicConfig, dos imports do projeto e de qualquer aviso, widget, reconciliador ou ferramenta. Libera só se (i) a
+# Origin da conexão corrente é a origem de loopback da própria Web e (ii) a sessão já está autenticada ou traz
+# exatamente um k igual ao token do processo.
+# - (i) vale também para a sessão autenticada: a retomada por id vinda de outra origem vê a Origin da conexão nova e
+#   para aqui (prova do P1, H2). A porta vem do Host do handshake, que o navegador define pelo destino real; não é
+#   um 8501 fixo e não lê a configuração do servidor.
+# - Ao autenticar, a query string é limpa e a marca fica numa chave de session_state que nenhum widget usa.
+# - Texto fixo, que não diz qual condição falhou; sem exceção para k ausente, vazio, repetido ou de outro tipo.
+# - E2' (R1 da C7 do P2'): a conexão recusada para aqui, antes da carga do .env e dos imports do projeto, então
+#   não dispara nada deles nem recebe a exceção de uma falha deles; o operador autenticado continua vendo a
+#   mensagem inteira do carga-env. Fica antes do set_page_config: o Streamlit 1.67 aceita o st.error e o
+#   st.stop antes dele. Nada daqui lê variável do .env nem grava log.
+_HOSTS_LOOPBACK_WEB = ("127.0.0.1", "localhost")
+_CHAVE_SESSAO_AUTENTICADA = "_b7_sessao_autenticada"
+_MENSAGEM_ENTRADA_RECUSADA = (
+    "Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador "
+    "(docs/OPERACAO.md, seção 4)."
+)
+
+
+def _cabecalho_unico(nome: str) -> str | None:
+    try:
+        valores = st.context.headers.get_all(nome)
+    except Exception:
+        return None
+    return valores[0] if len(valores) == 1 and isinstance(valores[0], str) else None
+
+
+def _origem_da_conexao_permitida() -> bool:
+    host = _cabecalho_unico("Host")
+    origem = _cabecalho_unico("Origin")
+    if host is None or origem is None:
+        return False
+    nome, separador, porta = host.rpartition(":")
+    if not separador or nome not in _HOSTS_LOOPBACK_WEB or not re.fullmatch(r"[0-9]{1,5}", porta):
+        return False
+    return origem in tuple(f"http://{h}:{porta}" for h in _HOSTS_LOOPBACK_WEB)
+
+
+def _k_da_entrada_confere(token: str) -> bool:
+    try:
+        valores = st.query_params.get_all("k")
+    except Exception:
+        return False
+    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:
+        return False
+    return hmac.compare_digest(valores[0].encode("utf-8"), token.encode("ascii"))
+
+
+def _entrada_web_liberada() -> bool:
+    token = _ENTRADA_WEB.get("token")
+    if not token or not _origem_da_conexao_permitida():
+        return False
+    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:
+        return True
+    if not _k_da_entrada_confere(token):
+        return False
+    st.query_params.clear()
+    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True
+    return True
+
+
+try:
+    _ENTRADA_LIBERADA = _entrada_web_liberada()
+except Exception:
+    _ENTRADA_LIBERADA = False
+if not _ENTRADA_LIBERADA:
+    st.error(_MENSAGEM_ENTRADA_RECUSADA)
+    st.stop()
+# <<< checagem-entrada-web
+
 # ==============================================================================
 # 1. CONFIGURAÇÃO DE CAMINHOS, AMBIENTE E AUDITORIA
 # ==============================================================================
@@ -135,50 +251,6 @@ if _ESTADO_DESTA_SUBIDA != "ok":
         "nada do agente foi carregado. Corrija o .env e reinicie o processo."
     )
 # <<< carga-env
-
-# >>> entrada-web (plano 1.11-b7, P2'; B7, opção a'): token por processo, autenticação por sessão.
-# - O token nasce no lançador tools/preparar_entrada_web.ps1, rodado por dot-source no mesmo pwsh antes do
-#   comando de subida da docstring: ele grava %LOCALAPPDATA%\AgentDBA\run\web_entrada.url e define AGENTDBA_WEB_TOKEN. O app nunca
-#   gera token (o script só roda quando a 1ª sessão abre, que pode ser a página hostil).
-# - Uma leitura por processo, sob lock próprio e numa chave própria de sys: confere o formato (base64url de 43) e
-#   que o token é igual ao k da URL do arquivo de entrada, e retira a variável do os.environ (filhos não a herdam).
-# - Qualquer falha deixa o token ausente, e a checagem logo depois do set_page_config para toda sessão
-#   (fail-closed). Nada aqui grava log, imprime ou guarda o token fora deste estado.
-_VARIAVEL_TOKEN_WEB = "AGENTDBA_WEB_TOKEN"
-_FORMATO_TOKEN_WEB = re.compile(r"[A-Za-z0-9_-]{43}")
-_LINHA_URL_ENTRADA_WEB = re.compile(r"URL=http://127\.0\.0\.1:[0-9]{1,5}/\?k=([A-Za-z0-9_-]{43})")
-_ENTRADA_WEB = vars(sys).setdefault(
-    "_personal_agent_entrada_web", {"lock": threading.Lock(), "lido": False, "token": None}
-)
-
-
-def _ler_token_entrada_web() -> str | None:
-    """Token do lançador, só se o formato e o arquivo de entrada conferem; None em qualquer outro caso."""
-    token = os.environ.pop(_VARIAVEL_TOKEN_WEB, None)
-    if not isinstance(token, str) or not _FORMATO_TOKEN_WEB.fullmatch(token):
-        return None
-    base = os.environ.get("LOCALAPPDATA")
-    if not base:
-        return None
-    try:
-        linhas = (Path(base) / "AgentDBA" / "run" / "web_entrada.url").read_text(encoding="ascii").splitlines()
-    except (OSError, ValueError):
-        return None
-    ks = [m.group(1) for m in map(_LINHA_URL_ENTRADA_WEB.fullmatch, linhas) if m]
-    if len(ks) != 1 or not hmac.compare_digest(ks[0].encode("ascii"), token.encode("ascii")):
-        return None
-    return token
-
-
-with _ENTRADA_WEB["lock"]:
-    if not _ENTRADA_WEB["lido"]:
-        try:
-            _ENTRADA_WEB["token"] = _ler_token_entrada_web()
-        except Exception:
-            _ENTRADA_WEB["token"] = None
-        finally:
-            _ENTRADA_WEB["lido"] = True
-# <<< entrada-web
 
 LOG_FILE_ROOT = ROOT_DIR / "auditoria_oracle.log"
 LOG_FILE_DATA = ROOT_DIR / "data" / "logs" / "auditoria_oracle.log"
@@ -731,73 +803,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-# >>> checagem-entrada-web (plano 1.11-b7, P2', emenda E1): a cada rerun, antes de qualquer aviso, widget,
-# reconciliador ou ferramenta. Libera só se (i) a Origin da conexão corrente é a origem de loopback da própria Web e
-# (ii) a sessão já está autenticada ou traz exatamente um k igual ao token do processo.
-# - (i) vale também para a sessão autenticada: a retomada por id vinda de outra origem vê a Origin da conexão nova e
-#   para aqui (prova do P1, H2). A porta vem do Host do handshake, que o navegador define pelo destino real; não é
-#   um 8501 fixo e não lê a configuração do servidor.
-# - Ao autenticar, a query string é limpa e a marca fica numa chave de session_state que nenhum widget usa.
-# - Texto fixo, que não diz qual condição falhou; sem exceção para k ausente, vazio, repetido ou de outro tipo.
-_HOSTS_LOOPBACK_WEB = ("127.0.0.1", "localhost")
-_CHAVE_SESSAO_AUTENTICADA = "_b7_sessao_autenticada"
-_MENSAGEM_ENTRADA_RECUSADA = (
-    "Entrada da Web recusada. Abra a Web pelo arquivo de entrada gerado pelo lançador "
-    "(docs/OPERACAO.md, seção 4)."
-)
-
-
-def _cabecalho_unico(nome: str) -> str | None:
-    try:
-        valores = st.context.headers.get_all(nome)
-    except Exception:
-        return None
-    return valores[0] if len(valores) == 1 and isinstance(valores[0], str) else None
-
-
-def _origem_da_conexao_permitida() -> bool:
-    host = _cabecalho_unico("Host")
-    origem = _cabecalho_unico("Origin")
-    if host is None or origem is None:
-        return False
-    nome, separador, porta = host.rpartition(":")
-    if not separador or nome not in _HOSTS_LOOPBACK_WEB or not re.fullmatch(r"[0-9]{1,5}", porta):
-        return False
-    return origem in tuple(f"http://{h}:{porta}" for h in _HOSTS_LOOPBACK_WEB)
-
-
-def _k_da_entrada_confere(token: str) -> bool:
-    try:
-        valores = st.query_params.get_all("k")
-    except Exception:
-        return False
-    if len(valores) != 1 or not isinstance(valores[0], str) or not valores[0]:
-        return False
-    return hmac.compare_digest(valores[0].encode("utf-8"), token.encode("ascii"))
-
-
-def _entrada_web_liberada() -> bool:
-    token = _ENTRADA_WEB.get("token")
-    if not token or not _origem_da_conexao_permitida():
-        return False
-    if st.session_state.get(_CHAVE_SESSAO_AUTENTICADA) is True:
-        return True
-    if not _k_da_entrada_confere(token):
-        return False
-    st.query_params.clear()
-    st.session_state[_CHAVE_SESSAO_AUTENTICADA] = True
-    return True
-
-
-try:
-    _ENTRADA_LIBERADA = _entrada_web_liberada()
-except Exception:
-    _ENTRADA_LIBERADA = False
-if not _ENTRADA_LIBERADA:
-    st.error(_MENSAGEM_ENTRADA_RECUSADA)
-    st.stop()
-# <<< checagem-entrada-web
 
 # Avisos da carga do .env (C3/B3): em todo rerun, enquanto valerem neste processo; texto fixo e só nomes.
 if _ESTADO_ENV["sandbox_descartada"]:

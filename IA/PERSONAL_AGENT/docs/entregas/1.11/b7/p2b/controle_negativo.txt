@@ -1,0 +1,6 @@
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-hostil]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[leitura_permissionerror-sem_k]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-hostil]
+FAILED tests/test_entrada_web.py::test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha[env_diretorio-sem_k]
+FAILED tests/test_entrada_web.py::test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto
+5 failed, 39 deselected, 13 warnings in 32.17s

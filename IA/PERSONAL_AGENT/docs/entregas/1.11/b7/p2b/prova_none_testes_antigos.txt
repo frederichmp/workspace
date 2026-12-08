@@ -1,0 +1,8 @@
+FAILED tests/test_carga_env_entrada.py::test_c1_nul_nao_deixa_oracle_sandbox[web]
+FAILED tests/test_carga_env_entrada.py::test_c2a_rerun_apos_falha_nao_promove_a_shell[web]
+FAILED tests/test_carga_env_entrada.py::test_f4a_oserror_antes_da_escrita_permite_nova_tentativa[web]
+FAILED tests/test_carga_env_entrada.py::test_f4c_env_diretorio_fail_closed[web]
+FAILED tests/test_carga_env_entrada.py::test_f4c2b_env_ausente_preserva_sandbox_do_shell[web]
+FAILED tests/test_carga_env_entrada.py::test_f4e_escrita_parcial_fail_closed[web]
+FAILED tests/test_carga_env_entrada.py::test_f4g_ok_so_depois_do_descarte[web]
+7 failed, 16 passed, 26 deselected, 13 warnings in 207.03s (0:03:27)

@@ -10,6 +10,9 @@
 - Lançador tools/preparar_entrada_web.ps1 nos dois motores (pwsh 7 e Windows PowerShell 5.1). Motor ausente é falha,
   não skip (C006, X1). O LOCALAPPDATA é trocado DENTRO do motor, nunca no processo que o inicia (L1).
 - L1: harness que troca LOCALAPPDATA nunca chama python/py/pip pelo nome.
+- P2'' (emenda E2'): a checagem vem antes da carga do .env; a conexão recusada não dispara a carga, o basicConfig
+  nem os imports do projeto, e não recebe a exceção de uma carga que falha. As cenas de recusa passam
+  espera_carga=False ao montar_web (C010, E2'.8): o teardown exige que a carga do .env não rodou.
 """
 import ast
 import json
@@ -42,10 +45,11 @@ HOSTIL = [("Host", "127.0.0.1:8501"), ("Origin", "http://localhost:9999")]
 
 # ---- apoio -------------------------------------------------------------------------------------------------------
 
-def _cenario(montar_web, monkeypatch):
-    """Cenário do fluxo HITL com o reconciliador contado (o app reimporta o nome a cada rerun)."""
+def _cenario(montar_web, monkeypatch, espera_carga=True):
+    """Cenário do fluxo HITL com o reconciliador contado (o app reimporta o nome a cada rerun). `espera_carga=False`
+    só nas cenas de recusa (E2'.8): o teardown do montar_web passa a exigir que a carga do .env NÃO rodou."""
     linha = _linha_alvo()
-    amb = montar_web([linha, linha], status_pkg="ENCERRADA")
+    amb = montar_web([linha, linha], status_pkg="ENCERRADA", espera_carga=espera_carga)
     import tools.oracle_dba as od
 
     amb.reconciliacoes = []
@@ -74,6 +78,7 @@ def _parou(amb):
     assert not amb.log_aprovacao.exists() and not _lock(amb).exists()
     assert amb.mensagens_llm == [] and amb.oracle.conexoes == [] and amb.emails == []
     assert _ew.CHAVE_SESSAO not in at.session_state
+    assert amb.cargas == []  # E2': a recusa para antes da carga do .env
 
 
 def _liberou(amb):
@@ -91,7 +96,7 @@ def _liberou(amb):
     "k_repetido_certo_primeiro", "k_repetido_certo_ultimo", "k_repetido_dois_certos",
 ])
 def test_k_invalido_para_antes_de_tudo(montar_web, monkeypatch, caso):
-    amb = _cenario(montar_web, monkeypatch)
+    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
     token, outro = amb.token, _ew.novo_token()
     valores = {
         "sem_k": None, "k_vazio": "", "k_errado": "x", "k_de_outro_processo": outro,
@@ -162,7 +167,7 @@ def test_autenticacao_e_por_sessao_nao_por_processo(montar_web, monkeypatch):
     "localappdata_ausente",
 ])
 def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
-    amb = _cenario(montar_web, monkeypatch)
+    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
     arquivo = _ew.arquivo_de_entrada(amb.localappdata)
     if caso == "variavel_ausente":
         monkeypatch.delenv(_ew.VARIAVEL_TOKEN)
@@ -198,7 +203,7 @@ def test_sem_token_valido_toda_sessao_para(montar_web, monkeypatch, caso):
     ("sem_cabecalhos", []),
 ])
 def test_origin_fora_da_loopback_para_mesmo_com_k_certo(montar_web, monkeypatch, caso, cabecalhos):
-    amb = _cenario(montar_web, monkeypatch)
+    amb = _cenario(montar_web, monkeypatch, espera_carga=False)
     amb.contexto.cabecalhos = cabecalhos
     amb.at.run()
     _parou(amb)
@@ -260,6 +265,55 @@ def test_token_fora_do_stdout_stderr_log_e_environ(tmp_path):
     for arquivo in (tmp_path / "log").rglob("*"):
         if arquivo.is_file():
             assert token.encode() not in arquivo.read_bytes(), arquivo.name
+
+
+# ---- P2'' (emenda E2'): checagem antes da carga do .env -----------------------------------------------------------
+
+@pytest.mark.parametrize("conexao", ["hostil", "sem_k"])
+@pytest.mark.parametrize("falha", ["leitura_permissionerror", "env_diretorio"])
+def test_e2_recusada_nao_dispara_a_carga_nem_recebe_a_falha(tmp_path, conexao, falha):
+    """E2' (R1 da C7 do P2'): com a carga do .env falhando, a conexão recusada para na checagem, antes da carga, do
+    basicConfig e dos imports do projeto: nenhuma exceção chega a ela e nada disso roda. O operador autenticado
+    continua vendo a mensagem inteira da carga (test_f4a e test_f4c do test_carga_env_entrada.py, variante web)."""
+    from tests.test_carga_env_entrada import _rodar
+
+    if falha == "leitura_permissionerror":
+        dados = _rodar("web", tmp_path, "SENTINELA_FASE2=1\n", runs=2, conexao_web=conexao,
+                       injecoes={"leitura": "PermissionError"})
+    else:
+        dados = _rodar("web", tmp_path, "", runs=2, conexao_web=conexao, ficticio_tipo="diretorio")
+    runs = dados["por_run"]
+    resumo = f"por_run={[(r['excecoes'], r['erro_tela'], r['tela_texto'][:200]) for r in runs]}, eventos={dados['eventos']}"
+    for run in runs:
+        assert run["excecoes"] == [], resumo  # nem a falha da carga nem traceback algum
+        assert run["erro_tela"] == [MENSAGEM] and run["warning_tela"] == [], resumo  # só a recusa, nada mais
+        assert "Carga do .env" not in run["tela_texto"], resumo
+        assert run["sentinela"] == "AUSENTE", resumo
+    assert dados["disparos"] == {}, resumo  # a injeção nunca foi alcançada
+    assert dados["chamadas"] == [] and dados["chamadas_values"] == [], resumo  # load_dotenv/dotenv_values
+    assert dados["leituras_efetivas_por_run"] == [0, 0] and dados["stats_por_run"] == [0, 0], resumo
+    assert dados["aberturas_por_run"] == [[], []], resumo
+    assert ["basicConfig"] not in dados["eventos"], resumo
+    assert dados["destino_log"] == {"src": None, "tools": None}, resumo  # tools.oracle_dba não importado
+    assert dados["log_total"] == [], resumo
+
+
+def test_e2_checagem_antes_da_carga_do_env_e_dos_imports_do_projeto():
+    """E2': a leitura do token e a checagem vêm logo depois dos imports de terceiros, antes do carga-env, do
+    basicConfig, dos imports do projeto e do set_page_config. A carga do .env fica com o texto de sempre."""
+    texto = (RAIZ / "app.py").read_text(encoding="utf-8")
+    pos = {marca: texto.index(marca) for marca in (
+        "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
+        "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
+    )}
+    ordem = sorted(pos, key=pos.get)
+    assert ordem == [
+        "from openai import OpenAI", "# >>> entrada-web", "# <<< entrada-web", "# >>> checagem-entrada-web",
+        "# <<< checagem-entrada-web", "# >>> carga-env", "logging.basicConfig(", "st.set_page_config(",
+    ], ordem
+    antes = texto[:pos["# <<< checagem-entrada-web"]]
+    assert not re.search(r"^\s*(from|import)\s+(tools|src)\b", antes, re.MULTILINE)
+    assert not re.search(r"\blogging\.|\bload_dotenv\b|\bdotenv_values\b|_ESTADO_ENV", antes[pos["# >>> entrada-web"]:])
 
 
 # ---- lançador ----------------------------------------------------------------------------------------------------

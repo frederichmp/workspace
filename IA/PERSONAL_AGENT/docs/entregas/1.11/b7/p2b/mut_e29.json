@@ -1,0 +1,9 @@
+[
+ {
+  "nome": "M_E29_ESPERA_CARGA_FALSE_NA_CENA_QUE_AUTENTICA",
+  "de": "def test_k_certo_libera_limpa_a_query_e_marca_a_sessao(montar_web, monkeypatch):\n    amb = _cenario(montar_web, monkeypatch)\n",
+  "para": "def test_k_certo_libera_limpa_a_query_e_marca_a_sessao(montar_web, monkeypatch):\n    amb = _cenario(montar_web, monkeypatch, espera_carga=False)\n",
+  "alvo": "tests/test_entrada_web.py",
+  "erro_esperado": "a carga do .env rodou numa cena de recusa da entrada da Web"
+ }
+]

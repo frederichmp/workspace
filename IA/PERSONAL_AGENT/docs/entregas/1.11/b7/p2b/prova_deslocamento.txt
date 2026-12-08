@@ -1,0 +1,33 @@
+app.py novo só com CRLF (sem LF solto): True
+carga-env igual a 1d76cf8 byte a byte (finais de linha normalizados; o repo guarda LF): True
+resto do arquivo (sem os dois blocos) igual a 1d76cf8: True
+ordem no novo: entrada-web < checagem-entrada-web < carga-env < set_page_config
+
+## bloco entrada-web: linhas de código (fora comentário) iguais: True
+--- 1d76cf8
++++ P2''
+@@ -1 +1 @@
+-# >>> entrada-web (plano 1.11-b7, P2'; B7, opção a'): token por processo, autenticação por sessão.
++# >>> entrada-web (plano 1.11-b7, P2' e emenda E2'; B7, opção a'): token por processo, autenticação por sessão.
+@@ -7,2 +7,2 @@
+-# - Qualquer falha deixa o token ausente, e a checagem logo depois do set_page_config para toda sessão
+-#   (fail-closed). Nada aqui grava log, imprime ou guarda o token fora deste estado.
++# - Qualquer falha deixa o token ausente, e a checagem logo abaixo para toda sessão (fail-closed). Nada aqui grava
++#   log, imprime ou guarda o token fora deste estado.
+
+## bloco checagem-entrada-web: linhas de código (fora comentário) iguais: True
+--- 1d76cf8
++++ P2''
+@@ -1,3 +1,4 @@
+-# >>> checagem-entrada-web (plano 1.11-b7, P2', emenda E1): a cada rerun, antes de qualquer aviso, widget,
+-# reconciliador ou ferramenta. Libera só se (i) a Origin da conexão corrente é a origem de loopback da própria Web e
+-# (ii) a sessão já está autenticada ou traz exatamente um k igual ao token do processo.
++# >>> checagem-entrada-web (plano 1.11-b7, P2', emendas E1 e E2'): a cada rerun, antes da carga do .env, do
++# basicConfig, dos imports do projeto e de qualquer aviso, widget, reconciliador ou ferramenta. Libera só se (i) a
++# Origin da conexão corrente é a origem de loopback da própria Web e (ii) a sessão já está autenticada ou traz
++# exatamente um k igual ao token do processo.
+@@ -8,0 +10,4 @@
++# - E2' (R1 da C7 do P2'): a conexão recusada para aqui, antes da carga do .env e dos imports do projeto, então
++#   não dispara nada deles nem recebe a exceção de uma falha deles; o operador autenticado continua vendo a
++#   mensagem inteira do carga-env. Fica antes do set_page_config: o Streamlit 1.67 aceita o st.error e o
++#   st.stop antes dele. Nada daqui lê variável do .env nem grava log.

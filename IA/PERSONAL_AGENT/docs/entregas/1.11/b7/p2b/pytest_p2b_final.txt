@@ -1,0 +1,28 @@
+Suite inteira no repositorio, working tree do P2'' (base 1d76cf8), 2026-12-08 15:16:21-15:24:48, sem ORACLE_SANDBOX no shell (env | grep -c ORACLE_SANDBOX = 0); bruto em C:\AgentDBA\b7\p2b\bruto\suite_p2b_final.txt
+
+============================ slowest 20 durations =============================
+31.09s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[cli]
+19.48s call     tests/test_rag_offline.py::test_busca_com_cache_sem_rede[web]
+14.72s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[web]
+9.66s call     tests/test_entrada_web.py::test_token_fora_do_stdout_stderr_log_e_environ
+9.28s call     tests/test_carga_env_entrada.py::test_k6_t4_web_aviso_de_habilitado_em_todo_rerun
+9.13s call     tests/test_carga_env_entrada.py::test_k1_t11_gate_vem_do_env_e_o_shell_desliga[cli]
+8.73s call     tests/test_carga_env_entrada.py::test_f4b_uma_unica_leitura_do_env[web]
+8.20s call     tests/test_rag_offline.py::test_cache_ausente_da_excecao_fixa_sem_download[web]
+7.96s call     tests/test_carga_env_entrada.py::test_aj13_destino_do_log_depois_da_carga[web]
+7.91s call     tests/test_carga_env_entrada.py::test_aj9_canal_certo_no_log_do_aviso_de_habilitado[web]
+7.70s call     tests/test_carga_env_entrada.py::test_f4d_linhas_malformadas_so_contagem[web]
+7.67s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_declara-web]
+7.46s call     tests/test_carga_env_entrada.py::test_k6_t4_aviso_de_subida_com_o_kill_habilitado[env_sem_chave-web]
+7.38s call     tests/test_carga_env_entrada.py::test_b4_web_chave_nova_entre_reruns_nao_entra
+7.09s call     tests/test_carga_env_entrada.py::test_r_f2_1_duas_sessoes_uma_carga
+6.87s call     tests/test_carga_env_entrada.py::test_c3_web_st_warning_em_todo_rerun
+6.57s call     tests/test_carga_env_entrada.py::test_f4a_oserror_antes_da_escrita_permite_nova_tentativa[web]
+6.32s call     tests/test_carga_env_entrada.py::test_a3_src_tools_antes_da_entrada_mesmo_destino[web]
+6.25s call     tests/test_carga_env_entrada.py::test_d63_warning_de_descarte_depois_do_basicconfig[web]
+6.14s call     tests/test_carga_env_entrada.py::test_oracle_sandbox_do_env_descartada[web]
+=========================== short test summary info ===========================
+2134 passed, 32 skipped, 16 warnings in 504.36s (0:08:24)
+
+SKIPPED (motivos agregados):
+32x Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)

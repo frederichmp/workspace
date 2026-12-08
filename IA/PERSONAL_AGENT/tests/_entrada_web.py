@@ -38,6 +38,11 @@ def cabecalhos_loopback(porta=PORTA_PADRAO, host="127.0.0.1"):
     return [("Host", f"{host}:{porta}"), ("Origin", f"http://{host}:{porta}")]
 
 
+def cabecalhos_hostis(porta=PORTA_PADRAO):
+    """Página de outra origem local abrindo o WebSocket da Web (B7): Host de loopback, Origin de outra porta."""
+    return [("Host", f"127.0.0.1:{porta}"), ("Origin", "http://localhost:9999")]
+
+
 class ContextoFalso:
     """Cliente falso da sessão: `cabecalhos` é mutável, para o teste trocar a conexão entre os reruns."""
 
