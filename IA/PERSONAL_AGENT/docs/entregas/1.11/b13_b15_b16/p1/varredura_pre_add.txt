@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b13_p1.diff, test_fiacao_b15.py, conferencia_p1.md, conferencia_p1_reconf.md, controle_negativo.txt, diff_fiacao.diff, hash_fiacao_antes.txt, hash_fiacao_depois_c7.txt, hash_fiacao_depois_edicao.txt, hash_fiacao_depois_r1r2.txt, hash_fiacao_depois_reconf.txt, leitura_suite_p1.txt, mut_b15.json, mut_b15.md, pytest_p1.rc, pytest_p1.txt
+Resultado: sem achado

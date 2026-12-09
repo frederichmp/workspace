@@ -1,0 +1,40 @@
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+index d2703d8..eca26df 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+@@ -52,8 +52,9 @@ Fiação do guarda: nunca, nem com autorização literal. São `.claude/**` (age
+ Outra lição, só se o pedido citar: `Grep -n "L<n>\." docs/PROCESSO.md`.
+ 
+ ## Testes
+-- Primeiro só o arquivo ou o teste do passo; a suíte, uma vez no fim. Sempre em primeiro plano, com timeout 600000 (a suíte leva cerca de 5 min); nunca em segundo plano, Monitor ou `sleep`.
+-- Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider [tests/<arquivo>]`
++- Só o arquivo ou o teste do passo, com os arquivos de teste explícitos no comando, em primeiro plano e com timeout declarado de até 600000; nunca em segundo plano, Monitor ou `sleep`.
++- A suíte completa não é sua: não a rode. No retorno, escreva "suíte pendente"; quem a roda é a sessão principal (`docs/PROCESSO.md` §3, "Suíte completa").
++- Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider tests/<arquivo>`
+ - Skipped abaixo do baseline: PARE na hora, não rode de novo e informe (possível execução em sandbox).
+ - pytest que não roda (ex.: DLL do oracledb bloqueada) é "não verificado", nunca "passou".
+ 
+diff --git a/IA/PERSONAL_AGENT/docs/PROCESSO.md b/IA/PERSONAL_AGENT/docs/PROCESSO.md
+index 8c3fe1f..8de5510 100644
+--- a/IA/PERSONAL_AGENT/docs/PROCESSO.md
++++ b/IA/PERSONAL_AGENT/docs/PROCESSO.md
+@@ -127,6 +127,10 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
+   Experimento com git que grava, ou que cite o `.env` ou o `dotenv`, também é bloqueado, mesmo num repositório de rascunho: o agente o descreve, e a sessão principal o roda.
+ - **SendMessage:** só para complemento curto do mesmo passo, com o agente abaixo do teto. Outra tarefa, outro passo ou agente perto do teto: agente novo.
+ - **`cd` na sessão principal:** no Bash da sessão principal, o `cd` persiste e muda o diretório de trabalho da sessão. Use caminho relativo à raiz ou `git -C`.
++- **Suíte completa** (plano `1.11-b13-b15-b16`, B15): fora do script do §5, só a sessão principal a roda, sempre em segundo plano, com a saída em arquivo e a leitura separada, como no C8 (§5). Subagente roda só arquivos de teste explícitos, em primeiro plano, com timeout declarado de até 600000. A exceção é o `verificador` no disparo do C8, que roda a suíte pelo script (§5). A duração não tem número fixo; a referência é a do último C8.
++  1. **Disparo:** antes, a sessão confere que não há `pytest_<passo>.txt` nem `pytest_<passo>.rc` na pasta (sentinela livre); se houver, usa outro `<passo>`, sem apagar. A sessão anota a hora do disparo. Um comando em segundo plano grava a saída em `pytest_<passo>.txt` e, só depois de o pytest terminar, o sentinela `pytest_<passo>.rc` com o código de saída: `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 <python> -m pytest -q -rs -p no:cacheprovider > <pasta>/pytest_<passo>.txt 2>&1; echo $? > <pasta>/pytest_<passo>.rc`.
++  2. **Espera:** pelo sentinela `.rc`, nunca pelo `.txt`. O redirecionamento cria o `.txt` no início e o mtime dele muda durante a execução, então existência e mtime do `.txt` não provam o fim. Consultas curtas, sem `sleep` longo numa chamada, com teto de 20 min. Sem sentinela no teto: PARE.
++  3. **Leitura:** só com o sentinela presente, a linha de resumo do `.txt` e o código do `.rc`. Um `.rc` com mtime anterior ao disparo ou vazio, ou um `.txt` sem linha de resumo, é NÃO VERIFICADO.
+ - **Paralelismo:** só com conjuntos de arquivos disjuntos; nunca dois agentes em `oracle_dba.py`, `main.py` ou `app.py`.
+ - **Conferência do retorno:** o ID do modelo veio; as contagens batem com o baseline; o diff inteiro foi lido; a classificação das mudanças em testes confere com o diff. O que o subagente afirma é afirmação a conferir; o modelo que ele informa se confirma na transcrição.
+ - **Retorno com PARE:** resolver com o responsável. Não redelegar a mesma coisa sem mudar o pedido.
+@@ -152,7 +156,7 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
+ 
+ Ordem: perfil, estado do git, pytest, greps. FALHA no passo 0 ou no 2: parar e informar, sem rodar de novo.
+ 
+-**Script.** Os passos 0 a 3 rodam com um comando, em primeiro plano e com timeout 600000:
++**Script.** Os passos 0 a 3 rodam com um comando; no C8, pelas duas delegações abaixo, em que o segundo plano é o esperado:
+ 
+ ```bash
+ python -I tools/verificacao_padrao.py --tarefa <t> --base <commit> --esperado <P>/<S> \

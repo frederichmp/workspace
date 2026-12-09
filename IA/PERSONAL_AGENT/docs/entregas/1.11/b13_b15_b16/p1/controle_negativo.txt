@@ -1,0 +1,12 @@
+Controle negativo do P1 (B15, com R1 e R2 da C7): git archive 1534405 + tests/test_fiacao_b15.py do working tree
+FAILED tests/test_fiacao_b15.py::test_b15_mecanico_so_subconjunto_em_primeiro_plano_com_teto_declarado
+FAILED tests/test_fiacao_b15.py::test_b15_mecanico_nao_roda_a_suite_completa_e_devolve_suite_pendente
+FAILED tests/test_fiacao_b15.py::test_b15_sairam_os_5_min_e_o_primeiro_plano_obrigatorio_do_mecanico
+FAILED tests/test_fiacao_b15.py::test_b15_processo_5_script_sem_primeiro_plano
+FAILED tests/test_fiacao_b15.py::test_b15_processo_3_suite_so_da_sessao_principal_em_segundo_plano_com_leitura_separada
+FAILED tests/test_fiacao_b15.py::test_b15_sentinela_rc_gravado_so_depois_do_pytest
+FAILED tests/test_fiacao_b15.py::test_b15_espera_pelo_sentinela_nunca_pelo_txt_com_teto_e_pare
+FAILED tests/test_fiacao_b15.py::test_r1_c7_excecao_do_verificador_no_disparo_do_c8
+FAILED tests/test_fiacao_b15.py::test_r2_c7_disparo_com_sentinela_livre_e_hora_anotada
+FAILED tests/test_fiacao_b15.py::test_r2_c7_leitura_recusa_rc_anterior_ao_disparo_vazio_ou_sem_resumo
+10 failed, 1 passed, 13 warnings in 0.74s

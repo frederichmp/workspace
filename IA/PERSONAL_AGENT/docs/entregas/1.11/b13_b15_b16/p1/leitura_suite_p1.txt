@@ -1,0 +1,9 @@
+Leitura da suite do P1 pela regra nova do §3 (C018, ACAO1 item 3)
+disparo: 2026-12-09 15:24:40
+pytest_p1.rc: mtime 2026-12-09 15:30:39, conteudo '0'
+pytest_p1.txt: mtime 2026-12-09 15:30:38
+resumo: 2169 passed, 32 skipped, 16 warnings in 357.06s (0:05:57)
+Prova viva do A2 (C018, ACAO1 item 3), consulta durante a suite: 2026-12-09 15:24:44
+disparo: 2026-12-09 15:24:40
+pytest_p1.txt: existe, mtime 15:24:43, 5 bytes
+pytest_p1.rc: ausente

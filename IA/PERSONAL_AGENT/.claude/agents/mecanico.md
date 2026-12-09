@@ -52,8 +52,9 @@ Fiação do guarda: nunca, nem com autorização literal. São `.claude/**` (age
 Outra lição, só se o pedido citar: `Grep -n "L<n>\." docs/PROCESSO.md`.
 
 ## Testes
-- Primeiro só o arquivo ou o teste do passo; a suíte, uma vez no fim. Sempre em primeiro plano, com timeout 600000 (a suíte leva cerca de 5 min); nunca em segundo plano, Monitor ou `sleep`.
-- Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider [tests/<arquivo>]`
+- Só o arquivo ou o teste do passo, com os arquivos de teste explícitos no comando, em primeiro plano e com timeout declarado de até 600000; nunca em segundo plano, Monitor ou `sleep`.
+- A suíte completa não é sua: não a rode. No retorno, escreva "suíte pendente"; quem a roda é a sessão principal (`docs/PROCESSO.md` §3, "Suíte completa").
+- Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider tests/<arquivo>`
 - Skipped abaixo do baseline: PARE na hora, não rode de novo e informe (possível execução em sandbox).
 - pytest que não roda (ex.: DLL do oracledb bloqueada) é "não verificado", nunca "passou".
 
