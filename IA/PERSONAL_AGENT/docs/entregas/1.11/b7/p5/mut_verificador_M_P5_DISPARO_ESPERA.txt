@@ -1,0 +1,25 @@
+..F......                                                                [100%]
+================================== FAILURES ===================================
+____________ test_p5_disparo_devolve_o_status_sem_esperar_nem_ler _____________
+
+    def test_p5_disparo_devolve_o_status_sem_esperar_nem_ler():
+        s = _sequencia()
+        disparo = s[s.index("1. **Disparo:**"):s.index("2. **Leitura:**")]
+        for trecho in ["um comando só, com timeout 600000", "o `<rotulo>.md` por último",
+                       "O harness pode mandar o comando para segundo plano: é o esperado.",
+                       "Devolva o status que tiver (NÃO VERIFICADO, se foi para segundo plano) e a hora do disparo",
+                       "sem esperar, sem ler as saídas, sem Monitor e sem `sleep`", "O disparo não roda de novo."]:
+>           assert trecho in disparo, trecho
+E           AssertionError: sem esperar, sem ler as saídas, sem Monitor e sem `sleep`
+E           assert 'sem esperar, sem ler as saídas, sem Monitor e sem `sleep`' in '1. **Disparo:** um comando só, com timeout 600000:\n   `python -I tools/verificacao_padrao.py --tarefa <t> --base <co...VERIFICADO, se foi para segundo plano) e a hora do disparo, esperando o fim com Monitor. O disparo não roda de novo.\n'
+
+tests\test_fiacao_b7.py:100: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_disparo_devolve_o_status_sem_esperar_nem_ler
+1 failed, 8 passed, 13 warnings in 0.58s

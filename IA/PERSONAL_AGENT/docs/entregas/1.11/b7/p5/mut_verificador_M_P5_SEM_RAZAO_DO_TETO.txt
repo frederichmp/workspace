@@ -1,0 +1,27 @@
+...F.....                                                                [100%]
+================================== FAILURES ===================================
+____ test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao _____
+
+    def test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao():
+        s = _sequencia()
+        leitura = s[s.index("2. **Leitura:**"):s.index("3. Nada além do pedido.")]
+        for trecho in ["só lê as saídas do rótulo do pedido", "nunca roda o script",
+                       "mtime posterior à hora do disparo citada no pedido",
+                       "HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`; senão, NÃO VERIFICADO",
+                       "linha de resumo do `<rotulo>_pytest.txt`",
+                       "a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`",
+                       "Acima de 75%, com alerta (L114)", "seção \"Verificação\" de `docs/plans/<tarefa>.md`"]:
+>           assert trecho in leitura, trecho
+E           AssertionError: a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`
+E           assert 'a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`' in '2. **Leitura:** só lê as saídas do rótulo do pedido em `docs/entregas/<t>/`; nunca roda o script.\n   - Aceita só saí... de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.\n'
+
+tests\test_fiacao_b7.py:112: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao
+1 failed, 8 passed, 13 warnings in 0.58s

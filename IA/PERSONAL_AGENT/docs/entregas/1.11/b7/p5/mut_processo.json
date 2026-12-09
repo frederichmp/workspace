@@ -1,0 +1,8 @@
+[
+ {
+  "nome": "M_P5_MAPA_SEM_LANCADOR",
+  "de": "; lançador da entrada da Web `tools/preparar_entrada_web.ps1` (token por processo, plano `1.11-b7`) |",
+  "para": " |",
+  "alvo": "docs/PROCESSO.md"
+ }
+]

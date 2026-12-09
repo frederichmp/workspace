@@ -1,0 +1,55 @@
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+index f45cad8..d2703d8 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+@@ -23,7 +23,7 @@ Você executa um passo já decidido do PERSONAL_AGENT: agente DBA em Python 3.15
+ 4. Precisa de arquivo fora da lista do pedido: PARE e peça.
+ 
+ ## Código de segurança (PROCESSO §2)
+-Só com a autorização literal do responsável citada no pedido: em `src/tools/oracle_dba.py`, kill, auditoria, TTL, hash de identidade, `USUARIOS_PROTEGIDOS`, lista de permissão para a nuvem, gate do kill, cliente local e trava de histórico; `src/tools/os_tools.py` e `src/tools/rag_search.py` (retorno ao LLM); `db/ops_kill.sql`; topo de `app.py` e de `src/main.py` e o painel HITL; guard do `tests/conftest.py`; `src/tools/executor.py`, `src/tools/registry.py`, `registry/`, `tools/verificar_registro.py`, `tools/verificacao_padrao.py` e `tools/controle_mutacao.py`; `.env.example`. Na dúvida, `Grep` do arquivo em `docs/PROCESSO.md`. Testes dessas áreas você pode escrever.
++Só com a autorização literal do responsável citada no pedido: em `src/tools/oracle_dba.py`, kill, auditoria, TTL, hash de identidade, `USUARIOS_PROTEGIDOS`, lista de permissão para a nuvem, gate do kill, cliente local e trava de histórico; `src/tools/os_tools.py` e `src/tools/rag_search.py` (retorno ao LLM); `db/ops_kill.sql`; topo de `app.py` e de `src/main.py`, o lançador `tools/preparar_entrada_web.ps1` e o painel HITL; guard do `tests/conftest.py`; `src/tools/executor.py`, `src/tools/registry.py`, `registry/`, `tools/verificar_registro.py`, `tools/verificacao_padrao.py` e `tools/controle_mutacao.py`; `.env.example`. Na dúvida, `Grep` do arquivo em `docs/PROCESSO.md`. Testes dessas áreas você pode escrever.
+ 
+ Fiação do guarda: nunca, nem com autorização literal. São `.claude/**` (agentes e settings), `tools/guarda_agentes.py` e o Python do hook (`site-packages`, `sitecustomize.py`). O guarda bloqueia (R5).
+ 
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/verificador.md b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+index f1dac93..8e54e9c 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/verificador.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+@@ -25,16 +25,20 @@ Você verifica; não corrige nada. O CLAUDE.md do projeto já está no seu conte
+ - Nunca rode `git add`, commit, stash, checkout, reset, restore nem comando que altere o índice ou a árvore de trabalho.
+ 
+ ## Sequência
+-1. Um comando só, em primeiro plano, com timeout 600000 (a suíte leva cerca de 5 min; nunca em segundo plano, Monitor ou `sleep`):
++O C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual papel é este: **disparo** ou **leitura**. Pedido sem o papel: PARE e peça.
++1. **Disparo:** um comando só, com timeout 600000:
+    `python -I tools/verificacao_padrao.py --tarefa <t> --base <commit> --esperado <P>/<S> [--previsto '<padrão>' ...] [--rotulo <r>]`
+-   Ele roda os passos 0 a 3 do `docs/PROCESSO.md` §5, grava as saídas em `docs/entregas/<t>/` e imprime a tabela. Os `--previsto` vêm do pedido ou da seção "Verificação" do plano.
+-2. Checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.
++   Ele roda os passos 0 a 3 do `docs/PROCESSO.md` §5 e grava as saídas em `docs/entregas/<t>/`, o `<rotulo>.md` por último. Os `--previsto` vêm do pedido ou da seção "Verificação" do plano. O harness pode mandar o comando para segundo plano: é o esperado. Devolva o status que tiver (NÃO VERIFICADO, se foi para segundo plano) e a hora do disparo, sem esperar, sem ler as saídas, sem Monitor e sem `sleep`. O disparo não roda de novo.
++2. **Leitura:** só lê as saídas do rótulo do pedido em `docs/entregas/<t>/`; nunca roda o script.
++   - Aceita só saídas com mtime posterior à hora do disparo citada no pedido e com o HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`; senão, NÃO VERIFICADO.
++   - Reporta a duração do pytest, tirada da linha de resumo do `<rotulo>_pytest.txt`, e a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`. Acima de 75%, com alerta (L114).
++   - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.
+ 3. Nada além do pedido. O Bash já começa na raiz do projeto: sem `cd`. Teto: cerca de 15 chamadas de ferramenta; chegou nele, devolva NÃO VERIFICADO com o que faltou. O corte rígido é o `maxTurns` (30).
+ 4. Antes de dar FALHA por um critério do plano, confira se outro trecho do plano o contradiz (ex.: campo que o próprio plano omite). Se contradizer, informe "critério ambíguo" com os dois `arquivo:linha`, sem decidir.
+ 5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.
+ 
+ ## Pare e informe, sem rodar de novo, quando
+-- o script sair com código 2 (PARE ou NÃO VERIFICADO): copie a linha do motivo;
++- o script sair com código 2 (PARE ou NÃO VERIFICADO), salvo o segundo plano do disparo, ou o `<rotulo>.md` da leitura trouxer PARE ou NÃO VERIFICADO: copie a linha do motivo;
+ - o skipped for diferente do esperado (menor: "POSSÍVEL EXECUÇÃO EM SANDBOX");
+ - o script faltar ou der erro: use a sequência manual do §5 e diga isso no retorno.
+ 
+diff --git a/IA/PERSONAL_AGENT/docs/PROCESSO.md b/IA/PERSONAL_AGENT/docs/PROCESSO.md
+index 4e1090c..d788183 100644
+--- a/IA/PERSONAL_AGENT/docs/PROCESSO.md
++++ b/IA/PERSONAL_AGENT/docs/PROCESSO.md
+@@ -37,7 +37,7 @@ Produção nestas áreas só é escrita por Opus (sessão principal), que confer
+ | Kill e auditoria | `src/tools/oracle_dba.py`: validação (`validar_parametros_kill`), consulta DIAG (`consultar_alvo_sessao_diag`), conta KILL (`matar_sessao_oracle`), identidade e hash (`CAMPOS_IDENTIDADE_ALVO`, `calcular_hash_identidade`, `executar_kill_verificado`), TTL (`APROVACAO_TTL_SEGUNDOS`, `_aprovacao_expirada`), log de aprovação (lock, fsync, `registrar_log_aprovacao_kill`, `reconciliar_intencoes_orfas`), decisão (`registrar_decisao_kill`, `preparar_intervencao_kill`, `conduzir_kill_hitl`) e `USUARIOS_PROTEGIDOS` |
+ | Saída ao LLM e coordenador | `src/tools/oracle_dba.py`: lista de permissão (`CLASSIFICACAO_FERRAMENTAS`, `ferramenta_liberada_nuvem`), catálogo (`ferramentas_do_coordenador`), gate do kill (`kill_habilitado`), cliente local (`criar_cliente_coordenador_local`, `coordenador_e_local`) e trava de histórico (`historico_tem_dado_do_banco`); retorno ao LLM de `src/tools/os_tools.py` e `src/tools/rag_search.py` |
+ | Pacote no banco | `db/ops_kill.sql` (`PKG_OPS_KILL`, `c_protegidos`, grants): só em tarefa própria, com commit "PENDENTE APROVAÇÃO" |
+-| Pontos de entrada | topo de `app.py` e de `src/main.py` (carga única do `.env`, descarte de `ORACLE_SANDBOX` e de `OPS_KILL_PKG_VERSAO`, aviso de kill habilitado); painel e decisão HITL nas duas interfaces (`processar_decisao_hitl` na Web) |
++| Pontos de entrada | topo de `app.py` e de `src/main.py` (carga única do `.env`, descarte de `ORACLE_SANDBOX` e de `OPS_KILL_PKG_VERSAO`, aviso de kill habilitado); painel e decisão HITL nas duas interfaces (`processar_decisao_hitl` na Web); lançador da entrada da Web `tools/preparar_entrada_web.ps1` (token por processo, plano `1.11-b7`) |
+ | Guard dos testes | `tests/conftest.py`: `ORACLE_SANDBOX_DO_OPERADOR`, `CHAVES_ENV_SANDBOX`, `guard_oracle_sandbox`, `pytest_sessionfinish`, `isolar_log_aprovacao` |
+ | Execução de scripts | `src/tools/executor.py` (tokenização, tipo real do SQL, hash, conta READ ou MUT), `src/tools/registry.py`, `registry/*.yaml`, `tools/verificar_registro.py` |
+ | Verificação, controle e guarda | `tools/verificacao_padrao.py` (passos 0 a 3 do §5), `tools/controle_mutacao.py` (controle de mutação) e `tools/guarda_agentes.py` (hook dos subagentes) |

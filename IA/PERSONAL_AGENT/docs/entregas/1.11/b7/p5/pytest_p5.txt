@@ -1,0 +1,6 @@
+Suite inteira no repositorio, working tree final do P5 (base 2cb6f9a), sem ORACLE_SANDBOX no shell (env | grep -c ORACLE_SANDBOX = 0). TIMEOUT_PYTEST = 900 s. Bruto em C:\AgentDBA\b7\p5\bruto\
+
+rodada 1 (12:01:42-12:07:33, suite_p5.txt, ANTES da correcao do import; ver notas_p5.md): 68 failed, 2061 passed, 32 skipped, 16 warnings, 28 errors in 347.91s (0:05:47)
+rodada 2 (12:09:03-12:15:03, suite_p5_r2.txt, texto final): 2157 passed, 32 skipped, 16 warnings in 358.15s (0:05:58)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+razao duracao/teto da rodada 2: 358,15/900 = 39,8%

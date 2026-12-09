@@ -1,0 +1,22 @@
+......F..                                                                [100%]
+================================== FAILURES ===================================
+______ test_p5_mapa_do_processo_2_traz_o_lancador_nos_pontos_de_entrada _______
+
+    def test_p5_mapa_do_processo_2_traz_o_lancador_nos_pontos_de_entrada():
+        processo = _ler("docs", "PROCESSO.md")
+        secao = processo[processo.index("## 2. Mapa de código de segurança"):processo.index("\n## 3.")]
+        linha = [l for l in secao.split("\n") if l.startswith("| Pontos de entrada |")]
+        assert len(linha) == 1
+>       assert f"lançador da entrada da Web {LANCADOR} (token por processo, plano `1.11-b7`)" in linha[0]
+E       AssertionError: assert 'lançador da entrada da Web `tools/preparar_entrada_web.ps1` (token por processo, plano `1.11-b7`)' in '| Pontos de entrada | topo de `app.py` e de `src/main.py` (carga única do `.env`, descarte de `ORACLE_SANDBOX` e de `..._PKG_VERSAO`, aviso de kill habilitado); painel e decisão HITL nas duas interfaces (`processar_decisao_hitl` na Web) |'
+
+tests\test_fiacao_b7.py:134: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_mapa_do_processo_2_traz_o_lancador_nos_pontos_de_entrada
+1 failed, 8 passed, 13 warnings in 0.72s

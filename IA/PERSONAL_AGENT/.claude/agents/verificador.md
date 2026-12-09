@@ -25,16 +25,20 @@ Você verifica; não corrige nada. O CLAUDE.md do projeto já está no seu conte
 - Nunca rode `git add`, commit, stash, checkout, reset, restore nem comando que altere o índice ou a árvore de trabalho.
 
 ## Sequência
-1. Um comando só, em primeiro plano, com timeout 600000 (a suíte leva cerca de 5 min; nunca em segundo plano, Monitor ou `sleep`):
+O C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual papel é este: **disparo** ou **leitura**. Pedido sem o papel: PARE e peça.
+1. **Disparo:** um comando só, com timeout 600000:
    `python -I tools/verificacao_padrao.py --tarefa <t> --base <commit> --esperado <P>/<S> [--previsto '<padrão>' ...] [--rotulo <r>]`
-   Ele roda os passos 0 a 3 do `docs/PROCESSO.md` §5, grava as saídas em `docs/entregas/<t>/` e imprime a tabela. Os `--previsto` vêm do pedido ou da seção "Verificação" do plano.
-2. Checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.
+   Ele roda os passos 0 a 3 do `docs/PROCESSO.md` §5 e grava as saídas em `docs/entregas/<t>/`, o `<rotulo>.md` por último. Os `--previsto` vêm do pedido ou da seção "Verificação" do plano. O harness pode mandar o comando para segundo plano: é o esperado. Devolva o status que tiver (NÃO VERIFICADO, se foi para segundo plano) e a hora do disparo, sem esperar, sem ler as saídas, sem Monitor e sem `sleep`. O disparo não roda de novo.
+2. **Leitura:** só lê as saídas do rótulo do pedido em `docs/entregas/<t>/`; nunca roda o script.
+   - Aceita só saídas com mtime posterior à hora do disparo citada no pedido e com o HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`; senão, NÃO VERIFICADO.
+   - Reporta a duração do pytest, tirada da linha de resumo do `<rotulo>_pytest.txt`, e a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`. Acima de 75%, com alerta (L114).
+   - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.
 3. Nada além do pedido. O Bash já começa na raiz do projeto: sem `cd`. Teto: cerca de 15 chamadas de ferramenta; chegou nele, devolva NÃO VERIFICADO com o que faltou. O corte rígido é o `maxTurns` (30).
 4. Antes de dar FALHA por um critério do plano, confira se outro trecho do plano o contradiz (ex.: campo que o próprio plano omite). Se contradizer, informe "critério ambíguo" com os dois `arquivo:linha`, sem decidir.
 5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.
 
 ## Pare e informe, sem rodar de novo, quando
-- o script sair com código 2 (PARE ou NÃO VERIFICADO): copie a linha do motivo;
+- o script sair com código 2 (PARE ou NÃO VERIFICADO), salvo o segundo plano do disparo, ou o `<rotulo>.md` da leitura trouxer PARE ou NÃO VERIFICADO: copie a linha do motivo;
 - o skipped for diferente do esperado (menor: "POSSÍVEL EXECUÇÃO EM SANDBOX");
 - o script faltar ou der erro: use a sequência manual do §5 e diga isso no retorno.
 

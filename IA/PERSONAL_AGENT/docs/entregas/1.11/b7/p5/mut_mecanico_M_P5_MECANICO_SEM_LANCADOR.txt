@@ -1,0 +1,20 @@
+........F                                                                [100%]
+================================== FAILURES ===================================
+__________________ test_p5_lista_do_mecanico_traz_o_lancador __________________
+
+    def test_p5_lista_do_mecanico_traz_o_lancador():
+        mecanico = _ler(".claude", "agents", "mecanico.md")
+        secao = mecanico[mecanico.index("## Código de segurança (PROCESSO §2)"):mecanico.index("Fiação do guarda:")]
+>       assert f"topo de `app.py` e de `src/main.py`, o lançador {LANCADOR} e o painel HITL;" in secao
+E       AssertionError: assert 'topo de `app.py` e de `src/main.py`, o lançador `tools/preparar_entrada_web.ps1` e o painel HITL;' in '## Código de segurança (PROCESSO §2)\nSó com a autorização literal do responsável citada no pedido: em `src/tools/ora...o.py`; `.env.example`. Na dúvida, `Grep` do arquivo em `docs/PROCESSO.md`. Testes dessas áreas você pode escrever.\n\n'
+
+tests\test_fiacao_b7.py:144: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_lista_do_mecanico_traz_o_lancador - A...
+1 failed, 8 passed, 13 warnings in 0.58s

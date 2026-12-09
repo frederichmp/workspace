@@ -1,0 +1,43 @@
+..F.F....                                                                [100%]
+================================== FAILURES ===================================
+____________ test_p5_disparo_devolve_o_status_sem_esperar_nem_ler _____________
+
+    def test_p5_disparo_devolve_o_status_sem_esperar_nem_ler():
+        s = _sequencia()
+        disparo = s[s.index("1. **Disparo:**"):s.index("2. **Leitura:**")]
+        for trecho in ["um comando só, com timeout 600000", "o `<rotulo>.md` por último",
+                       "O harness pode mandar o comando para segundo plano: é o esperado.",
+                       "Devolva o status que tiver (NÃO VERIFICADO, se foi para segundo plano) e a hora do disparo",
+                       "sem esperar, sem ler as saídas, sem Monitor e sem `sleep`", "O disparo não roda de novo."]:
+>           assert trecho in disparo, trecho
+E           AssertionError: um comando só, com timeout 600000
+E           assert 'um comando só, com timeout 600000' in '1. **Disparo:** um comando só, em primeiro plano, com timeout 600000 (nunca em segundo plano):\n   `python -I tools/v...o plano) e a hora do disparo, sem esperar, sem ler as saídas, sem Monitor e sem `sleep`. O disparo não roda de novo.\n'
+
+tests\test_fiacao_b7.py:100: AssertionError
+___________ test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min ____________
+
+    def test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min():
+        t = _verificador()
+        for velho in ["nunca em segundo plano", "cerca de 5 min", "em primeiro plano"]:
+>           assert velho not in t, velho
+E           AssertionError: nunca em segundo plano
+E           assert 'nunca em segundo plano' not in '---\nname: ...: caminhos\n'
+E             
+E             'nunca em segundo plano' is contained here:
+E               t 600000 (nunca em segundo plano):
+E                  `python -I tools/verificacao_padrao.py --tarefa <t> --base <commit> --esperado <P>/<S> [--previsto '<padrão>' ...] [--rotulo <r>]`
+E                  Ele roda os passos 0 a 3 do `docs/PROCESSO.md` §5 e grava as saídas em `docs/entregas/<t>/`, o `<rotulo>.md` por último. Os `--previsto` vêm do pedido ou da seção "Verificação" do plano. O harness pode mandar o comando para segundo plano: é o esperado. Devolva o status que tiver (NÃO VERIFICADO, se foi para segundo plano) e a hora do disparo, sem esperar, sem...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+tests\test_fiacao_b7.py:119: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_disparo_devolve_o_status_sem_esperar_nem_ler
+FAILED tests/test_fiacao_b7.py::test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min
+2 failed, 7 passed, 13 warnings in 0.61s

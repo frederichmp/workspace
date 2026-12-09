@@ -1,0 +1,9 @@
+Controle negativo do P5: git archive 2cb6f9a + tests/test_fiacao_b7.py do working tree; rc=1
+FAILED tests/test_fiacao_b7.py::test_p5_sequencia_com_os_dois_papeis_do_c8_e_o_papel_vindo_do_pedido
+FAILED tests/test_fiacao_b7.py::test_p5_disparo_devolve_o_status_sem_esperar_nem_ler
+FAILED tests/test_fiacao_b7.py::test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao
+FAILED tests/test_fiacao_b7.py::test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min
+FAILED tests/test_fiacao_b7.py::test_p5_pare_aceita_o_segundo_plano_do_disparo_e_le_o_status_do_md
+FAILED tests/test_fiacao_b7.py::test_p5_mapa_do_processo_2_traz_o_lancador_nos_pontos_de_entrada
+FAILED tests/test_fiacao_b7.py::test_p5_lista_do_mecanico_traz_o_lancador - A...
+7 failed, 2 passed, 13 warnings in 0.59s

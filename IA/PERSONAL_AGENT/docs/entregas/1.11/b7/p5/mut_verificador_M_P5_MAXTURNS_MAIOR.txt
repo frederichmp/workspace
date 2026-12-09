@@ -1,0 +1,21 @@
+F........                                                                [100%]
+================================== FAILURES ===================================
+________ test_p5_frontmatter_do_verificador_igual_sem_permissao_a_mais ________
+
+    def test_p5_frontmatter_do_verificador_igual_sem_permissao_a_mais():
+>       assert _verificador().startswith(FRONTMATTER_VERIFICADOR)
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x0000017F6645A190>('---\nname: verificador\ndescription: "Verificação antes de commit ou aceite: roda tools/verificacao_padrao.py (PROCES...n -I "$CLAUDE_PROJECT_DIR/tools/guarda_agentes.py" --perfil verificador || exit 2\'\n          onFailure: block\n---\n')
+E        +    where <built-in method startswith of str object at 0x0000017F6645A190> = '---\nname: verificador\ndescription: "Verificação antes de commit ou aceite: roda tools/verificacao_padrao.py (PROCES...inha ("demais N checagens OK")\n- pytest: P passed, F failed, S skipped (esperado: ...)\n- Saídas gravadas: caminhos\n'.startswith
+E        +      where '---\nname: verificador\ndescription: "Verificação antes de commit ou aceite: roda tools/verificacao_padrao.py (PROCES...inha ("demais N checagens OK")\n- pytest: P passed, F failed, S skipped (esperado: ...)\n- Saídas gravadas: caminhos\n' = _verificador()
+
+tests\test_fiacao_b7.py:82: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_frontmatter_do_verificador_igual_sem_permissao_a_mais
+1 failed, 8 passed, 13 warnings in 0.64s

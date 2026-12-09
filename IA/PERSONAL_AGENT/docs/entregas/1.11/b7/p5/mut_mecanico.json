@@ -1,0 +1,20 @@
+[
+ {
+  "nome": "M_P5_MECANICO_SEM_LANCADOR",
+  "de": ", o lançador `tools/preparar_entrada_web.ps1` e o painel HITL;",
+  "para": " e o painel HITL;",
+  "alvo": ".claude/agents/mecanico.md"
+ },
+ {
+  "nome": "M_P5_MECANICO_FERRAMENTA_A_MAIS",
+  "de": "tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell\r\n",
+  "para": "tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell, NotebookEdit\r\n",
+  "alvo": ".claude/agents/mecanico.md"
+ },
+ {
+  "nome": "M_P5_MECANICO_MAXTURNS_MAIOR",
+  "de": "maxTurns: 45\r\n",
+  "para": "maxTurns: 90\r\n",
+  "alvo": ".claude/agents/mecanico.md"
+ }
+]

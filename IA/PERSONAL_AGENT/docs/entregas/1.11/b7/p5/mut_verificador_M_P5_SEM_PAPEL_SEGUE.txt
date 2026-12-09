@@ -1,0 +1,20 @@
+.F.......                                                                [100%]
+================================== FAILURES ===================================
+____ test_p5_sequencia_com_os_dois_papeis_do_c8_e_o_papel_vindo_do_pedido _____
+
+    def test_p5_sequencia_com_os_dois_papeis_do_c8_e_o_papel_vindo_do_pedido():
+        s = _sequencia()
+        assert "O C8 é feito em duas delegações (`docs/PROCESSO.md` §5)" in s
+>       assert "o pedido diz qual papel é este: **disparo** ou **leitura**. Pedido sem o papel: PARE e peça." in s
+E       AssertionError: assert 'o pedido diz qual papel é este: **disparo** ou **leitura**. Pedido sem o papel: PARE e peça.' in '## Sequência\nO C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual papel é este: **disparo** ...e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.\n'
+
+tests\test_fiacao_b7.py:88: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_p5_sequencia_com_os_dois_papeis_do_c8_e_o_papel_vindo_do_pedido
+1 failed, 8 passed, 13 warnings in 0.61s

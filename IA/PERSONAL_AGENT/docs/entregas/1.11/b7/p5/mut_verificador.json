@@ -1,0 +1,68 @@
+[
+ {
+  "nome": "M_P5_MODELO_TROCADO",
+  "de": "model: haiku\n",
+  "para": "model: sonnet\n",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_FERRAMENTA_A_MAIS",
+  "de": "tools: Bash, PowerShell, Read, Grep, Glob, Write\n",
+  "para": "tools: Bash, PowerShell, Read, Grep, Glob, Write, Edit\n",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_MAXTURNS_MAIOR",
+  "de": "maxTurns: 30\n",
+  "para": "maxTurns: 60\n",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_HOOK_SEM_BLOQUEIO",
+  "de": "          onFailure: block\n",
+  "para": "          onFailure: ignore\n",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_DISPARO_ESPERA",
+  "de": "sem esperar, sem ler as saídas, sem Monitor e sem `sleep`",
+  "para": "esperando o fim com Monitor",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_VOLTA_PRIMEIRO_PLANO",
+  "de": "1. **Disparo:** um comando só, com timeout 600000:",
+  "para": "1. **Disparo:** um comando só, em primeiro plano, com timeout 600000 (nunca em segundo plano):",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_LEITURA_SEM_HEAD",
+  "de": " e com o HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`",
+  "para": "",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_LEITURA_SEM_MTIME",
+  "de": "Aceita só saídas com mtime posterior à hora do disparo citada no pedido e com",
+  "para": "Aceita as saídas com",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_LEITURA_RODA_O_SCRIPT",
+  "de": "; nunca roda o script.",
+  "para": "; se faltarem, roda o script.",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_SEM_RAZAO_DO_TETO",
+  "de": " e a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`",
+  "para": "",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_P5_SEM_PAPEL_SEGUE",
+  "de": "Pedido sem o papel: PARE e peça.",
+  "para": "Pedido sem o papel: faça os dois.",
+  "alvo": ".claude/agents/verificador.md"
+ }
+]
