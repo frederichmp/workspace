@@ -1,0 +1,35 @@
+P6.1 do plano 1.11-b7 (C013 DEC1 e ACH1; C014 P6.1): medicao da suite inteira com a maquina calma, antes do C8. Regra: < 675 s (75% de 900) -> C8; >= 675 s -> PARE. Nada foi alterado na maquina. Bruto em C:\AgentDBA\b7\p6\bruto\
+
+Espera pelo OneDrive (fotos a cada ~30 s; calma = 3 fotos seguidas abaixo de 5%):
+/AgentDBA/b7/p6/bruto/foto_antes.txt:== antes 2026-12-09 12:48:42	/AgentDBA/b7/p6/bruto/foto_antes.txt:OneDrive: processo ativo; CPU em 3 s: 97,4%, 0,0%, 0,0%
+/AgentDBA/b7/p6/bruto/fotos_espera.txt:== espera 2026-12-09 12:48:55	/AgentDBA/b7/p6/bruto/fotos_espera.txt:OneDrive: processo ativo; CPU em 3 s: 95,3%, 0,0%, 0,0%
+/AgentDBA/b7/p6/bruto/fotos_espera.txt:== espera 2026-12-09 12:49:27	/AgentDBA/b7/p6/bruto/fotos_espera.txt:OneDrive: processo ativo; CPU em 3 s: 96,4%, 0,0%, 0,0%
+/AgentDBA/b7/p6/bruto/fotos_espera.txt:== espera 2026-12-09 12:49:59	/AgentDBA/b7/p6/bruto/fotos_espera.txt:OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+/AgentDBA/b7/p6/bruto/fotos_espera.txt:== espera 2026-12-09 12:50:31	/AgentDBA/b7/p6/bruto/fotos_espera.txt:OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+/AgentDBA/b7/p6/bruto/fotos_espera.txt:== espera 2026-12-09 12:51:03	/AgentDBA/b7/p6/bruto/fotos_espera.txt:OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+
+== inicio_medicao 2026-12-09 12:51:19
+CPU total (Win32_Processor.LoadPercentage): 14%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                            18,2%
+  claude                          14,6%
+  msedgewebview2                   8,3%
+  brave                            6,2%
+  msedgewebview2                   5,2%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+
+ORACLE_SANDBOX no shell (env | grep -c): 0
+Suite: 2026-12-09 12:51:23 - 2026-12-09 12:58:22
+2158 passed, 32 skipped, 16 warnings in 416.31s (0:06:56)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+razao: 416,31/900 = 46,3% (< 75%) -> C8 normal em duas delegacoes
+
+== fim_medicao 2026-12-09 12:58:23
+CPU total (Win32_Processor.LoadPercentage): 3%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                            18,8%
+  msedgewebview2                  17,7%
+  brave                            6,8%
+  msedgewebview2                   2,6%
+  PowerToys.PowerDisplay           2,1%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
