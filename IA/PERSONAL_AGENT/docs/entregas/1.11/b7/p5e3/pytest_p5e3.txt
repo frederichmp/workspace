@@ -1,0 +1,5 @@
+Suite inteira no repositorio, working tree final do P5' (base 1efac87), 2026-12-09 12:40:50-12:47:53, sem ORACLE_SANDBOX no shell (env | grep -c ORACLE_SANDBOX = 0); bruto em C:\AgentDBA\b7\p5e3\bruto\suite_p5e3.txt
+
+2158 passed, 32 skipped, 16 warnings in 419.91s (0:06:59)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+razao duracao/teto: 419,91/900 = 46,7%

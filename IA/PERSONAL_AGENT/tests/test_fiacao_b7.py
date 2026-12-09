@@ -113,6 +113,16 @@ def test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao():
     assert isinstance(vp.TIMEOUT_PYTEST, int) and vp.TIMEOUT_PYTEST > 0
 
 
+def test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script():
+    """Emenda E3 (R2 da C7 do P5; C014, DEC1 e E3.1): no papel de leitura, as checagens do plano só leem."""
+    s = _sequencia()
+    leitura = s[s.index("2. **Leitura:**"):s.index("3. Nada além do pedido.")]
+    checagens = leitura[leitura.index("- Faz as checagens próprias do plano"):]
+    assert ("Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o "
+            "script.") in checagens
+    assert _verificador().count("nunca pytest, nunca o script") == 1
+
+
 def test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min():
     t = _verificador()
     for velho in ["nunca em segundo plano", "cerca de 5 min", "em primeiro plano"]:

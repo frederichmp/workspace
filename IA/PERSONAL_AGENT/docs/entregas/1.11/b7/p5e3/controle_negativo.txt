@@ -1,0 +1,3 @@
+Controle negativo do P5prime (E3): git archive 1efac87 + tests/test_fiacao_b7.py do working tree; rc=1
+FAILED tests/test_fiacao_b7.py::test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script
+1 failed, 9 passed, 13 warnings in 0.57s

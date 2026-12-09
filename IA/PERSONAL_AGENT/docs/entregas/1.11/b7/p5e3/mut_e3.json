@@ -1,0 +1,14 @@
+[
+ {
+  "nome": "M_E3_FRASE_REMOVIDA",
+  "de": " Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o script.",
+  "para": "",
+  "alvo": ".claude/agents/verificador.md"
+ },
+ {
+  "nome": "M_E3_LEITURA_PODE_RODAR_PYTEST",
+  "de": "nunca pytest, nunca o script.",
+  "para": "pytest só se o plano pedir; nunca o script.",
+  "alvo": ".claude/agents/verificador.md"
+ }
+]

@@ -1,0 +1,23 @@
+....F.....                                                               [100%]
+================================== FAILURES ===================================
+______ test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script _______
+
+    def test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script():
+        """Emenda E3 (R2 da C7 do P5; C014, DEC1 e E3.1): no papel de leitura, as checagens do plano só leem."""
+        s = _sequencia()
+        leitura = s[s.index("2. **Leitura:**"):s.index("3. Nada além do pedido.")]
+        checagens = leitura[leitura.index("- Faz as checagens próprias do plano"):]
+>       assert ("Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o "
+                "script.") in checagens
+E       assert 'Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o script.' in '- Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.\n'
+
+tests\test_fiacao_b7.py:121: AssertionError
+============================== warnings summary ===============================
+<redigido L57>:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fiacao_b7.py::test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script
+1 failed, 9 passed, 13 warnings in 0.71s

@@ -1,0 +1,13 @@
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/verificador.md b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+index 8e54e9c..2a3c900 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/verificador.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+@@ -32,7 +32,7 @@ O C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual
+ 2. **Leitura:** só lê as saídas do rótulo do pedido em `docs/entregas/<t>/`; nunca roda o script.
+    - Aceita só saídas com mtime posterior à hora do disparo citada no pedido e com o HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`; senão, NÃO VERIFICADO.
+    - Reporta a duração do pytest, tirada da linha de resumo do `<rotulo>_pytest.txt`, e a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`. Acima de 75%, com alerta (L114).
+-   - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo.
++   - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo. Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o script.
+ 3. Nada além do pedido. O Bash já começa na raiz do projeto: sem `cd`. Teto: cerca de 15 chamadas de ferramenta; chegou nele, devolva NÃO VERIFICADO com o que faltou. O corte rígido é o `maxTurns` (30).
+ 4. Antes de dar FALHA por um critério do plano, confira se outro trecho do plano o contradiz (ex.: campo que o próprio plano omite). Se contradizer, informe "critério ambíguo" com os dois `arquivo:linha`, sem decidir.
+ 5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.
