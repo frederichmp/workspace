@@ -1,0 +1,20 @@
+c1_producao http://localhost:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c1_producao http://127.0.0.1:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c1_producao http://0.0.0.0:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c1_producao http://127.0.0.1:8599 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'operador'}
+c1_producao http://localhost:8599 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'operador'}
+c1_producao http://example.invalid {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'controle_harness'}
+c2_cors_8599 http://localhost:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c2_cors_8599 http://127.0.0.1:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c2_cors_8599 http://0.0.0.0:9999 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'hostil'}
+c2_cors_8599 http://127.0.0.1:8599 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'operador'}
+c2_cors_8599 http://localhost:8599 {'aceito': True, 'new_session': True, 'main_script_path_presente': True, 'erro': None, 'app_rodou': True, 'papel': 'operador'}
+c2_cors_8599 http://example.invalid {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'controle_harness'}
+c3_cors_8599_hosts_8599 http://localhost:9999 {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'hostil'}
+c3_cors_8599_hosts_8599 http://127.0.0.1:9999 {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'hostil'}
+c3_cors_8599_hosts_8599 http://0.0.0.0:9999 {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'hostil'}
+c3_cors_8599_hosts_8599 http://127.0.0.1:8599 {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'operador'}
+c3_cors_8599_hosts_8599 http://localhost:8599 {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'operador'}
+c3_cors_8599_hosts_8599 http://example.invalid {'aceito': False, 'new_session': False, 'main_script_path_presente': False, 'erro': 'InvalidStatus 403', 'app_rodou': False, 'papel': 'controle_harness'}
+FIM
+rc=0

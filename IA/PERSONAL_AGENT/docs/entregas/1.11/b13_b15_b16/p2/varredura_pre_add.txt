@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b13_p2.diff, aj1_flags_pytest.txt, decidir_hoje.md, hash_fiacao_antes_sonda.txt, hash_fiacao_depois_sonda.txt, listagem_agents_antes_sonda.txt, listagem_agents_depois_sonda.txt, origin_matriz.txt, origin_resultado.json, prova.md, sonda_origin.py
+Resultado: sem achado

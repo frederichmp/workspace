@@ -1,0 +1,13 @@
+AJ1 do C018: flags de pytest registradas (grep de '-m pytest' em docs/entregas, PROCESSO, OPERACAO, CLAUDE.md e .claude/agents/mecanico.md); contagem de ocorrencias
+mecanico.md:57 -> -q -rs -p no:cacheprovider tests/<arquivo>
+    585  -q
+     67  -p no
+     52  -rs
+     10  -q-R
+     10  -k guarda
+      9  -m sandbox_only
+      3  -k
+      2  --version
+      1  -v
+      1  -rf
+Fora da allowlist do plano (-q, -rs, -x, -vv, -k, --tb=, -p no:cacheprovider): -v (1 vez), -rf (1 vez), -m sandbox_only (9 vezes, sessao sandbox, nunca do mecanico), --version (2 vezes); --durations= e -x sem registro

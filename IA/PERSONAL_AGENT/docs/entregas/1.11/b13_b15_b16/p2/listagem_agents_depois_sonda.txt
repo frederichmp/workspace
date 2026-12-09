@@ -1,0 +1,6 @@
+ 
+0 .
+0 ..
+6434 mecanico.md
+5379 seguranca.md
+4956 verificador.md

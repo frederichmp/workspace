@@ -1,0 +1,159 @@
+{
+ "base": "1534405",
+ "porta": 8599,
+ "matriz": {
+  "c1_producao": {
+   "servidor_de_pe": true,
+   "http://localhost:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://0.0.0.0:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:8599": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "operador"
+   },
+   "http://localhost:8599": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "operador"
+   },
+   "http://example.invalid": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "controle_harness"
+   }
+  },
+  "c2_cors_8599": {
+   "servidor_de_pe": true,
+   "http://localhost:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://0.0.0.0:9999": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:8599": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "operador"
+   },
+   "http://localhost:8599": {
+    "aceito": true,
+    "new_session": true,
+    "main_script_path_presente": true,
+    "erro": null,
+    "app_rodou": true,
+    "papel": "operador"
+   },
+   "http://example.invalid": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "controle_harness"
+   }
+  },
+  "c3_cors_8599_hosts_8599": {
+   "servidor_de_pe": true,
+   "http://localhost:9999": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:9999": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "hostil"
+   },
+   "http://0.0.0.0:9999": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "hostil"
+   },
+   "http://127.0.0.1:8599": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "operador"
+   },
+   "http://localhost:8599": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "operador"
+   },
+   "http://example.invalid": {
+    "aceito": false,
+    "new_session": false,
+    "main_script_path_presente": false,
+    "erro": "InvalidStatus 403",
+    "app_rodou": false,
+    "papel": "controle_harness"
+   }
+  }
+ }
+}
