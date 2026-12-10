@@ -1,0 +1,38 @@
+P5 do plano 1.11-b13-b15-b16: medicao da suite inteira com a maquina calma, antes do C8 (metodo do P6.1 do 1.11-b7; L123). Regra: < 675 s (75% de 900) -> C8; >= 675 s -> PARE. Nada foi alterado na maquina. Bruto em C:\AgentDBA\b13\p5\bruto\
+
+Espera pelo OneDrive (fotos a cada ~30 s; calma = 3 fotos seguidas abaixo de 5%):
+== antes 2026-12-09 22:12:24
+OneDrive: processo ativo; CPU em 3 s: 1,0%, 0,0%, 0,0%
+== espera 2026-12-09 22:12:57
+OneDrive: processo ativo; CPU em 3 s: 1,0%, 0,0%, 0,0%
+== espera 2026-12-09 22:13:28
+OneDrive: processo ativo; CPU em 3 s: 2,1%, 0,0%, 0,0%
+== espera 2026-12-09 22:14:00
+OneDrive: processo ativo; CPU em 3 s: 1,6%, 0,0%, 0,0%
+fotos de espera: 3; calmas seguidas: 3
+
+== inicio_medicao 2026-12-09 22:14:05
+CPU total (Win32_Processor.LoadPercentage): 19%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  rustdesk                        24,5%
+  pwsh                            20,3%
+  claude                           8,9%
+  msedgewebview2                   7,3%
+  brave                            3,1%
+OneDrive: processo ativo; CPU em 3 s: 1,0%, 0,0%, 0,0%
+
+ORACLE_SANDBOX no shell (env | grep -c): 0
+Sentinela livre conferido antes; disparo: 2026-12-09 22:14:10; pytest_p5.rc = 0 com mtime 2026-12-09 22:22:00 (posterior ao disparo)
+2412 passed, 32 skipped, 16 warnings in 467.44s (0:07:47)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+razao: 467,44/900 = 51,9% (< 75%) -> C8 normal em duas delegacoes
+
+== fim_medicao 2026-12-09 22:22:00
+CPU total (Win32_Processor.LoadPercentage): 27%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  rustdesk                        29,7%
+  pwsh                            22,4%
+  msedgewebview2                  10,4%
+  brave                            5,2%
+  explorer                         4,2%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,5%
