@@ -158,7 +158,7 @@ for path_str in (str(ROOT_DIR), str(SRC_DIR)):
     if path_str not in sys.path:
         sys.path.insert(0, path_str)
 
-# Plano 1.11-b14-b18, B14 (C026, DEC1): marcador vazio antes da carga. O load_dotenv(override=False) pula a chave
+# Plano 1.11-b14-b18, B14 (C026, DEC1): marcador vazio antes da carga. A carga do .env com override=False pula a chave
 # presente, então um AGENTDBA_WEB_TOKEN do .env não entra nem numa carga que falha no meio (o RuntimeError sai antes
 # do pop abaixo do bloco). O token do lançador já foi lido e tirado do ambiente no bloco entrada-web, acima.
 os.environ[_VARIAVEL_TOKEN_WEB] = ""

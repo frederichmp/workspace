@@ -27,7 +27,7 @@ for path_str in (str(ROOT_DIR), str(SRC_DIR)):
         sys.path.insert(0, path_str)
 
 # Plano 1.11-b14-b18, B14 (C026, DEC1 e DEC2): a CLI não usa o AGENTDBA_WEB_TOKEN. O marcador vazio sobrescreve o
-# valor herdado do pai e impede que o do .env entre (o load_dotenv(override=False) pula a chave presente), inclusive
+# valor herdado do pai e impede que o do .env entre (a carga do .env com override=False pula a chave presente), inclusive
 # numa carga que falha no meio; o pop logo abaixo do bloco tira o marcador.
 os.environ["AGENTDBA_WEB_TOKEN"] = ""
 
