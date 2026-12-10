@@ -1,0 +1,4 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b14_p0.diff, 1.11-b14-b18.md, hash_fiacao_antes.txt, hash_fiacao_depois.txt
+Resultado: sem achado
