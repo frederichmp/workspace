@@ -1,0 +1,98 @@
+....................................................FFF.                 [100%]
+================================== FAILURES ===================================
+_________________ test_b14_cli_tira_o_token_do_ambiente[env] __________________
+
+origem = 'env'
+tmp_path = WindowsPath('<redigido L57>
+
+    @pytest.mark.parametrize("origem", ["env", "pai"])
+    def test_b14_cli_tira_o_token_do_ambiente(origem, tmp_path):
+        """B14 (residual 6 do 1.11-b7; C026, DEC2): na CLI, com a carga "ok", o AGENTDBA_WEB_TOKEN vindo do .env
+        (proibido pelo OPERACAO) ou herdado do pai sai do ambiente e não chega a um neto. A CLI não usa a variável."""
+        sentinela = _TOKEN_DO_ENV_B14 if origem == "env" else _TOKEN_DO_PAI_B14
+        linha_token = f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\n" if origem == "env" else ""
+        dados = _rodar(
+            "cli", tmp_path, linha_token + "SENTINELA_FASE2=1\n", token_sentinela=sentinela,
+            checar_filho_categoria=True,
+            env_extra={"AGENTDBA_WEB_TOKEN": _TOKEN_DO_PAI_B14} if origem == "pai" else None,
+        )
+        run = dados["por_run"][0]
+        resumo = (f"categoria={run['token_categoria']}, final={dados['token_categoria']}, "
+                  f"neto={dados['token_categoria_filho']}, excecoes={run['excecoes']}")
+        assert run["excecoes"] == [] and run["sentinela"] == "1", resumo  # a carga entregou o resto do .env
+>       assert (run["token_categoria"], dados["token_categoria"], dados["token_categoria_filho"]) == (
+            "AUSENTE", "AUSENTE", "AUSENTE"), resumo
+E       AssertionError: categoria=VAZIO, final=VAZIO, neto=AUSENTE, excecoes=[]
+E       assert ('VAZIO', 'VAZIO', 'AUSENTE') == ('AUSENTE', '...E', 'AUSENTE')
+E         
+E         At index 0 diff: 'VAZIO' != 'AUSENTE'
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:981: AssertionError
+_________________ test_b14_cli_tira_o_token_do_ambiente[pai] __________________
+
+origem = 'pai'
+tmp_path = WindowsPath('<redigido L57>
+
+    @pytest.mark.parametrize("origem", ["env", "pai"])
+    def test_b14_cli_tira_o_token_do_ambiente(origem, tmp_path):
+        """B14 (residual 6 do 1.11-b7; C026, DEC2): na CLI, com a carga "ok", o AGENTDBA_WEB_TOKEN vindo do .env
+        (proibido pelo OPERACAO) ou herdado do pai sai do ambiente e não chega a um neto. A CLI não usa a variável."""
+        sentinela = _TOKEN_DO_ENV_B14 if origem == "env" else _TOKEN_DO_PAI_B14
+        linha_token = f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\n" if origem == "env" else ""
+        dados = _rodar(
+            "cli", tmp_path, linha_token + "SENTINELA_FASE2=1\n", token_sentinela=sentinela,
+            checar_filho_categoria=True,
+            env_extra={"AGENTDBA_WEB_TOKEN": _TOKEN_DO_PAI_B14} if origem == "pai" else None,
+        )
+        run = dados["por_run"][0]
+        resumo = (f"categoria={run['token_categoria']}, final={dados['token_categoria']}, "
+                  f"neto={dados['token_categoria_filho']}, excecoes={run['excecoes']}")
+        assert run["excecoes"] == [] and run["sentinela"] == "1", resumo  # a carga entregou o resto do .env
+>       assert (run["token_categoria"], dados["token_categoria"], dados["token_categoria_filho"]) == (
+            "AUSENTE", "AUSENTE", "AUSENTE"), resumo
+E       AssertionError: categoria=VAZIO, final=VAZIO, neto=AUSENTE, excecoes=[]
+E       assert ('VAZIO', 'VAZIO', 'AUSENTE') == ('AUSENTE', '...E', 'AUSENTE')
+E         
+E         At index 0 diff: 'VAZIO' != 'AUSENTE'
+E         Use -v to get more diff
+
+tests\test_carga_env_entrada.py:981: AssertionError
+_________ test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor[cli] _________
+
+entrada = 'cli'
+tmp_path = WindowsPath('<redigido L57>
+
+    @pytest.mark.parametrize("entrada", ["cli", "web"])
+    def test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor(entrada, tmp_path):
+        """B14, efeito declarado do plano: com o marcador, um AGENTDBA_WEB_TOKEN no .env passa a ser "sombreado" e o
+        aviso B3 cita o nome da chave, nunca o valor; a variável não fica no ambiente."""
+        dados = _rodar(entrada, tmp_path, f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\nSENTINELA_FASE2=1\n",
+                       token_sentinela=_TOKEN_DO_ENV_B14)
+        run = dados["por_run"][0]
+        resumo = f"avisos={dados['avisos']}, excecoes={run['excecoes']}, final={dados['token_categoria']}"
+        assert run["excecoes"] == [] and run["sentinela"] == "1", resumo
+        sombreados = [a for a in dados["avisos"] if _PREFIXO_SOMBREADAS in a]
+        assert len(sombreados) == 1 and "AGENTDBA_WEB_TOKEN" in sombreados[0], resumo
+        saidas = ("\n".join(dados["log_total"]) + dados["stderr"] + dados["stdout_resto"]
+                  + "".join(r["tela_texto"] for r in dados["por_run"]))
+        assert _TOKEN_DO_ENV_B14 not in saidas, "valor do token do .env vazou"
+>       assert dados["token_categoria"] == "AUSENTE", resumo
+E       AssertionError: avisos=['Variáveis do .env ignoradas porque o ambiente já as define com outro valor: AGENTDBA_WEB_TOKEN'], excecoes=[], final=VAZIO
+E       assert 'VAZIO' == 'AUSENTE'
+E         
+E         - AUSENTE
+E         + VAZIO
+
+tests\test_carga_env_entrada.py:1001: AssertionError
+============================== warnings summary ===============================
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_carga_env_entrada.py::test_b14_cli_tira_o_token_do_ambiente[env]
+FAILED tests/test_carga_env_entrada.py::test_b14_cli_tira_o_token_do_ambiente[pai]
+FAILED tests/test_carga_env_entrada.py::test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor[cli]
+3 failed, 53 passed, 13 warnings in 192.98s (0:03:12)

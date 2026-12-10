@@ -1,0 +1,12 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b14_p1.diff, prova.md, controle_negativo.txt, diff_p1.diff, conferencia_p1.md, leitura_suite_p1.txt, pytest_p1.txt, mut_b14.md, mut_b14_m0.txt, mut_b14_m1_marcador_app_removido.txt, mut_b14_m2_marcador_cli_removido.txt, mut_b14_m3_pop_cli_removido.txt, mut_b14_m4_marcador_app_depois_do_bloco.txt, mut_b14_m5_marcador_app_antes_da_leitura_do_token.txt, mut_b14_m6_marcador_cli_com_setdefault.txt, mut_b14.json, hash_fiacao_antes.txt, hash_fiacao_depois_c7.txt
+ACHADO email b14_p1.diff:166
+ACHADO email b14_p1.diff:192
+ACHADO email b14_p1.diff:213
+ACHADO email diff_p1.diff:128
+ACHADO email diff_p1.diff:154
+ACHADO email diff_p1.diff:175
+Resultado: 6 achado(s)
+
+Anotacao da sessao principal: os 6 achados "email" sao falso positivo, o "+@pytest.mark.parametrize(" do diff (conferidos linha a linha: b14_p1.diff:166,192,213; diff_p1.diff:128,154,175). O achado "organizacao" da 1a passada (pytest_p1.txt:50, resto do caminho do OneDrive depois da L57) foi redigido por b14_redige_org.py antes desta passada.

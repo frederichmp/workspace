@@ -1,0 +1,190 @@
+diff --git a/IA/PERSONAL_AGENT/app.py b/IA/PERSONAL_AGENT/app.py
+index 570dcae..776af3b 100644
+--- a/IA/PERSONAL_AGENT/app.py
++++ b/IA/PERSONAL_AGENT/app.py
+@@ -158,6 +158,11 @@ for path_str in (str(ROOT_DIR), str(SRC_DIR)):
+     if path_str not in sys.path:
+         sys.path.insert(0, path_str)
+ 
++# Plano 1.11-b14-b18, B14 (C026, DEC1): marcador vazio antes da carga. O load_dotenv(override=False) pula a chave
++# presente, então um AGENTDBA_WEB_TOKEN do .env não entra nem numa carga que falha no meio (o RuntimeError sai antes
++# do pop abaixo do bloco). O token do lançador já foi lido e tirado do ambiente no bloco entrada-web, acima.
++os.environ[_VARIAVEL_TOKEN_WEB] = ""
++
+ # >>> carga-env (texto idêntico em app.py e src/main.py; isolamento do .env, decisões em
+ # docs/entregas/isolamento_env/decisao_fase3.md, P1, e docs/entregas/isolamento_env/fase4/decisao_fase4.md)
+ # - Uma carga por processo, antes de qualquer import do projeto. O estado fica em sys (um por processo; sobrevive
+diff --git a/IA/PERSONAL_AGENT/src/main.py b/IA/PERSONAL_AGENT/src/main.py
+index 75b1f65..0efd018 100644
+--- a/IA/PERSONAL_AGENT/src/main.py
++++ b/IA/PERSONAL_AGENT/src/main.py
+@@ -26,6 +26,11 @@ for path_str in (str(ROOT_DIR), str(SRC_DIR)):
+     if path_str not in sys.path:
+         sys.path.insert(0, path_str)
+ 
++# Plano 1.11-b14-b18, B14 (C026, DEC1 e DEC2): a CLI não usa o AGENTDBA_WEB_TOKEN. O marcador vazio sobrescreve o
++# valor herdado do pai e impede que o do .env entre (o load_dotenv(override=False) pula a chave presente), inclusive
++# numa carga que falha no meio; o pop logo abaixo do bloco tira o marcador.
++os.environ["AGENTDBA_WEB_TOKEN"] = ""
++
+ # >>> carga-env (texto idêntico em app.py e src/main.py; isolamento do .env, decisões em
+ # docs/entregas/isolamento_env/decisao_fase3.md, P1, e docs/entregas/isolamento_env/fase4/decisao_fase4.md)
+ # - Uma carga por processo, antes de qualquer import do projeto. O estado fica em sys (um por processo; sobrevive
+@@ -120,6 +125,9 @@ if _ESTADO_DESTA_SUBIDA != "ok":
+     )
+ # <<< carga-env
+ 
++# Plano 1.11-b14-b18, B14 (C026, DEC2): nenhum AGENTDBA_WEB_TOKEN fica no ambiente da CLI nem chega aos filhos.
++os.environ.pop("AGENTDBA_WEB_TOKEN", None)
++
+ # Configuração do Log de Auditoria (Formato: YYYY-MM-DD HH:MM:SS | INFO | Mensagem)
+ LOG_FILE_ROOT = ROOT_DIR / "auditoria_oracle.log"
+ LOG_FILE_DATA = ROOT_DIR / "data" / "logs" / "auditoria_oracle.log"
+diff --git a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+index c93ef69..ce8a063 100644
+--- a/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
++++ b/IA/PERSONAL_AGENT/tests/test_carga_env_entrada.py
+@@ -188,8 +188,21 @@ def _stats_do_run():
+     return len(novos)
+ 
+ 
++_SENTINELA_TOKEN = cfg.get("token_sentinela")
++
++
++def _categoria_token(valor):
++    # Plano 1.11-b14-b18 (B14): só a categoria do AGENTDBA_WEB_TOKEN, nunca o valor.
++    if valor is None:
++        return "AUSENTE"
++    if valor == "":
++        return "VAZIO"
++    return "SENTINELA" if _SENTINELA_TOKEN and valor == _SENTINELA_TOKEN else "OUTRO"
++
++
+ def _estado(excecoes):
+     return {
++        "token_categoria": _categoria_token(os.environ.get("AGENTDBA_WEB_TOKEN")),  # B14
+         "sandbox": os.environ.get("ORACLE_SANDBOX", "AUSENTE"),
+         "sentinela": os.environ.get("SENTINELA_FASE2", "AUSENTE"),
+         "sentinela_fase3": os.environ.get("SENTINELA_FASE3", "AUSENTE"),
+@@ -269,6 +282,15 @@ def _token_no_filho():
+                        capture_output=True, text=True, timeout=60)
+     return r.stdout.strip()
+ 
++def _categoria_token_no_filho():
++    # Plano 1.11-b14-b18 (B14): um neto com o ambiente herdado devolve só a categoria (nunca o valor).
++    import subprocess
++    codigo = ("import os, sys; v = os.environ.get('AGENTDBA_WEB_TOKEN'); s = sys.argv[1]; "
++              "sys.stdout.write('AUSENTE' if v is None else 'VAZIO' if v == '' else 'SENTINELA' if s and v == s else 'OUTRO')")
++    r = subprocess.run([sys.executable, "-c", codigo, _SENTINELA_TOKEN or ""], capture_output=True, text=True,
++                       timeout=60)
++    return r.stdout.strip()
++
+ final = _estado([])
+ print("\n" + json.dumps({
+     "sandbox": final["sandbox"],
+@@ -294,6 +316,8 @@ print("\n" + json.dumps({
+     "destino_log": {"src": _destino_log("src.tools.oracle_dba"), "tools": _destino_log("tools.oracle_dba")},
+     "token_web_no_environ": "AGENTDBA_WEB_TOKEN" in os.environ,  # plano 1.11-b7, P2': só o booleano
+     "token_web_no_filho": _token_no_filho() if cfg.get("checar_filho") else None,  # P2''': "True"/"False"
++    "token_categoria": final["token_categoria"],  # plano 1.11-b14-b18 (B14): só a categoria
++    "token_categoria_filho": _categoria_token_no_filho() if cfg.get("checar_filho_categoria") else None,
+ }))
+ """
+ 
+@@ -304,6 +328,7 @@ def _rodar(
+     entrada, tmp_path, conteudo_env, sandbox_shell=None, runs=1, sessoes=1, apos_run=None,
+     sem_log_dir=False, pre_importar_src=False, env_extra=None, raiz_em_error=False,
+     ficticio_tipo="arquivo", injecoes=None, conexao_web="operador", checar_filho=False,
++    token_sentinela=None, checar_filho_categoria=False,
+ ):
+     """Roda a entrada em subprocesso. `conteudo_env` e os valores de `apos_run` ({índice_do_run: conteúdo})
+     aceitam str ou bytes; `apos_run` regrava o fictício depois do run indicado (alteração em disco).
+@@ -332,6 +357,10 @@ def _rodar(
+         "apos_run": {str(i): _bytes(c).hex() for i, c in (apos_run or {}).items()},
+         "conexao_web": conexao_web,
+         "checar_filho": checar_filho,
++        # Plano 1.11-b14-b18 (B14): valor fictício do AGENTDBA_WEB_TOKEN posto no .env ou no pai, só para o filho
++        # classificar o que ficou no ambiente (AUSENTE, VAZIO, SENTINELA, OUTRO); nunca é impresso.
++        "token_sentinela": token_sentinela,
++        "checar_filho_categoria": checar_filho_categoria,
+     }
+     env = {k: v for k, v in os.environ.items() if not k.startswith(_PREFIXOS)}
+     if sem_log_dir:
+@@ -897,3 +926,77 @@ def test_aj13_destino_do_log_depois_da_carga(entrada, tmp_path):
+     assert "valor_unico_aj13_entrada" not in saidas, "valor do .env vazou na linha de diagnóstico"
+     assert not dir_env.exists(), "o diagnóstico criou a pasta do log"
+     assert dados["leituras_reais"] == []
++
++
++# ---- plano 1.11-b14-b18 (B14): AGENTDBA_WEB_TOKEN fora do ambiente na carga parcial e na CLI ----------------------
++# Residuais 5 e 6 do §9.5 do plano 1.11-b7; decisão C026 DEC1 e DEC2 ("OPC_A (Recomendado)"): marcador vazio antes
++# do # >>> carga-env e pop depois do # <<< carga-env, nas duas entradas, sem tocar o bloco (T1). O harness devolve só a
++# categoria do valor (AUSENTE, VAZIO, SENTINELA, OUTRO), nunca o valor.
++
++_TOKEN_DO_ENV_B14 = "B14env" + "y" * 37  # formato de token (43); fictício e diferente do token do lançador
++_TOKEN_DO_PAI_B14 = "B14pai" + "z" * 37
++
++
++@pytest.mark.parametrize("entrada,origem", [("cli", "env"), ("web", "env"), ("cli", "pai")])
++def test_b14_carga_parcial_nao_deixa_o_token_no_ambiente(entrada, origem, tmp_path):
++    """B14 (residuais 5 e 6 do 1.11-b7): a carga para no meio depois de escrever parte do .env (escrita parcial,
++    fail-closed). Nenhum AGENTDBA_WEB_TOKEN vindo do .env, ou herdado do pai na CLI, fica no ambiente do processo nem
++    chega a um neto; sobra no máximo o marcador vazio."""
++    sentinela = _TOKEN_DO_ENV_B14 if origem == "env" else _TOKEN_DO_PAI_B14
++    linha_token = f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\n" if origem == "env" else ""
++    dados = _rodar(
++        entrada, tmp_path, linha_token + "SENTINELA_FASE2=1\nSENTINELA_FASE3=1\n", runs=2,
++        injecoes={"putenv": "SENTINELA_FASE3"}, token_sentinela=sentinela, checar_filho_categoria=True,
++        env_extra={"AGENTDBA_WEB_TOKEN": _TOKEN_DO_PAI_B14} if origem == "pai" else None,
++    )
++    runs = dados["por_run"]
++    resumo = (f"categorias={[r['token_categoria'] for r in runs]}, final={dados['token_categoria']}, "
++              f"neto={dados['token_categoria_filho']}, excecoes={[r['excecoes'] for r in runs]}, "
++              f"disparos={dados['disparos']}")
++    assert dados["disparos"].get("putenv") is True, resumo
++    assert runs[0]["sentinela"] == "1", resumo  # a escrita parcial aconteceu (a 1ª sentinela entrou)
++    assert _com(runs[1]["excecoes"], MENSAGEM_FALHA_CARGA, MENSAGEM_REINICIE), resumo
++    for categoria in [r["token_categoria"] for r in runs] + [dados["token_categoria"], dados["token_categoria_filho"]]:
++        assert categoria in ("AUSENTE", "VAZIO"), resumo
++    assert sentinela not in dados["stdout_resto"] and sentinela not in dados["stderr"], resumo
++    assert not any(sentinela in m for m in dados["log_total"]), resumo
++    assert dados["leituras_reais"] == []
++
++
++@pytest.mark.parametrize("origem", ["env", "pai"])
++def test_b14_cli_tira_o_token_do_ambiente(origem, tmp_path):
++    """B14 (residual 6 do 1.11-b7; C026, DEC2): na CLI, com a carga "ok", o AGENTDBA_WEB_TOKEN vindo do .env
++    (proibido pelo OPERACAO) ou herdado do pai sai do ambiente e não chega a um neto. A CLI não usa a variável."""
++    sentinela = _TOKEN_DO_ENV_B14 if origem == "env" else _TOKEN_DO_PAI_B14
++    linha_token = f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\n" if origem == "env" else ""
++    dados = _rodar(
++        "cli", tmp_path, linha_token + "SENTINELA_FASE2=1\n", token_sentinela=sentinela,
++        checar_filho_categoria=True,
++        env_extra={"AGENTDBA_WEB_TOKEN": _TOKEN_DO_PAI_B14} if origem == "pai" else None,
++    )
++    run = dados["por_run"][0]
++    resumo = (f"categoria={run['token_categoria']}, final={dados['token_categoria']}, "
++              f"neto={dados['token_categoria_filho']}, excecoes={run['excecoes']}")
++    assert run["excecoes"] == [] and run["sentinela"] == "1", resumo  # a carga entregou o resto do .env
++    assert (run["token_categoria"], dados["token_categoria"], dados["token_categoria_filho"]) == (
++        "AUSENTE", "AUSENTE", "AUSENTE"), resumo
++    assert sentinela not in dados["stdout_resto"] and sentinela not in dados["stderr"], resumo
++    assert dados["leituras_reais"] == []
++
++
++@pytest.mark.parametrize("entrada", ["cli", "web"])
++def test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor(entrada, tmp_path):
++    """B14, efeito declarado do plano: com o marcador, um AGENTDBA_WEB_TOKEN no .env passa a ser "sombreado" e o
++    aviso B3 cita o nome da chave, nunca o valor; a variável não fica no ambiente."""
++    dados = _rodar(entrada, tmp_path, f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\nSENTINELA_FASE2=1\n",
++                   token_sentinela=_TOKEN_DO_ENV_B14)
++    run = dados["por_run"][0]
++    resumo = f"avisos={dados['avisos']}, excecoes={run['excecoes']}, final={dados['token_categoria']}"
++    assert run["excecoes"] == [] and run["sentinela"] == "1", resumo
++    sombreados = [a for a in dados["avisos"] if _PREFIXO_SOMBREADAS in a]
++    assert len(sombreados) == 1 and "AGENTDBA_WEB_TOKEN" in sombreados[0], resumo
++    saidas = ("\n".join(dados["log_total"]) + dados["stderr"] + dados["stdout_resto"]
++              + "".join(r["tela_texto"] for r in dados["por_run"]))
++    assert _TOKEN_DO_ENV_B14 not in saidas, "valor do token do .env vazou"
++    assert dados["token_categoria"] == "AUSENTE", resumo
++    assert dados["leituras_reais"] == []

@@ -1,0 +1,24 @@
+# Controle negativo do P1 (plano 1.11-b14-b18): copia git archive 9a6a907 + tests/test_carga_env_entrada.py novo; pytest -k b14
+# esperado: os 7 testes novos caem (residuais 5 e 6 do B7 reproduzidos)
+E           AssertionError: categorias=['SENTINELA', 'SENTINELA'], final=SENTINELA, neto=SENTINELA, excecoes=[['RuntimeError: Carga do .env falhou nesta subida (OSError); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], ['RuntimeError: Ca
+E           assert 'SENTINELA' in ('AUSENTE', 'VAZIO')
+E           AssertionError: categorias=['SENTINELA', 'SENTINELA'], final=SENTINELA, neto=SENTINELA, excecoes=[['Exception: Carga do .env falhou nesta subida (OSError); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], ['Exception: Carga do
+E           assert 'SENTINELA' in ('AUSENTE', 'VAZIO')
+E           AssertionError: categorias=['SENTINELA', 'SENTINELA'], final=SENTINELA, neto=SENTINELA, excecoes=[['RuntimeError: Carga do .env falhou nesta subida (OSError); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], ['RuntimeError: Ca
+E           assert 'SENTINELA' in ('AUSENTE', 'VAZIO')
+E       AssertionError: categoria=SENTINELA, final=SENTINELA, neto=SENTINELA, excecoes=[]
+E       assert ('SENTINELA',..., 'SENTINELA') == ('AUSENTE', '...E', 'AUSENTE')
+E       AssertionError: categoria=SENTINELA, final=SENTINELA, neto=SENTINELA, excecoes=[]
+E       assert ('SENTINELA',..., 'SENTINELA') == ('AUSENTE', '...E', 'AUSENTE')
+E       AssertionError: avisos=[], excecoes=[], final=SENTINELA
+E       assert (0 == 1)
+E       AssertionError: avisos=[], excecoes=[], final=AUSENTE
+E       assert (0 == 1)
+FAILED tests/test_carga_env_entrada.py::test_b14_carga_parcial_nao_deixa_o_token_no_ambiente[cli-env]
+FAILED tests/test_carga_env_entrada.py::test_b14_carga_parcial_nao_deixa_o_token_no_ambiente[web-env]
+FAILED tests/test_carga_env_entrada.py::test_b14_carga_parcial_nao_deixa_o_token_no_ambiente[cli-pai]
+FAILED tests/test_carga_env_entrada.py::test_b14_cli_tira_o_token_do_ambiente[env]
+FAILED tests/test_carga_env_entrada.py::test_b14_cli_tira_o_token_do_ambiente[pai]
+FAILED tests/test_carga_env_entrada.py::test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor[cli]
+FAILED tests/test_carga_env_entrada.py::test_b14_aviso_cita_o_nome_do_token_do_env_sem_o_valor[web]
+7 failed, 49 deselected, 13 warnings in 21.16s

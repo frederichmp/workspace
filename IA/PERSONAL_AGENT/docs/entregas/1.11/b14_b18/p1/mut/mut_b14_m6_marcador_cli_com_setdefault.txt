@@ -1,0 +1,41 @@
+...................................................F....                 [100%]
+================================== FAILURES ===================================
+________ test_b14_carga_parcial_nao_deixa_o_token_no_ambiente[cli-pai] ________
+
+entrada = 'cli', origem = 'pai'
+tmp_path = WindowsPath('<redigido L57>
+
+    @pytest.mark.parametrize("entrada,origem", [("cli", "env"), ("web", "env"), ("cli", "pai")])
+    def test_b14_carga_parcial_nao_deixa_o_token_no_ambiente(entrada, origem, tmp_path):
+        """B14 (residuais 5 e 6 do 1.11-b7): a carga para no meio depois de escrever parte do .env (escrita parcial,
+        fail-closed). Nenhum AGENTDBA_WEB_TOKEN vindo do .env, ou herdado do pai na CLI, fica no ambiente do processo nem
+        chega a um neto; sobra no máximo o marcador vazio."""
+        sentinela = _TOKEN_DO_ENV_B14 if origem == "env" else _TOKEN_DO_PAI_B14
+        linha_token = f"AGENTDBA_WEB_TOKEN={_TOKEN_DO_ENV_B14}\n" if origem == "env" else ""
+        dados = _rodar(
+            entrada, tmp_path, linha_token + "SENTINELA_FASE2=1\nSENTINELA_FASE3=1\n", runs=2,
+            injecoes={"putenv": "SENTINELA_FASE3"}, token_sentinela=sentinela, checar_filho_categoria=True,
+            env_extra={"AGENTDBA_WEB_TOKEN": _TOKEN_DO_PAI_B14} if origem == "pai" else None,
+        )
+        runs = dados["por_run"]
+        resumo = (f"categorias={[r['token_categoria'] for r in runs]}, final={dados['token_categoria']}, "
+                  f"neto={dados['token_categoria_filho']}, excecoes={[r['excecoes'] for r in runs]}, "
+                  f"disparos={dados['disparos']}")
+        assert dados["disparos"].get("putenv") is True, resumo
+        assert runs[0]["sentinela"] == "1", resumo  # a escrita parcial aconteceu (a 1ª sentinela entrou)
+        assert _com(runs[1]["excecoes"], MENSAGEM_FALHA_CARGA, MENSAGEM_REINICIE), resumo
+        for categoria in [r["token_categoria"] for r in runs] + [dados["token_categoria"], dados["token_categoria_filho"]]:
+>           assert categoria in ("AUSENTE", "VAZIO"), resumo
+E           AssertionError: categorias=['SENTINELA', 'SENTINELA'], final=SENTINELA, neto=SENTINELA, excecoes=[['RuntimeError: Carga do .env falhou nesta subida (OSError); nada do agente foi carregado. Corrija o .env e reinicie o processo.'], ['RuntimeError: Carga do .env falhou nesta subida (OSError); nada do agente foi carregado. Corrija o .env e reinicie o processo.']], disparos={'putenv': True}
+E           assert 'SENTINELA' in ('AUSENTE', 'VAZIO')
+
+tests\test_carga_env_entrada.py:960: AssertionError
+============================== warnings summary ===============================
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_carga_env_entrada.py::test_b14_carga_parcial_nao_deixa_o_token_no_ambiente[cli-pai]
+1 failed, 55 passed, 13 warnings in 194.39s (0:03:14)

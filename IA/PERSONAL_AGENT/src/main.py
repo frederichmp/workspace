@@ -26,6 +26,11 @@ for path_str in (str(ROOT_DIR), str(SRC_DIR)):
     if path_str not in sys.path:
         sys.path.insert(0, path_str)
 
+# Plano 1.11-b14-b18, B14 (C026, DEC1 e DEC2): a CLI não usa o AGENTDBA_WEB_TOKEN. O marcador vazio sobrescreve o
+# valor herdado do pai e impede que o do .env entre (o load_dotenv(override=False) pula a chave presente), inclusive
+# numa carga que falha no meio; o pop logo abaixo do bloco tira o marcador.
+os.environ["AGENTDBA_WEB_TOKEN"] = ""
+
 # >>> carga-env (texto idêntico em app.py e src/main.py; isolamento do .env, decisões em
 # docs/entregas/isolamento_env/decisao_fase3.md, P1, e docs/entregas/isolamento_env/fase4/decisao_fase4.md)
 # - Uma carga por processo, antes de qualquer import do projeto. O estado fica em sys (um por processo; sobrevive
@@ -119,6 +124,9 @@ if _ESTADO_DESTA_SUBIDA != "ok":
         "nada do agente foi carregado. Corrija o .env e reinicie o processo."
     )
 # <<< carga-env
+
+# Plano 1.11-b14-b18, B14 (C026, DEC2): nenhum AGENTDBA_WEB_TOKEN fica no ambiente da CLI nem chega aos filhos.
+os.environ.pop("AGENTDBA_WEB_TOKEN", None)
 
 # Configuração do Log de Auditoria (Formato: YYYY-MM-DD HH:MM:SS | INFO | Mensagem)
 LOG_FILE_ROOT = ROOT_DIR / "auditoria_oracle.log"

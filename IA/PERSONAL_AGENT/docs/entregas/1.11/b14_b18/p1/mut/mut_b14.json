@@ -1,0 +1,20 @@
+[
+  {"nome": "m1_marcador_app_removido", "alvo": "app.py",
+   "de": "os.environ[_VARIAVEL_TOKEN_WEB] = \"\"", "para": "pass  # m1"},
+  {"nome": "m2_marcador_cli_removido", "alvo": "src/main.py",
+   "de": "os.environ[\"AGENTDBA_WEB_TOKEN\"] = \"\"", "para": "pass  # m2"},
+  {"nome": "m3_pop_cli_removido", "alvo": "src/main.py",
+   "de": "os.environ.pop(\"AGENTDBA_WEB_TOKEN\", None)", "para": "pass  # m3"},
+  {"nome": "m4_marcador_app_depois_do_bloco", "alvo": "app.py",
+   "trocas": [
+     {"de": "os.environ[_VARIAVEL_TOKEN_WEB] = \"\"", "para": "pass  # m4"},
+     {"de": "\nos.environ.pop(_VARIAVEL_TOKEN_WEB, None)", "para": "\nos.environ[_VARIAVEL_TOKEN_WEB] = \"\"\nos.environ.pop(_VARIAVEL_TOKEN_WEB, None)"}
+   ]},
+  {"nome": "m5_marcador_app_antes_da_leitura_do_token", "alvo": "app.py",
+   "trocas": [
+     {"de": "os.environ[_VARIAVEL_TOKEN_WEB] = \"\"", "para": "pass  # m5"},
+     {"de": "with _ENTRADA_WEB[\"lock\"]:", "para": "os.environ[_VARIAVEL_TOKEN_WEB] = \"\"\nwith _ENTRADA_WEB[\"lock\"]:"}
+   ]},
+  {"nome": "m6_marcador_cli_com_setdefault", "alvo": "src/main.py",
+   "de": "os.environ[\"AGENTDBA_WEB_TOKEN\"] = \"\"", "para": "os.environ.setdefault(\"AGENTDBA_WEB_TOKEN\", \"\")"}
+]

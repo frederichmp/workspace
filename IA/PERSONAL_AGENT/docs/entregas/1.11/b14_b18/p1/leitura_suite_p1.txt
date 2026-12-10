@@ -1,0 +1,5 @@
+Suite completa do P1 (plano 1.11-b14-b18) pela regra do PROCESSO §3
+sentinela livre antes do disparo (pytest_p1.rc ausente); ORACLE_SANDBOX ausente no shell
+disparo: 03:04:41
+.rc: 03:11:07 (depois do disparo), conteudo 0
+resumo: 2419 passed, 32 skipped em 383,70 s (baseline 2412/32 + 7 novos)
