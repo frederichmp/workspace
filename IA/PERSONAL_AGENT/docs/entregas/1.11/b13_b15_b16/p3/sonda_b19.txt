@@ -1,0 +1,13 @@
+A1a seguranca LIVRE 
+A1b seguranca LIVRE 
+A1c seguranca LIVRE 
+A2 seguranca LIVRE 
+A3a seguranca LIVRE 
+A3b seguranca LIVRE 
+A4-verif verificador LIVRE 
+A4-segur seguranca LIVRE 
+A4-mecan mecanico LIVRE 
+A5 seguranca LIVRE 
+FORA verificador LIVRE 
+CTL1 seguranca LIVRE 
+CTL2 seguranca LIVRE 

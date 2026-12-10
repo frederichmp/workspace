@@ -1,0 +1,126 @@
+........................................................................ [  8%]
+....................................................F................... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 69%]
+........................................................................ [ 78%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+....................................                                     [100%]
+================================== FAILURES ===================================
+_______ test_comandos_bloqueados[grep -rn ORACLE ../PERSONAL_AGENT-R2] ________
+
+comando = 'grep -rn ORACLE ../PERSONAL_AGENT', regra = 'R2'
+
+    @pytest.mark.parametrize("comando, regra", [
+        ("git commit -m x", "R1"),
+        ("git add -- a.py", "R1"),
+        ("git stage a.py", "R1"),
+        ("cd x && git stash list", "R1"),
+        ("git -C \"/c/x y\" reset --hard", "R1"),
+        ("git -c core.x=y push", "R1"),
+        ("git -c \"user.name=a b\" commit -m x", "R1"),
+        ("git --git-dir .git commit -m x", "R1"),
+        ("git --work-tree /x commit -m x", "R1"),
+        ("Git commit -m x", "R1"),
+        ("git branch -D velho", "R1"),
+        ("git branch novo", "R1"),
+        ("git config user.name x", "R1"),
+        ("git checkout -- a.py", "R1"),
+        ("git bisect start", "R1"),
+        ("git update-index --assume-unchanged a.py", "R1"),
+        ("git remote add origem url", "R1"),
+        ("git hash-object -w a.py", "R1"),
+        ("git symbolic-ref HEAD refs/heads/x", "R1"),
+        ("git $SUB", "R1"),
+        ("git ci -m x", "R1"),
+        ("git worktree list", "R1"),
+        ("git notes list", "R1"),
+        ("git grep --no-index ORACLE .", "R1"),
+        ("git diff --no-index a.txt b.txt", "R1"),
+        ("git reflog expire --all", "R1"),
+        ("git lfs ls-files", "R1"),
+        ("git grep --untracked --no-exclude PADRAO", "R1"),
+        ("git grep --no-ind PADRAO", "R1"),
+        ("git grep --no-exclude-standard PADRAO", "R1"),
+        ("git --git-dir=/x -c grep.fallbackToNoIndex=true grep -n PADRAO", "R1"),
+        ("git symbolic-ref -qd HEAD", "R1"),
+        ("git symbolic-ref --del HEAD", "R1"),
+        ("git remote -v add x URL", "R1"),
+        ("git remote --verbose set-url origin URL", "R1"),
+        ("git reflog drop --all", "R1"),
+        ("git reflog write HEAD a b msg", "R1"),
+        ("git hash-object -wt blob a.py", "R1"),
+        ("git --attr-source status commit -m x", "R1"),
+        ("echo commit -m x | xargs git", "R1"),
+        ("git -c core.pager=less log", "R1"),
+        ("git --config-env=core.pager=VAR log", "R1"),
+        ("git -cfoo=bar status", "R1"),
+        ("git --exec-path=/x status", "R1"),
+        ("git grep -Ocat ORACLE", "R1"),
+        ("git grep -iO ORACLE", "R1"),
+        ("git diff --output=x.txt", "R1"),
+        ("git log --outp=x.txt", "R1"),
+        ("GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=grep.fallbackToNoIndex GIT_CONFIG_VALUE_0=true git --git-dir=/nao/existe "
+         "grep -n X", "R1"),
+        ("GIT_CONFIG_PARAMETERS=\"'grep.fallbacktonoindex'='true'\" git grep X", "R1"),
+        ("$env:GIT_CONFIG_COUNT = 1; git status", "R1"),
+        ("git config --get user.name --add a.b c", "R1"),
+        ("git config set a.b c --get", "R1"),
+        ("git config --get user.name --un", "R1"),
+        ("R=\"$(git commit -m x)\"", "R1"),
+        ("\"C:/Program Files/Git/cmd/git.exe\" commit -m x", "R1"),
+        ("cat .env", "R2"),
+        ("cat .env.local", "R2"),
+        ("cat .env.", "R2"),
+        ("type .\\.env", "R2"),
+        ("Get-Content C:\\proj\\.env", "R2"),
+        ("python -c \"open('.env').read()\"", "R2"),
+        ("python -m dotenv list", "R2"),
+        ("dotenv get CHAVE", "R2"),
+        ("python -c \"from dotenv import dotenv_values; dotenv_values()\"", "R2"),
+        ("python -c \"from dotenv import load_dotenv; load_dotenv(override=True)\"", "R2"),
+        ("python -mdotenv list", "R2"),
+        ("echo \"x\n# \" ; git commit -m y", "R1"),
+        ("echo a\\\n#x; git commit -m y", "R1"),
+        ("echo a`\n#x; cat .env", "R2"),
+        ("echo \"a \\\" # \" ; cat .env", "R2"),
+        ("grep -rn X `pwd`", "R2"),
+        ("grep -rn X \"$(pwd)\"", "R2"),
+        ("grep -rn X /c", "R2"),
+        ("grep -rn ORACLE .", "R2"),
+        ("grep -r ORACLE", "R2"),
+        (f"grep -rn ORACLE \"{CWD}\"", "R2"),
+        (f"grep -rn ORACLE \"{RAIZ_GIT_BASH}\"", "R2"),
+        ("grep -rn ORACLE ../PERSONAL_AGENT", "R2"),
+        ("grep -rn ORACLE \"$P\"", "R2"),
+        ("findstr /s /i chave *.*", "R2"),
+        ("Get-ChildItem -Recurse | Select-String ORACLE", "R2"),
+        ("rg --hidden ORACLE", "R2"),
+        ("ORACLE_SANDBOX=1 python -m pytest -q", "R3"),
+        ("oracle_sandbox=1 python -m pytest -q", "R3"),
+        ("export ORACLE_SANDBOX=1", "R3"),
+        ("$env:ORACLE_SANDBOX = '1'", "R3"),
+        ("$env:oracle_sandbox = '1'", "R3"),
+        ("Set-Item Env:ORACLE_SANDBOX 1", "R3"),
+        ("setx ORACLE_SANDBOX 1", "R3"),
+        ("python -c \"import os; " + ENV1 + "\"", "R3"),
+    ])
+    def test_comandos_bloqueados(comando, regra):
+        bloqueia, motivo = _decide("mecanico", "Bash", command=comando)
+>       assert bloqueia
+E       assert False
+
+tests\test_guarda_agentes.py:181: AssertionError
+============================== warnings summary ===============================
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_guarda_agentes.py::test_comandos_bloqueados[grep -rn ORACLE ../PERSONAL_AGENT-R2]
+1 failed, 827 passed, 13 warnings in 3.80s

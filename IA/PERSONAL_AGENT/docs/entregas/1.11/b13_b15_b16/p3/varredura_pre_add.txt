@@ -1,0 +1,27 @@
+Varredura dirigida antes do git add (1.11-b7)
+Categorias: usuario, maquina, organizacao, aprovador, email, credencial, ip (fora 127.0.0.1 e 0.0.0.0), valor_conhecido (0 valores)
+Arquivos varridos: b13_p3.diff, test_guarda_papeis.py, conferencia_p3.md, conferencia_p3_reconf.md, conferencia_p3_reconf2.md, controle_antigo_base_pura.txt, controle_antigo_editado.txt, controle_negativo_papeis.txt, diff_p3.diff, hash_fiacao_antes_c7.txt, hash_fiacao_antes_p3.txt, hash_fiacao_antes_reconf.txt, hash_fiacao_antes_reconf2.txt, hash_fiacao_depois_c7.txt, hash_fiacao_depois_pv1.txt, hash_fiacao_depois_reconf.txt, hash_fiacao_depois_reconf2.txt, leitura_suite_p3.txt, mut_r6.json, mut_r6.md, pv1.md, pytest_p3.rc, pytest_p3.txt, sonda_b19.py, sonda_b19.txt, sonda_c7_antes.txt, sonda_g1g2.py, sonda_g1g2_antes.txt, sonda_g1g2_depois.txt
+ACHADO email diff_p3.diff:437
+ACHADO email diff_p3.diff:475
+ACHADO email diff_p3.diff:493
+ACHADO email diff_p3.diff:525
+ACHADO email diff_p3.diff:530
+ACHADO email diff_p3.diff:548
+ACHADO email diff_p3.diff:553
+ACHADO email diff_p3.diff:576
+ACHADO email diff_p3.diff:581
+ACHADO email diff_p3.diff:601
+ACHADO email diff_p3.diff:612
+ACHADO email diff_p3.diff:631
+ACHADO email diff_p3.diff:645
+ACHADO email diff_p3.diff:655
+ACHADO email diff_p3.diff:656
+ACHADO email diff_p3.diff:677
+ACHADO email diff_p3.diff:735
+ACHADO email diff_p3.diff:736
+ACHADO email diff_p3.diff:742
+ACHADO email diff_p3.diff:754
+ACHADO email diff_p3.diff:785
+Resultado: 21 achado(s)
+
+Conferência da sessão principal: os 21 achados "email" são falso positivo. As 21 linhas são todas "+@pytest.mark.parametrize(" do teste novo dentro do diff_p3.diff: o "+" do diff junto do "@pytest.mark" casa com a regex de e-mail. O mesmo arquivo varrido inteiro (test_guarda_papeis.py) saiu sem achado. Nenhum valor real.

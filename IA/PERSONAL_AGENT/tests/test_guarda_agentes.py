@@ -64,7 +64,6 @@ COMANDOS_LIBERADOS = [
     "git grep -n 'override=True' -- 'src/*.py' app.py 'tools/*.py'                    # recarga do .env",
     "git status  # depois: git commit",
     "R=\"$(git rev-parse --show-toplevel)\"",
-    "env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider",
     "python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --previsto 'docs/entregas/x/*'",
     "python -I tools/controle_mutacao.py --tarefa t --rotulo r --alvo tools/x.py --teste tests/test_x.py",
     "grep -rn ORACLE src/",
@@ -474,6 +473,9 @@ if gs.os.path.realpath(str(_RAIZ)).lower().startswith(gs.os.path.realpath(T).low
     T = str(Path(_RAIZ.anchor) / "guarda_temp_teste")
 TL = gs.os.path.realpath(T)
 E = "docs/entregas/t"
+# C020 DEC1: veículo dos casos do verificador que rodavam pytest direto (o R6a o barra; os 8 comandos originais estão
+# em tests/test_guarda_papeis.py como BLOQUEADO R6). Muda só o veículo; perfil, redirecionamento e destino ficam.
+V = "python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --previsto 'docs/entregas/x/*'"
 AMB = {"TEMP": T, "TMP": T}
 
 
@@ -484,14 +486,14 @@ def _sh(perfil, comando, ferramenta="Bash", **kw):
 SHELL_LIBERADOS = [
     ("verificador", "Bash", f"echo x > {E}/a.txt"),                                         # L1
     ("verificador", "Bash", f"cmd >> {E}/a.txt 2>&1"),                                      # L2
-    ("verificador", "Bash", "python -m pytest -q > /dev/null 2>&1"),                        # L3
+    ("verificador", "Bash", f"{V} > /dev/null 2>&1"),                                       # L3 (C020 DEC1)
     ("verificador", "Bash", "ls >&2"),                                                      # L4
     ("verificador", "Bash", f"mkdir -p {E}"),                                               # L5
     ("verificador", "Bash", f"S=\"{T}/sonda\"; mkdir -p \"$S\" && cat > \"$S/x.py\" <<'EOF'\n"
                             "if a > 0:\n    print(\"it's\")\nEOF"),                         # L6
     ("verificador", "Bash", f"O={E}/out.txt; git status > $O"),                             # L7
-    ("verificador", "Bash", f"cd \"{CWD}\" && env -u ORACLE_SANDBOX python -m pytest -q > {E}/p.txt 2>&1"),  # L8
-    ("verificador", "Bash", f"cd \"{CWD}\"; python -m pytest -q > {E}/p.txt 2>&1"),         # L8b
+    ("verificador", "Bash", f"cd \"{CWD}\" && env -u ORACLE_SANDBOX {V} > {E}/p.txt 2>&1"),  # L8 (C020 DEC1)
+    ("verificador", "Bash", f"cd \"{CWD}\"; {V} > {E}/p.txt 2>&1"),                        # L8b (C020 DEC1)
     ("verificador", "Bash", f"rm -rf \"{T}/iso\""),                                         # L9
     ("verificador", "Bash", f"git diff | tee {E}/d.diff"),                                  # L10
     ("verificador", "Bash", f"sed -i 's/a/b/' {E}/v.md"),                                   # L11
@@ -531,15 +533,15 @@ SHELL_LIBERADOS = [
     ("verificador", "Bash", f"bash -c \"echo x > {E}/a.txt\""),
     ("verificador", "Bash", "powershell -NoProfile -Command \"Test-Path 'C:\\AgentDBA'\""),
     ("verificador", "PowerShell", f"Set-Location -LiteralPath '{CWD}'\n$out = '{E}/p.txt'\n"
-                                  f"python -m pytest 2>&1 | Out-File -FilePath $out -Encoding utf8"),
+                                  f"{V} 2>&1 | Out-File -FilePath $out -Encoding utf8"),  # C020 DEC1
     ("verificador", "PowerShell", "\"n: $((@($(@((Get-Item 'HKCU:\\Environment').Property)))).Count)\""),
     # Não regressão das correções da conferência do passo 5.
     ("seguranca", "PowerShell", "Set-Location docs | Out-Null; Set-Content entregas/t/conferencia_x.md x"),
-    ("verificador", "Bash", f"time python -m pytest -q > {E}/p.txt"),
+    ("verificador", "Bash", f"time {V} > {E}/p.txt"),  # C020 DEC1
     ("verificador", "PowerShell", f"$n = (Get-Content {E}/a.txt | Measure-Object).Count"),
     ("verificador", "PowerShell", f"Out-File -FilePath {E}/a.txt -InputObject x -Encoding utf8 -NoNewline"),
     # Não regressão do passo 5c.
-    ("verificador", "Bash", f"timeout 600 python -m pytest -q > {E}/p.txt 2>&1"),
+    ("verificador", "Bash", f"timeout 600 {V} > {E}/p.txt 2>&1"),  # C020 DEC1
     ("verificador", "Bash", f"robocopy src {E} //E //NJH"),
     ("verificador", "PowerShell", f"robocopy src {E} /E /NJH /LOG:{E}/robo.txt"),
     ("verificador", "Bash", f"cd docs && echo x > entregas/t/a.txt"),
@@ -548,7 +550,7 @@ SHELL_LIBERADOS = [
     # Não regressão da conferência do passo 5c (F2, F3) e falsos positivos O1 criados pelo 5c.
     ("verificador", "Bash", "cd docs &&\necho x > entregas/t/a.txt"),
     ("verificador", "PowerShell", f"robocopy src {E} /E /LOG:$env:TEMP\\robo.txt"),
-    ("verificador", "Bash", f"timeout 600 python -m pytest -q -k guarda > {E}/p.txt 2>&1"),
+    ("verificador", "Bash", f"timeout 600 {V} -k guarda > {E}/p.txt 2>&1"),  # C020 DEC1 (o -k guarda fica)
     ("verificador", "Bash", f"timeout 60 grep -i foo src/x.py > {E}/g.txt"),
 ]
 

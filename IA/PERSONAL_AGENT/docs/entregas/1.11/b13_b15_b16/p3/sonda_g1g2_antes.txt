@@ -1,0 +1,10 @@
+G1a seguranca LIVRE 
+G1b seguranca LIVRE 
+G1c seguranca LIVRE 
+G1d seguranca LIVRE 
+G1e seguranca LIVRE 
+G2a verificador LIVRE 
+G2b mecanico LIVRE 
+G2c seguranca LIVRE 
+CTL1 seguranca LIVRE 
+CTL2 seguranca LIVRE 

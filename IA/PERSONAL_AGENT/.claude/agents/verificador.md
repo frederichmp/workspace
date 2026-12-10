@@ -35,7 +35,7 @@ O C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual
    - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo. Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o script.
 3. Nada além do pedido. O Bash já começa na raiz do projeto: sem `cd`. Teto: cerca de 15 chamadas de ferramenta; chegou nele, devolva NÃO VERIFICADO com o que faltou. O corte rígido é o `maxTurns` (30).
 4. Antes de dar FALHA por um critério do plano, confira se outro trecho do plano o contradiz (ex.: campo que o próprio plano omite). Se contradizer, informe "critério ambíguo" com os dois `arquivo:linha`, sem decidir.
-5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.
+5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5), e barra o pytest fora do `tools/verificacao_padrao.py` (R6). Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell. Bloqueio é PARE: informe, não contorne.
 
 ## Pare e informe, sem rodar de novo, quando
 - o script sair com código 2 (PARE ou NÃO VERIFICADO), salvo o segundo plano do disparo, ou o `<rotulo>.md` da leitura trouxer PARE ou NÃO VERIFICADO: copie a linha do motivo;

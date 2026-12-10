@@ -1,0 +1,5 @@
+Leitura da suite do P3 pela regra do §3
+disparo: 2026-12-09 22:00:38
+pytest_p3.rc: mtime 2026-12-09 22:09:27, conteudo '0'
+pytest_p3.txt: mtime 2026-12-09 22:09:26
+resumo: 2412 passed, 32 skipped, 16 warnings in 525.61s (0:08:45)

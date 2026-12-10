@@ -1,0 +1,788 @@
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+index eca26df..fa51366 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/mecanico.md
+@@ -55,6 +55,7 @@ Outra lição, só se o pedido citar: `Grep -n "L<n>\." docs/PROCESSO.md`.
+ - Só o arquivo ou o teste do passo, com os arquivos de teste explícitos no comando, em primeiro plano e com timeout declarado de até 600000; nunca em segundo plano, Monitor ou `sleep`.
+ - A suíte completa não é sua: não a rode. No retorno, escreva "suíte pendente"; quem a roda é a sessão principal (`docs/PROCESSO.md` §3, "Suíte completa").
+ - Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider tests/<arquivo>`
++- O guarda (R6) aceita só arquivos de `tests/` existentes e as flags `-q`, `-rs`, `-rf`, `-x`, `-v`, `-vv`, `-k`, `--tb=`, `--durations=` e `-p no:<plugin>`; barra pytest sem arquivo, diretório, `-m`, `--version` e `--pyargs`. Bloqueio é PARE.
+ - Skipped abaixo do baseline: PARE na hora, não rode de novo e informe (possível execução em sandbox).
+ - pytest que não roda (ex.: DLL do oracledb bloqueada) é "não verificado", nunca "passou".
+ 
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/seguranca.md b/IA/PERSONAL_AGENT/.claude/agents/seguranca.md
+index 525e1a6..8f30aaa 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/seguranca.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/seguranca.md
+@@ -21,6 +21,8 @@ Você decide e confere a segurança do PERSONAL_AGENT: agente DBA que encerra se
+ - Pelo shell, grava só nesses arquivos ou na pasta temporária (scratchpad). O destino precisa ser literal ou de variável atribuída com valor literal no começo do comando. O Write não grava no scratchpad.
+ - Nunca edita código, testes, `db/`, `registry/`, `docs/plans/` nem o `docs/GOVERNANCA_LOG.md`.
+ - Não conecta ao Oracle e não roda pytest com `ORACLE_SANDBOX`.
++- Pytest só para corroborar, nesta forma: `env -u ORACLE_SANDBOX <interpretador por caminho completo> -m pytest -q tests/<arquivo>.py[::<nó>]`, com um ou mais arquivos de `tests/` explícitos e só as flags `-q`, `-rs`, `-rf`, `-x`, `-v`, `-vv`, `-k`, `--tb=`, `--durations=` e `-p no:<plugin>`. Nunca o `tools/verificacao_padrao.py` nem a suíte completa. O resultado de pytest do seguranca é corroboração; o [C] da suíte continua vindo da sessão principal. O guarda barra o resto (R6): bloqueio é PARE.
++- Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell.
+ 
+ ## Método
+ 1. Leia o pedido e só o trecho citado do plano (`Grep -n` e `Read` com `offset`/`limit`). Para saber se um arquivo é do §2: `Grep` dele em `docs/PROCESSO.md`.
+diff --git a/IA/PERSONAL_AGENT/.claude/agents/verificador.md b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+index 2a3c900..10b728d 100644
+--- a/IA/PERSONAL_AGENT/.claude/agents/verificador.md
++++ b/IA/PERSONAL_AGENT/.claude/agents/verificador.md
+@@ -35,7 +35,7 @@ O C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual
+    - Faz as checagens próprias do plano (seção "Verificação" de `docs/plans/<tarefa>.md`, lida por `Grep -n` e `Read` do trecho), juntas num só comando, com a saída em arquivo. Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o script.
+ 3. Nada além do pedido. O Bash já começa na raiz do projeto: sem `cd`. Teto: cerca de 15 chamadas de ferramenta; chegou nele, devolva NÃO VERIFICADO com o que faltou. O corte rígido é o `maxTurns` (30).
+ 4. Antes de dar FALHA por um critério do plano, confira se outro trecho do plano o contradiz (ex.: campo que o próprio plano omite). Se contradizer, informe "critério ambíguo" com os dois `arquivo:linha`, sem decidir.
+-5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5). Bloqueio é PARE: informe, não contorne.
++5. O guarda (hook) bloqueia git fora da lista de leitura, o conteúdo do `.env`, `ORACLE_SANDBOX=1`, a gravação fora de `docs/entregas/` e da pasta temporária (R4: Write, Edit e shell) e a gravação na fiação (R5), e barra o pytest fora do `tools/verificacao_padrao.py` (R6). Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell. Bloqueio é PARE: informe, não contorne.
+ 
+ ## Pare e informe, sem rodar de novo, quando
+ - o script sair com código 2 (PARE ou NÃO VERIFICADO), salvo o segundo plano do disparo, ou o `<rotulo>.md` da leitura trouxer PARE ou NÃO VERIFICADO: copie a linha do motivo;
+diff --git a/IA/PERSONAL_AGENT/tests/test_guarda_agentes.py b/IA/PERSONAL_AGENT/tests/test_guarda_agentes.py
+index 9bceaa5..5305eea 100644
+--- a/IA/PERSONAL_AGENT/tests/test_guarda_agentes.py
++++ b/IA/PERSONAL_AGENT/tests/test_guarda_agentes.py
+@@ -64,7 +64,6 @@ COMANDOS_LIBERADOS = [
+     "git grep -n 'override=True' -- 'src/*.py' app.py 'tools/*.py'                    # recarga do .env",
+     "git status  # depois: git commit",
+     "R=\"$(git rev-parse --show-toplevel)\"",
+-    "env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider",
+     "python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --previsto 'docs/entregas/x/*'",
+     "python -I tools/controle_mutacao.py --tarefa t --rotulo r --alvo tools/x.py --teste tests/test_x.py",
+     "grep -rn ORACLE src/",
+@@ -474,6 +473,9 @@ if gs.os.path.realpath(str(_RAIZ)).lower().startswith(gs.os.path.realpath(T).low
+     T = str(Path(_RAIZ.anchor) / "guarda_temp_teste")
+ TL = gs.os.path.realpath(T)
+ E = "docs/entregas/t"
++# C020 DEC1: veículo dos casos do verificador que rodavam pytest direto (o R6a o barra; os 8 comandos originais estão
++# em tests/test_guarda_papeis.py como BLOQUEADO R6). Muda só o veículo; perfil, redirecionamento e destino ficam.
++V = "python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --previsto 'docs/entregas/x/*'"
+ AMB = {"TEMP": T, "TMP": T}
+ 
+ 
+@@ -484,14 +486,14 @@ def _sh(perfil, comando, ferramenta="Bash", **kw):
+ SHELL_LIBERADOS = [
+     ("verificador", "Bash", f"echo x > {E}/a.txt"),                                         # L1
+     ("verificador", "Bash", f"cmd >> {E}/a.txt 2>&1"),                                      # L2
+-    ("verificador", "Bash", "python -m pytest -q > /dev/null 2>&1"),                        # L3
++    ("verificador", "Bash", f"{V} > /dev/null 2>&1"),                                       # L3 (C020 DEC1)
+     ("verificador", "Bash", "ls >&2"),                                                      # L4
+     ("verificador", "Bash", f"mkdir -p {E}"),                                               # L5
+     ("verificador", "Bash", f"S=\"{T}/sonda\"; mkdir -p \"$S\" && cat > \"$S/x.py\" <<'EOF'\n"
+                             "if a > 0:\n    print(\"it's\")\nEOF"),                         # L6
+     ("verificador", "Bash", f"O={E}/out.txt; git status > $O"),                             # L7
+-    ("verificador", "Bash", f"cd \"{CWD}\" && env -u ORACLE_SANDBOX python -m pytest -q > {E}/p.txt 2>&1"),  # L8
+-    ("verificador", "Bash", f"cd \"{CWD}\"; python -m pytest -q > {E}/p.txt 2>&1"),         # L8b
++    ("verificador", "Bash", f"cd \"{CWD}\" && env -u ORACLE_SANDBOX {V} > {E}/p.txt 2>&1"),  # L8 (C020 DEC1)
++    ("verificador", "Bash", f"cd \"{CWD}\"; {V} > {E}/p.txt 2>&1"),                        # L8b (C020 DEC1)
+     ("verificador", "Bash", f"rm -rf \"{T}/iso\""),                                         # L9
+     ("verificador", "Bash", f"git diff | tee {E}/d.diff"),                                  # L10
+     ("verificador", "Bash", f"sed -i 's/a/b/' {E}/v.md"),                                   # L11
+@@ -531,15 +533,15 @@ SHELL_LIBERADOS = [
+     ("verificador", "Bash", f"bash -c \"echo x > {E}/a.txt\""),
+     ("verificador", "Bash", "powershell -NoProfile -Command \"Test-Path 'C:\\AgentDBA'\""),
+     ("verificador", "PowerShell", f"Set-Location -LiteralPath '{CWD}'\n$out = '{E}/p.txt'\n"
+-                                  f"python -m pytest 2>&1 | Out-File -FilePath $out -Encoding utf8"),
++                                  f"{V} 2>&1 | Out-File -FilePath $out -Encoding utf8"),  # C020 DEC1
+     ("verificador", "PowerShell", "\"n: $((@($(@((Get-Item 'HKCU:\\Environment').Property)))).Count)\""),
+     # Não regressão das correções da conferência do passo 5.
+     ("seguranca", "PowerShell", "Set-Location docs | Out-Null; Set-Content entregas/t/conferencia_x.md x"),
+-    ("verificador", "Bash", f"time python -m pytest -q > {E}/p.txt"),
++    ("verificador", "Bash", f"time {V} > {E}/p.txt"),  # C020 DEC1
+     ("verificador", "PowerShell", f"$n = (Get-Content {E}/a.txt | Measure-Object).Count"),
+     ("verificador", "PowerShell", f"Out-File -FilePath {E}/a.txt -InputObject x -Encoding utf8 -NoNewline"),
+     # Não regressão do passo 5c.
+-    ("verificador", "Bash", f"timeout 600 python -m pytest -q > {E}/p.txt 2>&1"),
++    ("verificador", "Bash", f"timeout 600 {V} > {E}/p.txt 2>&1"),  # C020 DEC1
+     ("verificador", "Bash", f"robocopy src {E} //E //NJH"),
+     ("verificador", "PowerShell", f"robocopy src {E} /E /NJH /LOG:{E}/robo.txt"),
+     ("verificador", "Bash", f"cd docs && echo x > entregas/t/a.txt"),
+@@ -548,7 +550,7 @@ SHELL_LIBERADOS = [
+     # Não regressão da conferência do passo 5c (F2, F3) e falsos positivos O1 criados pelo 5c.
+     ("verificador", "Bash", "cd docs &&\necho x > entregas/t/a.txt"),
+     ("verificador", "PowerShell", f"robocopy src {E} /E /LOG:$env:TEMP\\robo.txt"),
+-    ("verificador", "Bash", f"timeout 600 python -m pytest -q -k guarda > {E}/p.txt 2>&1"),
++    ("verificador", "Bash", f"timeout 600 {V} -k guarda > {E}/p.txt 2>&1"),  # C020 DEC1 (o -k guarda fica)
+     ("verificador", "Bash", f"timeout 60 grep -i foo src/x.py > {E}/g.txt"),
+ ]
+ 
+diff --git a/IA/PERSONAL_AGENT/tools/guarda_agentes.py b/IA/PERSONAL_AGENT/tools/guarda_agentes.py
+index 30affff..ea0ce17 100644
+--- a/IA/PERSONAL_AGENT/tools/guarda_agentes.py
++++ b/IA/PERSONAL_AGENT/tools/guarda_agentes.py
+@@ -8,7 +8,15 @@ inválida ou erro interno também saem com 2. No frontmatter, `onFailure: block`
+ falha do próprio hook. Regras do CLAUDE.md: R1 git fora da lista de liberação (só leitura, também
+ nas opções e sem configuração injetada); R2 conteúdo do .env; R3 ORACLE_SANDBOX=1; R4 onde o
+ verificador e o seguranca gravam (Write, Edit e, desde o guarda-r4-r5, Bash e PowerShell); R5 nenhum perfil
+-grava na fiação do guarda (.claude/, este arquivo e o interpretador do hook), checado antes do R4. No shell,
++grava na fiação do guarda (.claude/, este arquivo e o interpretador do hook), checado antes do R4; R6 pytest
++por perfil (plano 1.11-b13-b15-b16, B16): no verificador nenhum pytest direto (a suíte dele só roda dentro do
++tools/verificacao_padrao.py); no seguranca nem o script nem pytest fora da forma fechada (interpretador por
++caminho completo, `env -u ORACLE_SANDBOX`, arquivos tests/*.py explícitos e flags da allowlist); no mecanico,
++pytest só com arquivos tests/*.py explícitos e flags da allowlist. Pytest aninhado em shell, em `-c` ou lido
++do stdin é bloqueado nos três, assim como a atribuição de PYTEST_* no comando (C021, AJ1 a). Residuais do R6
++(C021, DEC1 b e DEC3): o pytest chamado de dentro de um script Python (N1); a palavra pytest escondida por
++aspas, barra invertida, crase ou variável (F1, evasão deliberada), e o nome verificacao_padrao escondido do
++mesmo jeito (C022, DEC1); PYTEST_* herdado do ambiente da sessão. No shell,
+ gravação por interpretador (python -c, script), programa que grava por opção própria fora da lista e, no
+ mecanico, destino não resolvido sem citar a fiação são residuais aceitos (N1, N6). É guarda contra acidente, não sandbox: subprocesso, glob sem
+ recursão no PowerShell, nome 8.3, link simbólico, archive -o, HOME com .gitconfig próprio, GIT_CONFIG
+@@ -1540,6 +1548,232 @@ def r4_no_shell(perfil, destinos, falha, cwd, raiz, temp):
+     return None
+ 
+ 
++# ---------- R6, pytest por perfil (plano 1.11-b13-b15-b16, P3; C017 DEC2 e A5; C018 DEC2; C019 DEC1 e DEC2) ----------
++
++# Menção a pytest: palavra solta, `-mpytest`, `pytest.exe`, `pytest.__main__`, `_pytest`; não casa `pytest_p1.txt`,
++# `test_pytest_x.py` nem arquivo de dados/configuração (`pytest.ini`, `pytest.txt`, `pytest.rc`...).
++RE_PALAVRA_PYTEST = re.compile(r"(?:(?<![\w.-])|(?<=-m))_?(?:py\.test|pytest)(?![\w-])"
++                               r"(?!\.(?:ini|cfg|toml|txt|rc|md|log|json|xml|csv)\b)", re.IGNORECASE)
++RE_MENCIONA_PYTEST = re.compile(r"py\.?test", re.IGNORECASE)  # filtro de entrada largo: só decide se analisa
++RE_ARQUIVO_PYTEST = re.compile(r"py\.?test[\w.-]*\.(?:py|pyz|pyw|exe|cmd|bat|ps1)$", re.IGNORECASE)
++RE_MODULO_PYTEST = re.compile(r"(?:_?pytest|py\.test)(?:\..*)?", re.IGNORECASE)
++RE_DURACAO = re.compile(r"\d+(?:\.\d+)?[sm]?")  # C020, AJ1: `timeout <n>`, `<n>s` ou `<n>m`, sem opção
++# Comando que só lê, lista ou busca texto: "pytest" como argumento dele não é execução.
++SO_TEXTO = frozenset(("grep", "egrep", "fgrep", "rg", "findstr", "select-string", "sls", "echo", "printf",
++                      "write-output", "write-host", "cat", "type", "get-content", "gc", "head", "tail", "less", "more",
++                      "wc", "measure-object", "git", "ls", "dir", "stat", "get-item", "gi", "get-childitem", "gci",
++                      "test-path", "get-filehash", "sha256sum", "md5sum"))
++# Executa texto recebido por argumento ou pelo stdin.
++EXECUTA_TEXTO = SHELLS | PWSH | frozenset(("cmd", "wsl", "iex", "invoke-expression", "start-process", "saps",
++                                           "start", "xargs"))
++RE_NOME_INTERPRETADOR = re.compile(r"^(?:python|pythonw|py|pyw)(?:\d[\d.]*)?w?$")
++OPCOES_INTERPRETADOR_COM_VALOR = frozenset(("-W", "-X", "-Q"))
++FLAGS_PYTEST = frozenset(("-q", "-rs", "-rf", "-x", "-v", "-vv"))  # C019, DEC2
++SCRIPT_VERIFICACAO = "verificacao_padrao.py"
++NOME_VERIFICACAO = "verificacao_padrao"  # C021, AJ1 b: o seguranca não o roda em forma nenhuma (com ou sem .py, -m)
++# C021, AJ1 a: configuração do pytest posta pelo comando (prefixo, export, env, set, read, printf -v, $env:, setx,
++# SetEnvironmentVariable), com ou sem pytest citado; no verificador protege o C8.
++RE_PYTEST_POR_AMBIENTE = re.compile(
++    r"(?<![\w.-])PYTEST_\w+\s*\+?=|env:[^;|&\n]*?(?<![\w.-])PYTEST_"
++    r"|\bsetx\s+[\"']?PYTEST_|SetEnvironmentVariable\(\s*[\"']PYTEST_"
++    r"|\b(?:read|printf\s+-v|declare|typeset|local|readonly|export)\b[^;|&\n]*?(?<![\w.-])PYTEST_\w+",
++    re.IGNORECASE)
++RE_UNIDADE_GIT_BASH = re.compile(r"^/[A-Za-z]/")  # C021, DEC2: /c/... do Git Bash é caminho completo
++
++
++def _comandos_simples(texto):
++    """Lista de comandos simples (listas de palavras) do texto, sem redirecionamentos; None se não analisável."""
++    lex = shlex.shlex(texto, posix=True, punctuation_chars="();<>|&\n")
++    lex.whitespace = " \t\r"
++    lex.escape = ""  # caminho do Windows com barra invertida fica como está
++    lex.whitespace_split = True
++    try:
++        tokens = list(lex)
++    except ValueError:
++        return None
++    cmds, atual, k = [], [], 0
++    while k < len(tokens):
++        t = tokens[k]
++        if t and all(c in "<>&" for c in t) and ("<" in t or ">" in t):  # redirecionamento: some com o alvo e o fd
++            if atual and atual[-1].isdigit():
++                atual.pop()
++            k += 2
++            continue
++        if t and all(c in "();|&\n" for c in t):
++            if atual:
++                cmds.append(atual)
++            atual = []
++        else:
++            atual.append(t)
++        k += 1
++    if atual:
++        cmds.append(atual)
++    return cmds
++
++
++def _sem_prefixos(palavras):
++    """(palavras a partir do comando, tem `env -u ORACLE_SANDBOX`): tira atribuições NOME=valor, o `env` e as
++    opções dele e os embrulhos (time, nohup, exec... e `timeout <duração>`, C020 DEC2 e AJ1). `timeout` com opção
++    ou sem duração não é tirado: fica como comando desconhecido (falha fechado)."""
++    k, tira_sandbox = 0, False
++    while k < len(palavras):
++        p = palavras[k]
++        nome = _nome_comando(p)
++        if re.match(r"^[A-Za-z_]\w*=", p):
++            k += 1
++        elif nome == "env":
++            k += 1
++            while k < len(palavras):
++                q = palavras[k]
++                if q in ("-u", "--unset") and k + 1 < len(palavras):
++                    tira_sandbox = tira_sandbox or palavras[k + 1] == "ORACLE_SANDBOX"
++                    k += 2
++                elif q.startswith("--unset="):
++                    tira_sandbox = tira_sandbox or q.split("=", 1)[1] == "ORACLE_SANDBOX"
++                    k += 1
++                elif q.startswith("-u") and len(q) > 2:
++                    tira_sandbox = tira_sandbox or q[2:] == "ORACLE_SANDBOX"
++                    k += 1
++                elif q.startswith("-") or re.match(r"^[A-Za-z_]\w*=", q):
++                    k += 1
++                else:
++                    break
++        elif nome in EMBRULHOS:
++            k += 1
++        elif nome == "timeout" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):
++            k += 2
++        else:
++            break
++    return palavras[k:], tira_sandbox
++
++
++def _cita_pytest(palavra):
++    """A palavra roda ou nomeia o pytest: `pytest`, `-mpytest`, `pytest.exe`, `pytest-script.py`..."""
++    return bool(RE_PALAVRA_PYTEST.search(palavra) or RE_ARQUIVO_PYTEST.search(_nome(palavra)))
++
++
++def _invocacao(palavras):
++    """Classifica um comando simples: ('pytest', args, interpretador, tira_sandbox) | ('script', None, ...) |
++    ('opaco', motivo, ...) | None (não roda pytest nem o script)."""
++    resto, tira_sandbox = _sem_prefixos(palavras)
++    if not resto:
++        return None
++    cab, nome = resto[0], _nome_comando(resto[0])
++    texto = " ".join(resto)
++    if nome in SO_TEXTO:
++        return None
++    if nome in ("pytest", "py.test"):
++        return ("pytest", resto[1:], None, tira_sandbox)
++    if nome and RE_NOME_INTERPRETADOR.match(nome):
++        k = 1
++        while k < len(resto) and resto[k].startswith("-") and resto[k] != "-":
++            op = resto[k]
++            if op == "-m" or (op.startswith("-m") and len(op) > 2):
++                modulo = resto[k + 1] if op == "-m" and k + 1 < len(resto) else op[2:]
++                fim = k + 2 if op == "-m" else k + 1
++                if RE_MODULO_PYTEST.fullmatch(modulo):
++                    return ("pytest", resto[fim:], cab, tira_sandbox)
++                return ("opaco", "pytest em argumento de outro módulo", cab, tira_sandbox) \
++                    if RE_PALAVRA_PYTEST.search(" ".join(resto[fim:])) else None
++            if op == "-c" or (op.startswith("-c") and len(op) > 2):
++                return ("opaco", "pytest em código de -c", cab, tira_sandbox) \
++                    if RE_PALAVRA_PYTEST.search(texto) else None
++            k += 2 if op in OPCOES_INTERPRETADOR_COM_VALOR else 1
++        if k >= len(resto) or resto[k] == "-":  # lê o programa do stdin
++            return ("stdin", None, cab, tira_sandbox)
++        if _nome(resto[k]).lower() == SCRIPT_VERIFICACAO:
++            return ("script", None, cab, tira_sandbox)
++        if _cita_pytest(resto[k]):
++            return ("opaco", "script do pytest rodado pelo interpretador", cab, tira_sandbox)
++        return ("opaco", "pytest em argumento de script", cab, tira_sandbox) \
++            if RE_PALAVRA_PYTEST.search(" ".join(resto[k + 1:])) else None
++    if nome in EXECUTA_TEXTO:
++        return ("stdin", None, cab, tira_sandbox)
++    if any(_cita_pytest(p) for p in resto[1:]):
++        return ("opaco", f"pytest como argumento de {nome}", cab, tira_sandbox)
++    return None
++
++
++def _args_pytest_fechados(args, cwd, raiz):
++    """Motivo se os argumentos fogem da forma fechada (arquivos tests/*.py explícitos e flags da allowlist)."""
++    pasta_testes = os.path.realpath(os.path.join(str(raiz), "tests"))
++    arquivos, k = 0, 0
++    while k < len(args):
++        a = args[k]
++        if a in FLAGS_PYTEST or a.startswith(("--tb=", "--durations=")):
++            k += 1
++        elif a == "-k":
++            if k + 1 >= len(args):
++                return "-k sem expressão"
++            k += 2
++        elif a.startswith("-k") and len(a) > 2:
++            k += 1
++        elif a == "-p":
++            if k + 1 >= len(args) or not args[k + 1].startswith("no:"):
++                return "-p que não é no:<plugin>"
++            k += 2
++        elif a.startswith("-p"):
++            if not a[2:].startswith("no:"):
++                return "-p que não é no:<plugin>"
++            k += 1
++        elif a.startswith("-"):
++            return f"flag fora da allowlist ({a[:40]})"
++        else:
++            caminho = a.split("::", 1)[0]
++            absoluto = os.path.realpath(caminho if os.path.isabs(caminho) else os.path.join(cwd, caminho))
++            if (not caminho.lower().endswith(".py") or not os.path.isfile(absoluto)
++                    or os.path.commonpath([absoluto, pasta_testes]) != pasta_testes):
++                return f"alvo que não é arquivo tests/*.py existente ({a[:60]})"
++            arquivos += 1
++            k += 1
++    return None if arquivos else "pytest sem arquivo de teste explícito"
++
++
++def r6_pytest(perfil, limpo, cwd, raiz):
++    """Motivo do bloqueio R6 ou None. `limpo` é o comando sem comentários."""
++    if RE_PYTEST_POR_AMBIENTE.search(limpo):
++        return "configuração do pytest injetada pelo ambiente (PYTEST_*)"
++    tem_pytest = bool(RE_MENCIONA_PYTEST.search(limpo))
++    if not tem_pytest and not (perfil == "seguranca" and NOME_VERIFICACAO in limpo.lower()):
++        return None
++    cmds = _comandos_simples(limpo)
++    if cmds is None:
++        return "comando com pytest não analisável"
++    if perfil == "seguranca" and NOME_VERIFICACAO in limpo.lower():
++        # C022, DEC1 (G1): com o nome citado, todo comando simples tem de ser só de leitura (pipe, `<` ou `-`
++        # para interpretador, `cmd` e afins ficam barrados; o alvo do redirecionamento some em _comandos_simples).
++        for palavras in cmds:
++            resto = _sem_prefixos(palavras)[0]
++            if (not resto and NOME_VERIFICACAO in " ".join(palavras).lower()) or (
++                    resto and _nome_comando(resto[0]) not in SO_TEXTO):
++                return "o seguranca não roda o tools/verificacao_padrao.py"
++    for palavras in cmds:
++        inv = _invocacao(palavras)
++        if inv is None:
++            continue
++        tipo, dado, interp, tira_sandbox = inv
++        if tipo == "script":
++            continue
++        if tipo == "stdin":
++            if tem_pytest:
++                return "pytest em texto executado por shell, interpretador ou stdin"
++            continue
++        if tipo == "opaco":
++            return dado
++        if perfil == "verificador":
++            return "o verificador não roda pytest direto (a suíte dele só roda dentro do tools/verificacao_padrao.py)"
++        if perfil == "seguranca":
++            absoluto = interp is not None and (os.path.isabs(interp) or RE_UNIDADE_GIT_BASH.match(interp))
++            if not absoluto or not RE_NOME_INTERPRETADOR.match(_nome_comando(interp) or ""):
++                return "pytest do seguranca só com o interpretador por caminho completo (L1)"
++            if not tira_sandbox:
++                return "pytest do seguranca só com `env -u ORACLE_SANDBOX`"
++        motivo = _args_pytest_fechados(dado, cwd, raiz)
++        if motivo:
++            return motivo
++    return None
++
++
+ VERBOS_DE_ESCRITA = frozenset(("edit", "write", "create", "move", "delete", "rename", "copy", "append", "put", "save",
+                                "upload", "update", "replace", "patch", "multiedit"))
+ VERBOS_INTEIROS = frozenset(("put", "patch"))
+@@ -1595,6 +1829,10 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
+                             "limite o caminho.")
+         if liga_sandbox_comando(limpo):
+             return bloqueio("R3", "ORACLE_SANDBOX=1", "Teste nunca liga o sandbox; só a sessão autorizada.")
++        achado = r6_pytest(perfil, limpo, cwd, raiz)
++        if achado:
++            return bloqueio("R6", achado, "Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão "
++                            "principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist.")
+         comando = str(entrada.get("command", ""))
+         destinos, falha = analisar_gravacao(comando, "powershell" if ferramenta == "PowerShell" else "bash", cwd,
+                                             ambiente)
+diff --git a/tests/test_guarda_papeis.py b/tests/test_guarda_papeis.py
+new file mode 100644
+index 0000000..118c027
+--- /dev/null
++++ b/tests/test_guarda_papeis.py
+@@ -0,0 +1,411 @@
++"""R6 do tools/guarda_agentes.py (plano 1.11-b13-b15-b16, P3): pytest e o script de verificação por perfil.
++
++Decisões: C017 DEC2 (seguranca: pytest só com arquivo explícito; script bloqueado) e A5; C018 DEC2 (o (ii) também no
++mecanico); C019 DEC1 (sem R6c: o papel não é lido) e DEC2 (allowlist); C020 DEC1 (os 8 comandos antigos do verificador
++viram BLOQUEADO R6), DEC2 e AJ1 (`time`/`timeout <n>` como embrulho), AJ2 (comando padrão por perfil).
++Só a decisão do guarda; nada é executado.
++"""
++import importlib.util
++import sys
++from pathlib import Path
++
++import pytest
++
++_RAIZ = Path(__file__).resolve().parent.parent
++_spec = importlib.util.spec_from_file_location("guarda_agentes_papeis", _RAIZ / "tools" / "guarda_agentes.py")
++gs = importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(gs)
++
++CWD = str(gs.RAIZ)
++E = "docs/entregas/t"
++PY = sys.executable.replace("\\", "/")  # interpretador por caminho completo (L1)
++ARQ = "tests/test_fiacao_b15.py"
++ARQ2 = "tests/test_fiacao_b7.py"
++SCRIPT = "python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --previsto 'docs/entregas/x/*'"
++PADRAO = "env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider"  # CLAUDE.md
++PADRAO_SEG = f"env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 {PY} -m pytest -q -rs -p no:cacheprovider"
++SEG = f"env -u ORACLE_SANDBOX {PY} -m pytest"
++
++
++def _decide(perfil, comando, ferramenta="Bash"):
++    return gs.decidir(perfil, ferramenta, {"command": comando}, CWD)
++
++
++def _r6(perfil, comando, ferramenta="Bash"):
++    bloqueia, motivo = _decide(perfil, comando, ferramenta)
++    assert bloqueia, f"{perfil} deveria barrar: {comando}"
++    assert "(R6, perfil " + perfil in motivo, motivo
++    return motivo
++
++
++def _livre(perfil, comando, ferramenta="Bash"):
++    assert _decide(perfil, comando, ferramenta) == (False, ""), comando
++
++
++# ---------- C020 DEC1: os 8 comandos antigos do tests/test_guarda_agentes.py, com o texto exato ----------
++
++ORIGINAIS_8 = [
++    ("Bash", "env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider"),
++    ("Bash", "python -m pytest -q > /dev/null 2>&1"),
++    ("Bash", f"cd \"{CWD}\" && env -u ORACLE_SANDBOX python -m pytest -q > {E}/p.txt 2>&1"),
++    ("Bash", f"cd \"{CWD}\"; python -m pytest -q > {E}/p.txt 2>&1"),
++    ("PowerShell", f"Set-Location -LiteralPath '{CWD}'\n$out = '{E}/p.txt'\n"
++                   f"python -m pytest 2>&1 | Out-File -FilePath $out -Encoding utf8"),
++    ("Bash", f"time python -m pytest -q > {E}/p.txt"),
++    ("Bash", f"timeout 600 python -m pytest -q > {E}/p.txt 2>&1"),
++    ("Bash", f"timeout 600 python -m pytest -q -k guarda > {E}/p.txt 2>&1"),
++]
++
++
++@pytest.mark.parametrize("ferramenta, comando", ORIGINAIS_8)
++def test_c020_os_8_antigos_agora_bloqueados_no_verificador(ferramenta, comando):
++    _r6("verificador", comando, ferramenta)
++
++
++# ---------- R6a: o verificador não roda pytest direto ----------
++
++R6A_BLOQUEADOS = [
++    ("Bash", "python -m pytest --version"),                                # PV1 (a)
++    ("Bash", "pytest -q"),
++    ("Bash", "py.test -q"),
++    ("Bash", f"{PY} -m pytest -q {ARQ}"),                                 # com arquivo também
++    ("Bash", f"env -u ORACLE_SANDBOX {PY} -m pytest -q {ARQ}"),
++    ("Bash", "python -mpytest -q"),
++    ("Bash", "python -I -B -m pytest -q"),
++    ("Bash", "py -3 -m pytest -q"),
++    ("Bash", "C:/x/Scripts/pytest.exe -q"),
++    ("Bash", "python -m pytest.__main__ -q"),
++    ("Bash", "python -m _pytest -q"),
++    ("Bash", "python C:/x/Scripts/pytest-script.py -q"),
++    ("Bash", "bash -c \"python -m pytest -q\""),
++    ("Bash", "sh -c 'pytest -q'"),
++    ("Bash", "pwsh -c \"python -m pytest -q\""),
++    ("Bash", "echo 'python -m pytest -q' | bash"),
++    ("Bash", "python -c \"import pytest; pytest.main()\""),
++    ("Bash", "nice python -mpytest -q"),
++    ("Bash", "uv run pytest -q"),
++    ("Bash", f"time python -m pytest -q {ARQ}"),                          # C020 AJ1
++    ("Bash", f"timeout 600 python -m pytest -q {ARQ}"),
++    ("Bash", f"timeout 600 timeout 60 python -m pytest -q {ARQ}"),
++    ("Bash", f"timeout -s KILL 600 python -m pytest -q {ARQ}"),
++    ("Bash", f"git status && python -m pytest -q {ARQ}"),
++    ("PowerShell", "& python -m pytest -q"),
++    ("PowerShell", "$py = 'python'; & $py -m pytest -q"),
++    ("PowerShell", "Invoke-Expression 'python -m pytest -q'"),
++]
++
++
++@pytest.mark.parametrize("ferramenta, comando", R6A_BLOQUEADOS)
++def test_r6a_verificador_sem_pytest_direto(ferramenta, comando):
++    _r6("verificador", comando, ferramenta)
++
++
++R6A_LIVRES = [
++    ("Bash", SCRIPT),                                                     # controle: o disparo do C8 passa
++    ("Bash", f"timeout 600 {SCRIPT} > {E}/c8.txt 2>&1"),
++    ("Bash", f"env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 {PY} -I tools/verificacao_padrao.py --tarefa t"),
++    ("Bash", "stat -c %Y docs/entregas/x/pytest_c8.rc"),
++    ("Bash", "ls docs/entregas/x/pytest_c8.txt"),
++    ("Bash", "tail -3 docs/entregas/x/pytest_c8.txt"),
++    ("Bash", "grep -n pytest docs/plans/1.11-b7.md"),
++    ("Bash", "git log -1 --oneline"),
++    ("PowerShell", "Get-Item docs/entregas/x/pytest_c8.rc"),
++]
++
++
++@pytest.mark.parametrize("ferramenta, comando", R6A_LIVRES)
++def test_r6a_verificador_controles_positivos(ferramenta, comando):
++    _livre("verificador", comando, ferramenta)
++
++
++# ---------- R6b (ii): forma fechada do pytest no seguranca e no mecanico ----------
++
++ARGS_FORA = [
++    "",                                     # sem arquivo
++    "tests/",
++    "tests",
++    ".",
++    f"--pyargs {ARQ}",
++    f"-p myplugin {ARQ}",
++    f"-pmyplugin {ARQ}",
++    f"-c pytest.ini {ARQ}",
++    f"--config-file=x.ini {ARQ}",
++    f"-o addopts= {ARQ}",
++    f"--override-ini=addopts= {ARQ}",
++    f"--rootdir=. {ARQ}",
++    f"--confcutdir=. {ARQ}",
++    f"-m sandbox_only {ARQ}",              # C019 DEC2: -m fora
++    "--version",                            # C019 DEC2: --version fora
++    f"--version {ARQ}",
++    "tests/nao_existe.py",
++    "tools/guarda_agentes.py",              # fora de tests/
++    "tests/../tools/guarda_agentes.py",
++    "tests/conftest.py/..",
++    "-k",
++]
++
++
++@pytest.mark.parametrize("args", ARGS_FORA)
++def test_r6b_ii_seguranca_forma_fechada(args):
++    _r6("seguranca", f"{SEG} -q {args}".rstrip())
++
++
++@pytest.mark.parametrize("args", ARGS_FORA)
++def test_r6b_ii_mecanico_forma_fechada(args):
++    _r6("mecanico", f"python -m pytest -q {args}".rstrip())
++
++
++ARGS_DENTRO = [
++    ARQ,
++    f"{ARQ} {ARQ2}",                                      # dois arquivos
++    f"{ARQ}::test_b15_processo_5_script_sem_primeiro_plano",
++    f"-q -rs -rf -x -v -vv {ARQ}",                        # C019 DEC2
++    f"-k 'mecanico and not seguranca' {ARQ}",
++    f"-kmecanico {ARQ}",
++    f"--tb=short --durations=5 {ARQ}",                    # --durations= não é arquivo (C019 MUT1)
++    f"-p no:cacheprovider {ARQ}",
++    f"-pno:cacheprovider {ARQ}",
++]
++
++
++@pytest.mark.parametrize("args", ARGS_DENTRO)
++def test_r6b_ii_seguranca_positivos(args):
++    _livre("seguranca", f"{SEG} {args}")
++
++
++@pytest.mark.parametrize("args", ARGS_DENTRO)
++def test_r6b_ii_mecanico_positivos(args):
++    _livre("mecanico", f"python -m pytest {args}")
++
++
++# ---------- R6b (i) e (iii): só no seguranca ----------
++
++SEGURANCA_BLOQUEADOS = [
++    f"{PY} -I tools/verificacao_padrao.py --tarefa t",                       # (i)
++    SCRIPT,
++    f"timeout 600 {SCRIPT}",
++    f"bash -c \"{PY} -I tools/verificacao_padrao.py\"",
++    f"{PY} -I -c \"import runpy; runpy.run_path('tools/verificacao_padrao.py')\"",
++    "sed -n 1,20p tools/verificacao_padrao.py",                            # lê pelo Read ou pela ferramenta Grep
++    f"env -u ORACLE_SANDBOX python -m pytest -q {ARQ}",                    # (iii) sem caminho completo
++    f"env -u ORACLE_SANDBOX ./python.exe -m pytest -q {ARQ}",
++    f"env -u ORACLE_SANDBOX pytest -q {ARQ}",
++    f"{PY} -m pytest -q {ARQ}",                                            # (iii) sem env -u ORACLE_SANDBOX
++    f"env -u OUTRA {PY} -m pytest -q {ARQ}",
++    f"PYTHONDONTWRITEBYTECODE=1 {PY} -m pytest -q {ARQ}",
++]
++
++
++@pytest.mark.parametrize("comando", SEGURANCA_BLOQUEADOS)
++def test_r6b_seguranca_script_e_interpretador(comando):
++    _r6("seguranca", comando)
++
++
++@pytest.mark.parametrize("comando", [
++    f"env --unset=ORACLE_SANDBOX {PY} -m pytest -q {ARQ}",
++    f"env -uORACLE_SANDBOX {PY} -m pytest -q {ARQ}",
++    f"timeout 600 {SEG} -q {ARQ}",                                         # C020 AJ1
++    f"timeout 10m {SEG} -q {ARQ} 2>&1 | tail -5",
++    "Get-Item tools/verificacao_padrao.py",
++    "grep -n rotulo tools/verificacao_padrao.py",
++    "grep -n rotulo tools/verificacao_padrao.py | head -5",                   # C022: só leitura no pipe
++])
++def test_r6b_seguranca_positivos(comando):
++    _livre("seguranca", comando)
++
++
++def test_r6b_mecanico_nao_exige_interpretador_por_caminho_nem_env():
++    _livre("mecanico", f"python -m pytest -q {ARQ}")
++    _livre("mecanico", f"{PY} -m pytest -q {ARQ}")
++
++
++# ---------- C020 DEC2 e AJ1: time e timeout <n> como embrulho ----------
++
++@pytest.mark.parametrize("perfil, comando", [
++    ("mecanico", f"timeout 600 {PY} -m pytest -q {ARQ}"),
++    ("mecanico", f"timeout 600s python -m pytest -q {ARQ}"),
++    ("mecanico", f"timeout 600 timeout 10m python -m pytest -q {ARQ}"),   # encadeado reduz
++    ("mecanico", f"time python -m pytest -q {ARQ}"),
++    ("seguranca", f"timeout 600 {SEG} -q {ARQ}"),
++])
++def test_aj1_embrulho_liberado(perfil, comando):
++    _livre(perfil, comando)
++
++
++@pytest.mark.parametrize("perfil, comando", [
++    ("mecanico", f"timeout -s KILL 600 python -m pytest -q {ARQ}"),        # opção: falha fechado
++    ("mecanico", f"timeout -k 5 600 python -m pytest -q {ARQ}"),
++    ("mecanico", f"timeout --signal=KILL 600 python -m pytest -q {ARQ}"),
++    ("mecanico", f"timeout --foreground 600 python -m pytest -q {ARQ}"),
++    ("mecanico", f"timeout python -m pytest -q {ARQ}"),                    # sem duração
++    ("mecanico", f"timeout 1h python -m pytest -q {ARQ}"),                 # unidade fora de s/m
++    ("mecanico", "timeout 600 python -m pytest -q"),                       # sem arquivo
++    ("mecanico", f"timeout 600 timeout -s KILL 600 python -m pytest -q {ARQ}"),
++    ("seguranca", f"timeout -s KILL 600 {SEG} -q {ARQ}"),
++    ("verificador", f"time python -m pytest -q {ARQ}"),                    # R6a vale sobre o embrulhado
++    ("verificador", f"timeout 600 python -m pytest -q {ARQ}"),
++])
++def test_aj1_embrulho_bloqueado(perfil, comando):
++    _r6(perfil, comando)
++
++
++# ---------- C020 AJ2: o comando padrão do CLAUDE.md por perfil ----------
++
++@pytest.mark.parametrize("perfil", ["verificador", "seguranca", "mecanico"])
++def test_aj2_comando_padrao_sem_arquivo_bloqueado_nos_tres(perfil):
++    _r6(perfil, PADRAO)
++
++
++def test_aj2_comando_padrao_com_arquivo():
++    _livre("mecanico", f"{PADRAO} {ARQ}")
++    _livre("seguranca", f"{PADRAO_SEG} {ARQ}")
++    _r6("seguranca", f"{PADRAO} {ARQ}")       # sem caminho completo (L1)
++    _r6("verificador", f"{PADRAO} {ARQ}")     # R6a
++
++
++# ---------- DEC3 do C017: leitor do .env só pela ferramenta Grep ----------
++
++@pytest.mark.parametrize("perfil", ["verificador", "seguranca"])
++def test_dec3_grep_pela_ferramenta_passa_e_shell_segue_barrado(perfil):
++    entrada = {"pattern": r"load_dotenv\(", "path": "app.py", "output_mode": "content"}
++    assert gs.decidir(perfil, "Grep", entrada, CWD) == (False, "")
++    bloqueia, motivo = _decide(perfil, "grep -n \"load_dotenv(\" app.py")
++    assert bloqueia and "(R2," in motivo
++
++
++# ---------- sem falso positivo de pytest em texto ----------
++
++@pytest.mark.parametrize("perfil", ["verificador", "seguranca", "mecanico"])
++@pytest.mark.parametrize("comando", [
++    "git commit -m 'pytest'",
++    "echo pytest",
++    "cat pytest.ini",
++    f"ls {E}/pytest_p3.txt",
++])
++def test_texto_com_pytest_nao_e_execucao(perfil, comando):
++    assert not _decide(perfil, comando)[1].startswith("BLOQUEADO pelo guarda dos subagentes (R6")
++
++
++# ---------- texto dos agentes (DEC3 do C017; A5 do C017; C019 DEC2) ----------
++
++FRASE_GREP = ("Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela "
++              "ferramenta Grep, com `path` explícito; nunca pelo shell.")
++FLAGS_MD = "`-q`, `-rs`, `-rf`, `-x`, `-v`, `-vv`, `-k`, `--tb=`, `--durations=` e `-p no:<plugin>`"
++
++
++def _agente(nome):
++    return (_RAIZ / ".claude" / "agents" / f"{nome}.md").read_text(encoding="utf-8")
++
++
++@pytest.mark.parametrize("nome", ["verificador", "seguranca"])
++def test_frase_do_grep_nos_agentes_de_leitura(nome):
++    assert _agente(nome).count(FRASE_GREP) == 1
++
++
++def test_seguranca_pytest_so_corrobora_e_nunca_o_script():
++    s = _agente("seguranca")
++    assert ("`env -u ORACLE_SANDBOX <interpretador por caminho completo> -m pytest -q tests/<arquivo>.py[::<nó>]`, "
++            "com um ou mais arquivos de `tests/` explícitos e só as flags " + FLAGS_MD) in s
++    assert "Nunca o `tools/verificacao_padrao.py` nem a suíte completa." in s
++    assert ("O resultado de pytest do seguranca é corroboração; o [C] da suíte continua vindo da sessão "
++            "principal.") in s
++
++
++def test_mecanico_allowlist_do_r6():
++    assert ("O guarda (R6) aceita só arquivos de `tests/` existentes e as flags " + FLAGS_MD + "; barra pytest sem "
++            "arquivo, diretório, `-m`, `--version` e `--pyargs`.") in _agente("mecanico")
++
++
++def test_verificador_cita_o_r6():
++    assert "barra o pytest fora do `tools/verificacao_padrao.py` (R6)" in _agente("verificador")
++
++
++def test_allowlist_do_texto_igual_a_do_guarda():
++    """A lista dos .md e a do guarda são a mesma (C019 DEC2): as flags sem valor estão no FLAGS_PYTEST."""
++    assert gs.FLAGS_PYTEST == frozenset(("-q", "-rs", "-rf", "-x", "-v", "-vv"))
++
++
++# ---------- C021, AJ1 a: PYTEST_* posto pelo comando, nos três perfis, com ou sem pytest citado ----------
++
++LIVRE_POR_PERFIL = {
++    "verificador": SCRIPT,
++    "seguranca": f"{SEG} -q {ARQ}",
++    "mecanico": f"python -m pytest -q {ARQ}",
++}
++FORMAS_PYTEST_AMBIENTE = [
++    ("Bash", "PYTEST_ADDOPTS=tests {c}"),
++    ("Bash", "PYTEST_PLUGINS=x {c}"),
++    ("Bash", "PYTEST_ADDOPTS+=--pyargs {c}"),
++    ("Bash", "export PYTEST_ADDOPTS=tests; {c}"),
++    ("Bash", "export PYTEST_ADDOPTS; {c}"),
++    ("Bash", "env PYTEST_ADDOPTS=tests {c}"),
++    ("Bash", "env -u ORACLE_SANDBOX PYTEST_ADDOPTS=tests {c}"),
++    ("Bash", "declare -x PYTEST_ADDOPTS=tests; {c}"),
++    ("Bash", "read PYTEST_ADDOPTS <<< tests; {c}"),
++    ("Bash", "printf -v PYTEST_ADDOPTS tests; {c}"),
++    ("Bash", "cmd /c \"set PYTEST_ADDOPTS=tests && {c}\""),
++    ("Bash", "setx PYTEST_ADDOPTS tests"),
++    ("PowerShell", "$env:PYTEST_ADDOPTS = 'tests'; {c}"),
++    ("PowerShell", "Set-Item Env:PYTEST_PLUGINS x; {c}"),
++    ("PowerShell", "[Environment]::SetEnvironmentVariable('PYTEST_ADDOPTS', 'tests'); {c}"),
++    ("Bash", "export PYTEST_ADDOPTS=tests; echo ok"),                       # sem pytest citado
++    ("PowerShell", "New-Item -Path Env: -Name PYTEST_ADDOPTS -Value tests; {c}"),  # C022, DEC1 (G2)
++    ("PowerShell", "ni Env: -Name PYTEST_ADDOPTS -Value tests; {c}"),
++    ("PowerShell", "Set-Item Env:/PYTEST_ADDOPTS tests; {c}"),
++]
++
++
++@pytest.mark.parametrize("perfil", ["verificador", "seguranca", "mecanico"])
++@pytest.mark.parametrize("ferramenta, forma", FORMAS_PYTEST_AMBIENTE)
++def test_c021_pytest_por_ambiente_bloqueado_nos_tres(perfil, ferramenta, forma):
++    motivo = _r6(perfil, forma.format(c=LIVRE_POR_PERFIL[perfil]), ferramenta)
++    assert "PYTEST_*" in motivo
++
++
++@pytest.mark.parametrize("perfil", ["verificador", "seguranca", "mecanico"])
++def test_c021_controle_positivo_sem_pytest_no_ambiente(perfil):
++    _livre(perfil, LIVRE_POR_PERFIL[perfil])
++    _livre(perfil, "grep -n PYTEST_ADDOPTS docs/PROCESSO.md")
++
++
++def test_c021_tirar_pytest_do_ambiente_nao_e_injetar():
++    _livre("seguranca", f"env -u ORACLE_SANDBOX -u PYTEST_ADDOPTS {PY} -m pytest -q {ARQ}")
++
++
++# ---------- C021, AJ1 b: o seguranca não roda o verificacao_padrao em forma nenhuma (F4) ----------
++
++@pytest.mark.parametrize("ferramenta, comando", [
++    ("Bash", "python -m tools.verificacao_padrao --tarefa t"),
++    ("Bash", f"{PY} -I -m tools.verificacao_padrao --tarefa t"),
++    ("Bash", f"env -u ORACLE_SANDBOX {PY} -m tools.verificacao_padrao"),
++    ("Bash", f"{PY} -I -c \"import runpy; runpy.run_module('tools.verificacao_padrao')\""),
++    ("Bash", "bash -c \"python -m tools.verificacao_padrao\""),
++    ("Bash", "cd tools && python verificacao_padrao.py"),
++    ("PowerShell", "& python -m tools.verificacao_padrao"),
++    ("Bash", "python - < tools/verificacao_padrao.py"),                        # C022, DEC1 (G1)
++    ("Bash", "python < tools/verificacao_padrao.py"),
++    ("Bash", "cat tools/verificacao_padrao.py | python -"),
++    ("Bash", "cat tools/verificacao_padrao.py | python -c \"import sys; exec(sys.stdin.read())\""),
++    ("PowerShell", "Get-Content tools/verificacao_padrao.py | python -"),
++    ("Bash", "X=tools/verificacao_padrao.py"),
++])
++def test_c021_f4_seguranca_sem_o_script_em_forma_nenhuma(ferramenta, comando):
++    _r6("seguranca", comando, ferramenta)
++
++
++# ---------- C021, DEC2: /<letra>/ do Git Bash conta como caminho completo ----------
++
++PY_GIT_BASH = ("/" + PY[0].lower() + PY[2:]) if PY[1:2] == ":" else PY
++
++
++def test_c021_dec2_interpretador_na_forma_do_git_bash_passa():
++    assert PY_GIT_BASH.startswith("/")
++    _livre("seguranca", f"env -u ORACLE_SANDBOX {PY_GIT_BASH} -m pytest -q {ARQ}")
++    _livre("seguranca", f"env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 {PY_GIT_BASH} -m pytest -q -rs "
++                        f"-p no:cacheprovider {ARQ}")
++
++
++@pytest.mark.parametrize("interp", ["python.exe", "bin/python.exe", "./python.exe", "/python.exe",
++                                    "/cc/python.exe"])
++def test_c021_dec2_interpretador_relativo_ou_sem_unidade_barrado(interp):
++    _r6("seguranca", f"env -u ORACLE_SANDBOX {interp} -m pytest -q {ARQ}")

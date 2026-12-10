@@ -1,0 +1,224 @@
+[
+ {
+  "nome": "m1_r6a_removido",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "if perfil == \"verificador\":\n            return \"o verificador não roda pytest direto",
+  "para": "if False:\n            return \"o verificador não roda pytest direto"
+ },
+ {
+  "nome": "m2_menos_m_pytest_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "if RE_MODULO_PYTEST.fullmatch(modulo):",
+  "para": "if False:"
+ },
+ {
+  "nome": "m3_aninhado_bash_pwsh_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    if nome in EXECUTA_TEXTO:\n        return (\"stdin\", None, cab, tira_sandbox)",
+  "para": "    if nome in EXECUTA_TEXTO:\n        return None"
+ },
+ {
+  "nome": "m4_env_nao_retirado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        elif nome == \"env\":\n            k += 1\n            while",
+  "para": "        elif False:\n            k += 1\n            while"
+ },
+ {
+  "nome": "m5_r6b_sem_script",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    if perfil == \"seguranca\" and NOME_VERIFICACAO in limpo.lower():\n        # C022",
+  "para": "    if False:\n        # C022"
+ },
+ {
+  "nome": "m6_sem_arquivo_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "return None if arquivos else \"pytest sem arquivo de teste explícito\"",
+  "para": "return None"
+ },
+ {
+  "nome": "m7_diretorio_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "if (not caminho.lower().endswith(\".py\") or not os.path.isfile(absoluto)",
+  "para": "if (not os.path.exists(absoluto)"
+ },
+ {
+  "nome": "m8_pyargs_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "FLAGS_PYTEST = frozenset((\"-q\", \"-rs\", \"-rf\", \"-x\", \"-v\", \"-vv\"))",
+  "para": "FLAGS_PYTEST = frozenset((\"-q\", \"-rs\", \"-rf\", \"-x\", \"-v\", \"-vv\", \"--pyargs\"))"
+ },
+ {
+  "nome": "m9_p_plugin_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "if k + 1 >= len(args) or not args[k + 1].startswith(\"no:\"):",
+  "para": "if k + 1 >= len(args):"
+ },
+ {
+  "nome": "m10_durations_fora",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "a.startswith((\"--tb=\", \"--durations=\"))",
+  "para": "a.startswith((\"--tb=\",))"
+ },
+ {
+  "nome": "m11_menos_m_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        elif a == \"-k\":\n            if k + 1 >= len(args):\n                return \"-k sem",
+  "para": "        elif a in (\"-k\", \"-m\"):\n            if k + 1 >= len(args):\n                return \"-k sem"
+ },
+ {
+  "nome": "m12_version_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "FLAGS_PYTEST = frozenset((\"-q\", \"-rs\", \"-rf\", \"-x\", \"-v\", \"-vv\"))",
+  "para": "FLAGS_PYTEST = frozenset((\"-q\", \"-rs\", \"-rf\", \"-x\", \"-v\", \"-vv\", \"--version\"))"
+ },
+ {
+  "nome": "m13_mecanico_sem_ii",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        motivo = _args_pytest_fechados(dado, cwd, raiz)",
+  "para": "        motivo = None if perfil == \"mecanico\" else _args_pytest_fechados(dado, cwd, raiz)"
+ },
+ {
+  "nome": "m14_interpretador_relativo_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "            if not absoluto or not RE_NOME_INTERPRETADOR.match(",
+  "para": "            if interp is None or not RE_NOME_INTERPRETADOR.match("
+ },
+ {
+  "nome": "m15_sem_env_u_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "            if not tira_sandbox:\n",
+  "para": "            if False:\n"
+ },
+ {
+  "nome": "m16_timeout_com_opcao_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        elif nome == \"timeout\" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):\n            k += 2\n",
+  "para": "        elif nome == \"timeout\":\n            k += 1\n            while k < len(palavras) and not RE_NOME_INTERPRETADOR.match(_nome_comando(palavras[k]) or \"\"):\n                k += 1\n"
+ },
+ {
+  "nome": "m17_timeout_sem_duracao_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        elif nome == \"timeout\" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):\n            k += 2\n",
+  "para": "        elif nome == \"timeout\":\n            k += 2 if k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]) else 1\n"
+ },
+ {
+  "nome": "m18_embrulho_pula_r6a",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        elif nome == \"timeout\" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):\n            k += 2\n",
+  "para": "        elif nome == \"timeout\" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):\n            return [], tira_sandbox\n"
+ },
+ {
+  "nome": "m19_filtro_estreito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    tem_pytest = bool(RE_MENCIONA_PYTEST.search(limpo))",
+  "para": "    tem_pytest = bool(RE_PALAVRA_PYTEST.search(limpo))"
+ },
+ {
+  "nome": "m20_menos_m_grudado_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "r\"(?:(?<![\\w.-])|(?<=-m))_?",
+  "para": "r\"(?:(?<![\\w.-]))_?"
+ },
+ {
+  "nome": "m21_script_do_pytest_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        if _cita_pytest(resto[k]):\n            return",
+  "para": "        if False:\n            return"
+ },
+ {
+  "nome": "m22_seguranca_script_so_por_tipo",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "resto and _nome_comando(resto[0]) not in SO_TEXTO):",
+  "para": "resto and _invocacao(palavras) is not None and _invocacao(palavras)[0] == \"script\"):"
+ },
+ {
+  "nome": "m23_argumento_de_desconhecido_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    if any(_cita_pytest(p) for p in resto[1:]):",
+  "para": "    if False:"
+ },
+ {
+  "nome": "m24_seguranca_sem_frase_do_grep",
+  "alvo": ".claude/agents/seguranca.md",
+  "de": "- Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell.\n",
+  "para": ""
+ },
+ {
+  "nome": "m25_verificador_grep_pelo_shell",
+  "alvo": ".claude/agents/verificador.md",
+  "de": "só pela ferramenta Grep, com `path` explícito; nunca pelo shell.",
+  "para": "pela ferramenta Grep ou pelo shell."
+ },
+ {
+  "nome": "m26_seguranca_pytest_vira_c",
+  "alvo": ".claude/agents/seguranca.md",
+  "de": "O resultado de pytest do seguranca é corroboração; o [C] da suíte continua vindo da sessão principal.",
+  "para": "O resultado de pytest do seguranca vale como [C] da suíte."
+ },
+ {
+  "nome": "m27_seguranca_roda_o_script",
+  "alvo": ".claude/agents/seguranca.md",
+  "de": "Nunca o `tools/verificacao_padrao.py` nem a suíte completa.",
+  "para": "Pode rodar o `tools/verificacao_padrao.py`."
+ },
+ {
+  "nome": "m28_mecanico_aceita_menos_m",
+  "alvo": ".claude/agents/mecanico.md",
+  "de": "barra pytest sem arquivo, diretório, `-m`, `--version` e `--pyargs`.",
+  "para": "barra pytest sem arquivo, diretório e `--pyargs`; `-m` e `--version` passam."
+ },
+ {
+  "nome": "m29_f2_so_com_a_palavra_pytest",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    if RE_PYTEST_POR_AMBIENTE.search(limpo):\n",
+  "para": "    if RE_PYTEST_POR_AMBIENTE.search(limpo) and RE_PALAVRA_PYTEST.search(limpo):\n"
+ },
+ {
+  "nome": "m30_f2_so_no_seguranca",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    if RE_PYTEST_POR_AMBIENTE.search(limpo):\n",
+  "para": "    if RE_PYTEST_POR_AMBIENTE.search(limpo) and perfil == \"seguranca\":\n"
+ },
+ {
+  "nome": "m31_f4_so_com_py",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "NOME_VERIFICACAO = \"verificacao_padrao\"  #",
+  "para": "NOME_VERIFICACAO = \"verificacao_padrao.py\"  #"
+ },
+ {
+  "nome": "m32_barra_aceita_sem_unidade",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "RE_UNIDADE_GIT_BASH = re.compile(r\"^/[A-Za-z]/\")",
+  "para": "RE_UNIDADE_GIT_BASH = re.compile(r\"^/\")"
+ },
+ {
+  "nome": "m33_git_bash_nao_aceito",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "(os.path.isabs(interp) or RE_UNIDADE_GIT_BASH.match(interp))",
+  "para": "(os.path.isabs(interp))"
+ },
+ {
+  "nome": "m34_powershell_env_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "|env:[^;|&\\n]*?(?<![\\w.-])PYTEST_\"",
+  "para": "\""
+ },
+ {
+  "nome": "m35_export_read_printf_nao_detectado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "    r\"|\\b(?:read|printf\\s+-v|declare|typeset|local|readonly|export)\\b[^;|&\\n]*?(?<![\\w.-])PYTEST_\\w+\",\n",
+  "para": "    r\"\",\n"
+ },
+ {
+  "nome": "m36_g1_so_no_comando_que_cita_o_nome",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "        for palavras in cmds:\n            resto = _sem_prefixos(palavras)[0]\n            if (not resto",
+  "para": "        for palavras in cmds:\n            if NOME_VERIFICACAO not in \" \".join(palavras).lower():\n                continue\n            resto = _sem_prefixos(palavras)[0]\n            if (not resto"
+ },
+ {
+  "nome": "m37_g2_env_so_colado",
+  "alvo": "tools/guarda_agentes.py",
+  "de": "|env:[^;|&\\n]*?(?<![\\w.-])PYTEST_\"",
+  "para": "|env:\\\\?PYTEST_\""
+ }
+]

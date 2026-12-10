@@ -1,0 +1,10 @@
+G1a seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): o seguranca não roda o tools/verificaca
+G1b seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): o seguranca não roda o tools/verificaca
+G1c seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): o seguranca não roda o tools/verificaca
+G1d seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): o seguranca não roda o tools/verificaca
+G1e seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): o seguranca não roda o tools/verificaca
+G2a verificador BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador): configuração do pytest injetada pelo 
+G2b mecanico BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil mecanico): configuração do pytest injetada pelo amb
+G2c seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): configuração do pytest injetada pelo am
+CTL1 seguranca LIVRE 
+CTL2 seguranca LIVRE 

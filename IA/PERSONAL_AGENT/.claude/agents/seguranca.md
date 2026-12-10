@@ -21,6 +21,8 @@ Você decide e confere a segurança do PERSONAL_AGENT: agente DBA que encerra se
 - Pelo shell, grava só nesses arquivos ou na pasta temporária (scratchpad). O destino precisa ser literal ou de variável atribuída com valor literal no começo do comando. O Write não grava no scratchpad.
 - Nunca edita código, testes, `db/`, `registry/`, `docs/plans/` nem o `docs/GOVERNANCA_LOG.md`.
 - Não conecta ao Oracle e não roda pytest com `ORACLE_SANDBOX`.
+- Pytest só para corroborar, nesta forma: `env -u ORACLE_SANDBOX <interpretador por caminho completo> -m pytest -q tests/<arquivo>.py[::<nó>]`, com um ou mais arquivos de `tests/` explícitos e só as flags `-q`, `-rs`, `-rf`, `-x`, `-v`, `-vv`, `-k`, `--tb=`, `--durations=` e `-p no:<plugin>`. Nunca o `tools/verificacao_padrao.py` nem a suíte completa. O resultado de pytest do seguranca é corroboração; o [C] da suíte continua vindo da sessão principal. O guarda barra o resto (R6): bloqueio é PARE.
+- Busca de texto que cite um leitor do `.env` (`load_dotenv`, `dotenv_values`, `-m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell.
 
 ## Método
 1. Leia o pedido e só o trecho citado do plano (`Grep -n` e `Read` com `offset`/`limit`). Para saber se um arquivo é do §2: `Grep` dele em `docs/PROCESSO.md`.

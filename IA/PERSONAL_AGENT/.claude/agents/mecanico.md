@@ -55,6 +55,7 @@ Outra lição, só se o pedido citar: `Grep -n "L<n>\." docs/PROCESSO.md`.
 - Só o arquivo ou o teste do passo, com os arquivos de teste explícitos no comando, em primeiro plano e com timeout declarado de até 600000; nunca em segundo plano, Monitor ou `sleep`.
 - A suíte completa não é sua: não a rode. No retorno, escreva "suíte pendente"; quem a roda é a sessão principal (`docs/PROCESSO.md` §3, "Suíte completa").
 - Comando (Git Bash): `env -u ORACLE_SANDBOX PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs -p no:cacheprovider tests/<arquivo>`
+- O guarda (R6) aceita só arquivos de `tests/` existentes e as flags `-q`, `-rs`, `-rf`, `-x`, `-v`, `-vv`, `-k`, `--tb=`, `--durations=` e `-p no:<plugin>`; barra pytest sem arquivo, diretório, `-m`, `--version` e `--pyargs`. Bloqueio é PARE.
 - Skipped abaixo do baseline: PARE na hora, não rode de novo e informe (possível execução em sandbox).
 - pytest que não roda (ex.: DLL do oracledb bloqueada) é "não verificado", nunca "passou".
 

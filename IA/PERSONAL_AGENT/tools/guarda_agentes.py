@@ -8,7 +8,15 @@ inválida ou erro interno também saem com 2. No frontmatter, `onFailure: block`
 falha do próprio hook. Regras do CLAUDE.md: R1 git fora da lista de liberação (só leitura, também
 nas opções e sem configuração injetada); R2 conteúdo do .env; R3 ORACLE_SANDBOX=1; R4 onde o
 verificador e o seguranca gravam (Write, Edit e, desde o guarda-r4-r5, Bash e PowerShell); R5 nenhum perfil
-grava na fiação do guarda (.claude/, este arquivo e o interpretador do hook), checado antes do R4. No shell,
+grava na fiação do guarda (.claude/, este arquivo e o interpretador do hook), checado antes do R4; R6 pytest
+por perfil (plano 1.11-b13-b15-b16, B16): no verificador nenhum pytest direto (a suíte dele só roda dentro do
+tools/verificacao_padrao.py); no seguranca nem o script nem pytest fora da forma fechada (interpretador por
+caminho completo, `env -u ORACLE_SANDBOX`, arquivos tests/*.py explícitos e flags da allowlist); no mecanico,
+pytest só com arquivos tests/*.py explícitos e flags da allowlist. Pytest aninhado em shell, em `-c` ou lido
+do stdin é bloqueado nos três, assim como a atribuição de PYTEST_* no comando (C021, AJ1 a). Residuais do R6
+(C021, DEC1 b e DEC3): o pytest chamado de dentro de um script Python (N1); a palavra pytest escondida por
+aspas, barra invertida, crase ou variável (F1, evasão deliberada), e o nome verificacao_padrao escondido do
+mesmo jeito (C022, DEC1); PYTEST_* herdado do ambiente da sessão. No shell,
 gravação por interpretador (python -c, script), programa que grava por opção própria fora da lista e, no
 mecanico, destino não resolvido sem citar a fiação são residuais aceitos (N1, N6). É guarda contra acidente, não sandbox: subprocesso, glob sem
 recursão no PowerShell, nome 8.3, link simbólico, archive -o, HOME com .gitconfig próprio, GIT_CONFIG
@@ -1540,6 +1548,232 @@ def r4_no_shell(perfil, destinos, falha, cwd, raiz, temp):
     return None
 
 
+# ---------- R6, pytest por perfil (plano 1.11-b13-b15-b16, P3; C017 DEC2 e A5; C018 DEC2; C019 DEC1 e DEC2) ----------
+
+# Menção a pytest: palavra solta, `-mpytest`, `pytest.exe`, `pytest.__main__`, `_pytest`; não casa `pytest_p1.txt`,
+# `test_pytest_x.py` nem arquivo de dados/configuração (`pytest.ini`, `pytest.txt`, `pytest.rc`...).
+RE_PALAVRA_PYTEST = re.compile(r"(?:(?<![\w.-])|(?<=-m))_?(?:py\.test|pytest)(?![\w-])"
+                               r"(?!\.(?:ini|cfg|toml|txt|rc|md|log|json|xml|csv)\b)", re.IGNORECASE)
+RE_MENCIONA_PYTEST = re.compile(r"py\.?test", re.IGNORECASE)  # filtro de entrada largo: só decide se analisa
+RE_ARQUIVO_PYTEST = re.compile(r"py\.?test[\w.-]*\.(?:py|pyz|pyw|exe|cmd|bat|ps1)$", re.IGNORECASE)
+RE_MODULO_PYTEST = re.compile(r"(?:_?pytest|py\.test)(?:\..*)?", re.IGNORECASE)
+RE_DURACAO = re.compile(r"\d+(?:\.\d+)?[sm]?")  # C020, AJ1: `timeout <n>`, `<n>s` ou `<n>m`, sem opção
+# Comando que só lê, lista ou busca texto: "pytest" como argumento dele não é execução.
+SO_TEXTO = frozenset(("grep", "egrep", "fgrep", "rg", "findstr", "select-string", "sls", "echo", "printf",
+                      "write-output", "write-host", "cat", "type", "get-content", "gc", "head", "tail", "less", "more",
+                      "wc", "measure-object", "git", "ls", "dir", "stat", "get-item", "gi", "get-childitem", "gci",
+                      "test-path", "get-filehash", "sha256sum", "md5sum"))
+# Executa texto recebido por argumento ou pelo stdin.
+EXECUTA_TEXTO = SHELLS | PWSH | frozenset(("cmd", "wsl", "iex", "invoke-expression", "start-process", "saps",
+                                           "start", "xargs"))
+RE_NOME_INTERPRETADOR = re.compile(r"^(?:python|pythonw|py|pyw)(?:\d[\d.]*)?w?$")
+OPCOES_INTERPRETADOR_COM_VALOR = frozenset(("-W", "-X", "-Q"))
+FLAGS_PYTEST = frozenset(("-q", "-rs", "-rf", "-x", "-v", "-vv"))  # C019, DEC2
+SCRIPT_VERIFICACAO = "verificacao_padrao.py"
+NOME_VERIFICACAO = "verificacao_padrao"  # C021, AJ1 b: o seguranca não o roda em forma nenhuma (com ou sem .py, -m)
+# C021, AJ1 a: configuração do pytest posta pelo comando (prefixo, export, env, set, read, printf -v, $env:, setx,
+# SetEnvironmentVariable), com ou sem pytest citado; no verificador protege o C8.
+RE_PYTEST_POR_AMBIENTE = re.compile(
+    r"(?<![\w.-])PYTEST_\w+\s*\+?=|env:[^;|&\n]*?(?<![\w.-])PYTEST_"
+    r"|\bsetx\s+[\"']?PYTEST_|SetEnvironmentVariable\(\s*[\"']PYTEST_"
+    r"|\b(?:read|printf\s+-v|declare|typeset|local|readonly|export)\b[^;|&\n]*?(?<![\w.-])PYTEST_\w+",
+    re.IGNORECASE)
+RE_UNIDADE_GIT_BASH = re.compile(r"^/[A-Za-z]/")  # C021, DEC2: /c/... do Git Bash é caminho completo
+
+
+def _comandos_simples(texto):
+    """Lista de comandos simples (listas de palavras) do texto, sem redirecionamentos; None se não analisável."""
+    lex = shlex.shlex(texto, posix=True, punctuation_chars="();<>|&\n")
+    lex.whitespace = " \t\r"
+    lex.escape = ""  # caminho do Windows com barra invertida fica como está
+    lex.whitespace_split = True
+    try:
+        tokens = list(lex)
+    except ValueError:
+        return None
+    cmds, atual, k = [], [], 0
+    while k < len(tokens):
+        t = tokens[k]
+        if t and all(c in "<>&" for c in t) and ("<" in t or ">" in t):  # redirecionamento: some com o alvo e o fd
+            if atual and atual[-1].isdigit():
+                atual.pop()
+            k += 2
+            continue
+        if t and all(c in "();|&\n" for c in t):
+            if atual:
+                cmds.append(atual)
+            atual = []
+        else:
+            atual.append(t)
+        k += 1
+    if atual:
+        cmds.append(atual)
+    return cmds
+
+
+def _sem_prefixos(palavras):
+    """(palavras a partir do comando, tem `env -u ORACLE_SANDBOX`): tira atribuições NOME=valor, o `env` e as
+    opções dele e os embrulhos (time, nohup, exec... e `timeout <duração>`, C020 DEC2 e AJ1). `timeout` com opção
+    ou sem duração não é tirado: fica como comando desconhecido (falha fechado)."""
+    k, tira_sandbox = 0, False
+    while k < len(palavras):
+        p = palavras[k]
+        nome = _nome_comando(p)
+        if re.match(r"^[A-Za-z_]\w*=", p):
+            k += 1
+        elif nome == "env":
+            k += 1
+            while k < len(palavras):
+                q = palavras[k]
+                if q in ("-u", "--unset") and k + 1 < len(palavras):
+                    tira_sandbox = tira_sandbox or palavras[k + 1] == "ORACLE_SANDBOX"
+                    k += 2
+                elif q.startswith("--unset="):
+                    tira_sandbox = tira_sandbox or q.split("=", 1)[1] == "ORACLE_SANDBOX"
+                    k += 1
+                elif q.startswith("-u") and len(q) > 2:
+                    tira_sandbox = tira_sandbox or q[2:] == "ORACLE_SANDBOX"
+                    k += 1
+                elif q.startswith("-") or re.match(r"^[A-Za-z_]\w*=", q):
+                    k += 1
+                else:
+                    break
+        elif nome in EMBRULHOS:
+            k += 1
+        elif nome == "timeout" and k + 1 < len(palavras) and RE_DURACAO.fullmatch(palavras[k + 1]):
+            k += 2
+        else:
+            break
+    return palavras[k:], tira_sandbox
+
+
+def _cita_pytest(palavra):
+    """A palavra roda ou nomeia o pytest: `pytest`, `-mpytest`, `pytest.exe`, `pytest-script.py`..."""
+    return bool(RE_PALAVRA_PYTEST.search(palavra) or RE_ARQUIVO_PYTEST.search(_nome(palavra)))
+
+
+def _invocacao(palavras):
+    """Classifica um comando simples: ('pytest', args, interpretador, tira_sandbox) | ('script', None, ...) |
+    ('opaco', motivo, ...) | None (não roda pytest nem o script)."""
+    resto, tira_sandbox = _sem_prefixos(palavras)
+    if not resto:
+        return None
+    cab, nome = resto[0], _nome_comando(resto[0])
+    texto = " ".join(resto)
+    if nome in SO_TEXTO:
+        return None
+    if nome in ("pytest", "py.test"):
+        return ("pytest", resto[1:], None, tira_sandbox)
+    if nome and RE_NOME_INTERPRETADOR.match(nome):
+        k = 1
+        while k < len(resto) and resto[k].startswith("-") and resto[k] != "-":
+            op = resto[k]
+            if op == "-m" or (op.startswith("-m") and len(op) > 2):
+                modulo = resto[k + 1] if op == "-m" and k + 1 < len(resto) else op[2:]
+                fim = k + 2 if op == "-m" else k + 1
+                if RE_MODULO_PYTEST.fullmatch(modulo):
+                    return ("pytest", resto[fim:], cab, tira_sandbox)
+                return ("opaco", "pytest em argumento de outro módulo", cab, tira_sandbox) \
+                    if RE_PALAVRA_PYTEST.search(" ".join(resto[fim:])) else None
+            if op == "-c" or (op.startswith("-c") and len(op) > 2):
+                return ("opaco", "pytest em código de -c", cab, tira_sandbox) \
+                    if RE_PALAVRA_PYTEST.search(texto) else None
+            k += 2 if op in OPCOES_INTERPRETADOR_COM_VALOR else 1
+        if k >= len(resto) or resto[k] == "-":  # lê o programa do stdin
+            return ("stdin", None, cab, tira_sandbox)
+        if _nome(resto[k]).lower() == SCRIPT_VERIFICACAO:
+            return ("script", None, cab, tira_sandbox)
+        if _cita_pytest(resto[k]):
+            return ("opaco", "script do pytest rodado pelo interpretador", cab, tira_sandbox)
+        return ("opaco", "pytest em argumento de script", cab, tira_sandbox) \
+            if RE_PALAVRA_PYTEST.search(" ".join(resto[k + 1:])) else None
+    if nome in EXECUTA_TEXTO:
+        return ("stdin", None, cab, tira_sandbox)
+    if any(_cita_pytest(p) for p in resto[1:]):
+        return ("opaco", f"pytest como argumento de {nome}", cab, tira_sandbox)
+    return None
+
+
+def _args_pytest_fechados(args, cwd, raiz):
+    """Motivo se os argumentos fogem da forma fechada (arquivos tests/*.py explícitos e flags da allowlist)."""
+    pasta_testes = os.path.realpath(os.path.join(str(raiz), "tests"))
+    arquivos, k = 0, 0
+    while k < len(args):
+        a = args[k]
+        if a in FLAGS_PYTEST or a.startswith(("--tb=", "--durations=")):
+            k += 1
+        elif a == "-k":
+            if k + 1 >= len(args):
+                return "-k sem expressão"
+            k += 2
+        elif a.startswith("-k") and len(a) > 2:
+            k += 1
+        elif a == "-p":
+            if k + 1 >= len(args) or not args[k + 1].startswith("no:"):
+                return "-p que não é no:<plugin>"
+            k += 2
+        elif a.startswith("-p"):
+            if not a[2:].startswith("no:"):
+                return "-p que não é no:<plugin>"
+            k += 1
+        elif a.startswith("-"):
+            return f"flag fora da allowlist ({a[:40]})"
+        else:
+            caminho = a.split("::", 1)[0]
+            absoluto = os.path.realpath(caminho if os.path.isabs(caminho) else os.path.join(cwd, caminho))
+            if (not caminho.lower().endswith(".py") or not os.path.isfile(absoluto)
+                    or os.path.commonpath([absoluto, pasta_testes]) != pasta_testes):
+                return f"alvo que não é arquivo tests/*.py existente ({a[:60]})"
+            arquivos += 1
+            k += 1
+    return None if arquivos else "pytest sem arquivo de teste explícito"
+
+
+def r6_pytest(perfil, limpo, cwd, raiz):
+    """Motivo do bloqueio R6 ou None. `limpo` é o comando sem comentários."""
+    if RE_PYTEST_POR_AMBIENTE.search(limpo):
+        return "configuração do pytest injetada pelo ambiente (PYTEST_*)"
+    tem_pytest = bool(RE_MENCIONA_PYTEST.search(limpo))
+    if not tem_pytest and not (perfil == "seguranca" and NOME_VERIFICACAO in limpo.lower()):
+        return None
+    cmds = _comandos_simples(limpo)
+    if cmds is None:
+        return "comando com pytest não analisável"
+    if perfil == "seguranca" and NOME_VERIFICACAO in limpo.lower():
+        # C022, DEC1 (G1): com o nome citado, todo comando simples tem de ser só de leitura (pipe, `<` ou `-`
+        # para interpretador, `cmd` e afins ficam barrados; o alvo do redirecionamento some em _comandos_simples).
+        for palavras in cmds:
+            resto = _sem_prefixos(palavras)[0]
+            if (not resto and NOME_VERIFICACAO in " ".join(palavras).lower()) or (
+                    resto and _nome_comando(resto[0]) not in SO_TEXTO):
+                return "o seguranca não roda o tools/verificacao_padrao.py"
+    for palavras in cmds:
+        inv = _invocacao(palavras)
+        if inv is None:
+            continue
+        tipo, dado, interp, tira_sandbox = inv
+        if tipo == "script":
+            continue
+        if tipo == "stdin":
+            if tem_pytest:
+                return "pytest em texto executado por shell, interpretador ou stdin"
+            continue
+        if tipo == "opaco":
+            return dado
+        if perfil == "verificador":
+            return "o verificador não roda pytest direto (a suíte dele só roda dentro do tools/verificacao_padrao.py)"
+        if perfil == "seguranca":
+            absoluto = interp is not None and (os.path.isabs(interp) or RE_UNIDADE_GIT_BASH.match(interp))
+            if not absoluto or not RE_NOME_INTERPRETADOR.match(_nome_comando(interp) or ""):
+                return "pytest do seguranca só com o interpretador por caminho completo (L1)"
+            if not tira_sandbox:
+                return "pytest do seguranca só com `env -u ORACLE_SANDBOX`"
+        motivo = _args_pytest_fechados(dado, cwd, raiz)
+        if motivo:
+            return motivo
+    return None
+
+
 VERBOS_DE_ESCRITA = frozenset(("edit", "write", "create", "move", "delete", "rename", "copy", "append", "put", "save",
                                "upload", "update", "replace", "patch", "multiedit"))
 VERBOS_INTEIROS = frozenset(("put", "patch"))
@@ -1595,6 +1829,10 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
                             "limite o caminho.")
         if liga_sandbox_comando(limpo):
             return bloqueio("R3", "ORACLE_SANDBOX=1", "Teste nunca liga o sandbox; só a sessão autorizada.")
+        achado = r6_pytest(perfil, limpo, cwd, raiz)
+        if achado:
+            return bloqueio("R6", achado, "Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão "
+                            "principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist.")
         comando = str(entrada.get("command", ""))
         destinos, falha = analisar_gravacao(comando, "powershell" if ferramenta == "PowerShell" else "bash", cwd,
                                             ambiente)

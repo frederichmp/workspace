@@ -1,0 +1,16 @@
+F1a verificador LIVRE 
+F1b1 verificador LIVRE 
+F1b2 verificador LIVRE 
+F1b3 verificador LIVRE 
+F1c1 verificador LIVRE 
+F1c2 verificador LIVRE 
+F1c3 verificador LIVRE 
+F1d verificador LIVRE 
+F2a seguranca LIVRE 
+F2b mecanico LIVRE 
+F2c mecanico LIVRE 
+F2d seguranca LIVRE 
+F4 seguranca LIVRE 
+F3 seguranca BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil seguranca): pytest do seguranca só com o interpretador por ca
+V10 verificador BLOQ BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador): o verificador não roda pytest direto (a suíte d
+S4 seguranca LIVRE 
