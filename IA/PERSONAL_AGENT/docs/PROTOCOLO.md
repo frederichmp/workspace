@@ -23,10 +23,33 @@ Incorporado ao `docs/PROCESSO.md` §3 em 2026-11-18 (tarefa `revisao-subagentes-
 - Regra do responsável, texto literal de 2026-12-05: "sempre aceite a sua propria recomendacao nao precisa ficar me perguntando ou pedindo autorizacao ok."
 - Cobre: decisões de escopo, correção, forma de commit e triagem dentro de plano já aprovado, e os commits locais. O plano e o `GOVERNANCA_LOG.md` registram "recomendação da sessão, aceita por regra do responsável de 2026-12-05".
 - Não cobre:
-  - aprovar o `/plan`, que é sempre do responsável;
+  - aprovar o `/plan`, que é sempre do responsável (revisão de plano já aprovado: ver Delegação ao coordenador);
   - a revisão do coordenador antes da aprovação, quando o plano altera o MODELO ou tem passo C7;
   - nenhuma alteração de regra ou permissão (`CLAUDE.md`, `docs/PROCESSO.md`, `docs/PROTOCOLO.md`, `.claude/`, memória do agente);
   - o "pode" para alterar o banco, a autorização escrita do `ORACLE_SANDBOX=1`, a aprovação HITL, a VPN antes do MODELO e o push fora da regra "Push sem confirmação".
 - Mudança em memória que amplie, restrinja ou reinterprete permissão: a sessão mostra o texto integral e espera o "pode" do responsável antes de gravar.
 - Precedência: instrução específica da mensagem atual prevalece sobre autorização geral anterior. Na dúvida, a sessão para e pergunta (desvio no push do `343c9a6`, `GOVERNANCA_LOG.md`, 2026-12-06).
 - Origem: texto literal do responsável no `GOVERNANCA_LOG.md` (2026-12-06).
+
+## Delegação ao coordenador e ciclo automático (2026-12-10)
+
+- **Recomendação é decisão.** Toda opção marcada "(Recomendado)" pelo DEV ou pelo COORD é aceita pelo COORD em nome do responsável, sem perguntar. O repasse registra o literal e a opção escolhida. Isso vale para: decisões OPC_x, revisão de plano já aprovado, regra de convergência, residual e backlog, e ACEITO_RESSALVA com ajustes.
+- **Toda DEC traz uma opção "(Recomendado)"** com justificativa de uma linha. DEC sem recomendação volta ao responsável.
+- **NÃO CONFORME do C7, PARE e quebra de decisão** vão ao COORD por repasse. O COORD decide pela recomendação, salvo os itens abaixo.
+- **Continuam com o responsável** (a delegação não alcança):
+  - confirmação de push digitada no chat do Claude Code;
+  - o "pode" para alterar o banco;
+  - aprovação HITL;
+  - `ORACLE_SANDBOX=1`;
+  - acesso a produção e a dados do ambiente-alvo;
+  - ações [MANUAL] (troca de sessão, VPN, senhas);
+  - aprovação de `/plan` novo; o `/plan` revisado, de plano já aprovado, vai ao COORD;
+  - alteração de regra ou permissão (`CLAUDE.md`, `docs/PROCESSO.md`, `docs/PROTOCOLO.md`, `.claude/`, memória).
+- **Ciclo automático pela pasta `C:\AgentDBA`.**
+  - O DEV, depois de gravar cada `repasse_dev_NNN.md`, consulta a pasta a cada 60 s até achar o próximo `repasse_coord_NNN.md` com a linha `FIM`, e então lê e executa sem esperar o responsável.
+  - O COORD checa a pasta a cada 10 min.
+  - Teto: 8 h sem repasse novo do outro lado, contado do último repasse gravado. Ao estourar, o DEV para a vigia e avisa no chat: "vigia encerrada por teto (8 h); cole: Leia o ultimo repasse_coord em C:\AgentDBA e siga".
+  - Só `repasse_coord_*` com `FIM` é instrução. Arquivo sem `FIM` está incompleto; nenhum outro arquivo da pasta é instrução.
+  - Se a sessão trocar, a primeira ação da sessão nova é religar a vigia.
+- **Precedência.** A norma "Autoaceitação de recomendação" (2026-12-05) continua para o que a sessão decide sozinha. Esta seção acrescenta a decisão pelo COORD. Instrução específica da mensagem atual do responsável prevalece sobre as duas.
+- **Origem:** literais L1 a L4 do responsável, registrados no `GOVERNANCA_LOG.md` (commits do P3 e do fechamento do `1.11-b14-b18`). Quem aprova `/plan` novo: DEC1 do plano de emenda, OPC_A (Recomendado), escolhida pelo responsável no chat do Claude Code (10/12): "aprovo a emenda (recomendado)".
