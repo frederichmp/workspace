@@ -1,0 +1,6 @@
+total 32
+drwxr-xr-x 1 <usuario> 197609    0 Dec  9 16:08 .
+drwxr-xr-x 1 <usuario> 197609    0 Dec  6 22:18 ..
+-rw-r--r-- 1 <usuario> 197609 6682 Dec  9 16:08 mecanico.md
+-rw-r--r-- 1 <usuario> 197609 6052 Dec  9 16:08 seguranca.md
+-rw-r--r-- 1 <usuario> 197609 5175 Dec  9 16:08 verificador.md
