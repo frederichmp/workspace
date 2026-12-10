@@ -1,0 +1,75 @@
+P5 do plano 1.11-b14-b18: medicao da suite inteira com a maquina calma, antes do C8 (metodo do P5 do 1.11-b13-b15-b16; L123). Regra: < 675 s (75% de 900) -> C8; >= 675 s -> PARE. Nada foi alterado na maquina. Fotos por C:\AgentDBA\b18\p5\foto.ps1 (so leitura de contadores; % de um nucleo). Bruto em C:\AgentDBA\b18\p5\bruto\
+
+Espera pelo OneDrive (fotos a cada ~30 s; calma = 3 fotos seguidas abaixo de 5%):
+== antes 2026-12-10 14:09:55
+CPU total (Win32_Processor.LoadPercentage): 12%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                             47,9%
+  Code                             22,4%
+  MoTTY                            10,9%
+  msedgewebview2                    8,3%
+  explorer                          5,2%
+OneDrive: processo ativo; CPU em 3 s: 4,7%, 0,0%, 0,0%
+== espera 2026-12-10 14:10:32
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera 2026-12-10 14:11:03
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera 2026-12-10 14:11:34
+OneDrive: processo ativo; CPU em 3 s: 85,9%, 93,8%, 82,8%
+== espera 2026-12-10 14:12:04
+OneDrive: processo ativo; CPU em 3 s: 84,4%, 82,8%, 81,2%
+== espera 2026-12-10 14:12:35
+OneDrive: processo ativo; CPU em 3 s: 85,9%, 67,2%, 9,4%
+== espera 2026-12-10 14:13:06
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 1,6%, 0,0%
+== espera 2026-12-10 14:13:36
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera 2026-12-10 14:14:07
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera2 2026-12-10 14:14:58
+OneDrive: processo ativo; CPU em 3 s: 31,2%, 81,2%, 89,1%
+== espera2 2026-12-10 14:15:28
+OneDrive: processo ativo; CPU em 3 s: 87,5%, 85,9%, 89,1%
+== espera2 2026-12-10 14:15:59
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera2 2026-12-10 14:16:30
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera2 2026-12-10 14:17:00
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+1a espera: 8 fotos, 3 calmas seguidas; a foto inicio_medicao (abaixo) pegou o OneDrive de novo a ~84% (sincronizando a pasta p5/ recem-criada) -> nao disparou; 2a espera (espera2): 5 fotos, 3 calmas seguidas
+
+== inicio_medicao 2026-12-10 14:14:16
+CPU total (Win32_Processor.LoadPercentage): 39%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  OneDrive                         83,3%
+  msedgewebview2                   34,9%
+  Code                             26,0%
+  pwsh                             25,5%
+  MoTTY                            10,4%
+OneDrive: processo ativo; CPU em 3 s: 84,4%, 84,4%, 85,9%
+
+== inicio_medicao2 2026-12-10 14:17:06
+CPU total (Win32_Processor.LoadPercentage): 1%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  msedgewebview2                   35,4%
+  pwsh                             27,1%
+  Code                             17,7%
+  MoTTY                            12,5%
+  rustdesk                          7,8%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+
+ORACLE_SANDBOX no shell (env | grep -c): 0
+Sentinela livre conferido antes; disparo: 2026-12-10 14:17:19; pytest_p5.rc = 0 com mtime 2026-12-10 14:25:54 (posterior ao disparo)
+2419 passed, 32 skipped, 16 warnings in 508.79s (0:08:28)
+SKIPPED [32] tests\conftest.py:188: Teste ignorado: requer ambiente de sandbox autorizado (ORACLE_SANDBOX=1)
+razao: 508,79/900 = 56,5% (< 75%) -> C8 normal em duas delegacoes
+
+== fim_medicao 2026-12-10 14:25:59
+CPU total (Win32_Processor.LoadPercentage): 3%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                             25,5%
+  Code                             21,4%
+  msedgewebview2                   13,5%
+  MoTTY                            13,0%
+  rustdesk                          6,2%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
