@@ -1,0 +1,6 @@
+0a0cbe2124931d52a8406a62da4b3d85be981c78151219def736cf8ead8f22fd *.claude/agents/mecanico.md
+baeea31ee67a2c85f85de80dfa1e024be81002d51901d8f0a9176c53b49f7f1a *.claude/agents/seguranca.md
+5293b861a51f52e0847d431ef50050abac5b94823c61635471de458dd0b953c6 *.claude/agents/verificador.md
+cac53e0b10dc42d8534b08a4e064630cbce1d77fb689690539482bf248d43f60 *.claude/agents/verificador_leitura.md
+f4d23e3229cd8941b419fdf27a008aedeacd2be30a53ee7ef7d841e2c238d01b *.claude/settings.json
+00da0f98735cab1ea54bc9c8bac8d0229f48971664d4df72756fb60f2b3d92b2 *~/.claude/settings.json
