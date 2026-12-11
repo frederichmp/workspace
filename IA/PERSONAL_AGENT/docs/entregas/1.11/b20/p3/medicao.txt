@@ -1,0 +1,7 @@
+3 chamadas desde 2026-12-11T17:00 (UTC); 0.1 M tokens de entrada
+
+verificador_leitura: 3 chamadas | 0.1 M | modelos {'claude-haiku-5-5': 9}
+  1º turno: mediana 13132 (mín. 13087) | turnos: mediana 3, máx. 3
+  pedido: mediana 549 car. | retorno: mediana 689, máx. 855 car.
+  chamadas com mais de 40 turnos: 0 (0% do total) | releituras: 0
+  ferramentas: [('Bash', 3), ('SubagentHandback', 3)]
