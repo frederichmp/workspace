@@ -1,0 +1,6 @@
+Controle negativo: tests/test_guarda_git_ambiente.py (990 testes) numa cópia git archive de 5c77231 (guarda velho), sem .env.
+    516 FAILED tests/test_guarda_git_ambiente.py::test_variavel_barrada_no_bash
+    352 FAILED tests/test_guarda_git_ambiente.py::test_variavel_barrada_no_powershell
+     52 FAILED tests/test_guarda_git_ambiente.py::test_opcao_que_abre_programa_ou_redireciona_barrada
+      1 FAILED tests/test_guarda_git_ambiente.py::test_listas_da_regra
+      1 921 failed, 69 passed, 13 warnings in 7.41s

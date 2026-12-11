@@ -1,0 +1,147 @@
+[
+ {
+  "nome": "M_SEM_GIT_EXTERNAL_DIFF",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_PAGER",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_SSH",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_SSH_COMMAND",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_PROXY_COMMAND",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_ASKPASS",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_EDITOR",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|SEQUENCE_EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_SEQUENCE_EDITOR",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|EXEC_PATH\""
+ },
+ {
+  "nome": "M_SEM_GIT_EXEC_PATH",
+  "de": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH\"",
+  "para": "    r\"\\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR\""
+ },
+ {
+  "nome": "M_SEM_GIT_TEMPLATE_DIR",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\""
+ },
+ {
+  "nome": "M_SEM_GIT_DIR",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|TEMPLATE_DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\""
+ },
+ {
+  "nome": "M_SEM_GIT_WORK_TREE",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|TEMPLATE_DIR|DIR|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\""
+ },
+ {
+  "nome": "M_SEM_GIT_TRACE",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|REDIRECT_\\w+)|SSH_ASKPASS)\\b\""
+ },
+ {
+  "nome": "M_SEM_GIT_REDIRECT",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*)|SSH_ASKPASS)\\b\""
+ },
+ {
+  "nome": "M_SEM_SSH_ASKPASS",
+  "de": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+)|SSH_ASKPASS)\\b\"",
+  "para": "    r\"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\\w*|REDIRECT_\\w+))\\b\""
+ },
+ {
+  "nome": "M_SEM_PAGER_NO_RAMO_ENV",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:NADA_PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_PAGER_NA_ATRIBUICAO",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:NADA_PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_EDITOR_NO_RAMO_ENV",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|NADA_EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_EDITOR_NA_ATRIBUICAO",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|NADA_EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_VISUAL_NO_RAMO_ENV",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|NADA_VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_VISUAL_NA_ATRIBUICAO",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|NADA_VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_RAMO_POWERSHELL",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_SEM_IGNORECASE",
+  "de": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\", re.IGNORECASE)",
+  "para": "    r\"|\\benv:\\\\?(?:PAGER|EDITOR|VISUAL)\\b|\\b(?:PAGER|EDITOR|VISUAL)\\s*\\+?=\")"
+ },
+ {
+  "nome": "M_SEM_REMOTE",
+  "de": "\"--output\", \"--remote\", \"--exec\")",
+  "para": "\"--output\", \"--exec\")"
+ },
+ {
+  "nome": "M_SEM_EXEC",
+  "de": "\"--output\", \"--remote\", \"--exec\")",
+  "para": "\"--output\", \"--remote\")"
+ },
+ {
+  "nome": "M_SEM_OPCOES_REDIRECIONAM",
+  "de": "OPCOES_GLOBAIS_REDIRECIONAM = (\"--git-dir\", \"--work-tree\")",
+  "para": "OPCOES_GLOBAIS_REDIRECIONAM = ()"
+ },
+ {
+  "nome": "M_SEM_GIT_DIR_OPCAO",
+  "de": "OPCOES_GLOBAIS_REDIRECIONAM = (\"--git-dir\", \"--work-tree\")",
+  "para": "OPCOES_GLOBAIS_REDIRECIONAM = (\"--work-tree\",)"
+ },
+ {
+  "nome": "M_SEM_CHAMADA",
+  "de": "        m = RE_AMBIENTE_PROGRAMA_GIT.search(limpo)",
+  "para": "        m = None"
+ },
+ {
+  "nome": "M_SO_GIT_NA_MESMA_LINHA",
+  "de": "        m = RE_AMBIENTE_PROGRAMA_GIT.search(limpo)",
+  "para": "        m = next((x for x in (RE_AMBIENTE_PROGRAMA_GIT.search(s) for s in re.split(r\"[;&|\\n]\", limpo) if RE_GIT_PALAVRA.search(s)) if x), None)"
+ }
+]

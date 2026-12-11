@@ -1,0 +1,8 @@
+agentes por perfil: {'seguranca': 78, 'mecanico': 33, 'verificador': 72, 'verificador_leitura': 4} ; comandos de shell: 1424
+[transcrições] decisões 1424; BLOQ->LIB 0; LIB->BLOQ 0
+textos dos testes: 983
+[testes] decisões 7864; BLOQ->LIB 0; LIB->BLOQ 0
+agentes por perfil: {} ; comandos de shell: 0
+[transcrições] decisões 0; BLOQ->LIB 0; LIB->BLOQ 0
+textos dos testes: 983
+[testes] decisões 7864; BLOQ->LIB 0; LIB->BLOQ 0

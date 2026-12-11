@@ -1,0 +1,82 @@
+Bash BB BB BB BB git -c core.pager=prog log
+PowerShell BB BB BB git -c core.pager=prog log
+Bash BB BB BB BB git -c diff.external=prog diff
+PowerShell BB BB BB git -c diff.external=prog diff
+Bash BB BB BB BB git -ccore.pager=prog log
+PowerShell BB BB BB git -ccore.pager=prog log
+Bash BB BB BB BB git --exec-path=/x log
+PowerShell BB BB BB git --exec-path=/x log
+Bash LB LB LB LB GIT_EXTERNAL_DIFF=/x/prog git diff
+PowerShell LB LB LB GIT_EXTERNAL_DIFF=/x/prog git diff
+Bash LB LB LB LB env GIT_EXTERNAL_DIFF=prog git diff
+PowerShell LB LB LB env GIT_EXTERNAL_DIFF=prog git diff
+Bash LB LB LB BB export GIT_EXTERNAL_DIFF=prog; git diff
+PowerShell LB LB LB export GIT_EXTERNAL_DIFF=prog; git diff
+Bash LB LB LB LB GIT_PAGER=prog git log
+PowerShell LB LB LB GIT_PAGER=prog git log
+Bash LB LB LB LB PAGER=prog git log
+PowerShell LB LB LB PAGER=prog git log
+Bash LB LB LB LB GIT_SSH_COMMAND=prog git show HEAD
+PowerShell LB LB LB GIT_SSH_COMMAND=prog git show HEAD
+Bash LB LB LB LB GIT_SSH=prog git show HEAD
+PowerShell LB LB LB GIT_SSH=prog git show HEAD
+Bash LB LB LB LB GIT_ASKPASS=prog git log
+PowerShell LB LB LB GIT_ASKPASS=prog git log
+Bash LB LB LB LB SSH_ASKPASS=prog git log
+PowerShell LB LB LB SSH_ASKPASS=prog git log
+Bash LB LB LB LB GIT_PROXY_COMMAND=prog git log
+PowerShell LB LB LB GIT_PROXY_COMMAND=prog git log
+Bash LB LB LB LB GIT_EXEC_PATH=/x git log
+PowerShell LB LB LB GIT_EXEC_PATH=/x git log
+Bash LB LB LB LB GIT_EDITOR=prog git log
+PowerShell LB LB LB GIT_EDITOR=prog git log
+Bash LB LB LB LB GIT_SEQUENCE_EDITOR=prog git log
+PowerShell LB LB LB GIT_SEQUENCE_EDITOR=prog git log
+Bash LB LB LB LB EDITOR=prog git log
+PowerShell LB LB LB EDITOR=prog git log
+Bash LB LB LB LB GIT_TRACE=/x/f git log
+PowerShell LB LB LB GIT_TRACE=/x/f git log
+Bash LB LB LB LB GIT_TRACE2=/x/f git log
+PowerShell LB LB LB GIT_TRACE2=/x/f git log
+Bash LB LB LB LB GIT_TRACE2_EVENT=/x/f git log
+PowerShell LB LB LB GIT_TRACE2_EVENT=/x/f git log
+Bash LB LB LB LB GIT_TEMPLATE_DIR=/x git log
+PowerShell LB LB LB GIT_TEMPLATE_DIR=/x git log
+Bash LB LB LB LB GIT_DIR=/x git log
+PowerShell LB LB LB GIT_DIR=/x git log
+Bash LB LB LB LB GIT_WORK_TREE=/x git status
+PowerShell LB LB LB GIT_WORK_TREE=/x git status
+Bash LB LB LB LB git archive --remote=ssh://h/r HEAD
+PowerShell LB LB LB git archive --remote=ssh://h/r HEAD
+Bash LL LL LL LL git --paginate log
+PowerShell LL LL LL git --paginate log
+Bash LL LL LL LL git diff --ext-diff
+PowerShell LL LL LL git diff --ext-diff
+Bash LB BB BB BB $env:GIT_EXTERNAL_DIFF='prog'; git diff
+PowerShell LB LB LB $env:GIT_EXTERNAL_DIFF='prog'; git diff
+Bash LB BB BB BB $env:GIT_PAGER='prog'; git log
+PowerShell LB LB LB $env:GIT_PAGER='prog'; git log
+Bash LL LL LL LL git -p log
+PowerShell LL LL LL git -p log
+Bash LL LL LL LL git --paginate log
+PowerShell LL LL LL git --paginate log
+Bash LL LL LL LL git diff --ext-diff
+PowerShell LL LL LL git diff --ext-diff
+Bash LL LL LL LL git log --textconv
+PowerShell LL LL LL git log --textconv
+Bash LL LL LL LL git diff HEAD~1
+PowerShell LL LL LL git diff HEAD~1
+Bash LL LL LL LL GIT_DIFF_OPTS=-u5 git diff
+PowerShell LL LL LL GIT_DIFF_OPTS=-u5 git diff
+Bash LL LL LL LL git archive HEAD
+PowerShell LL LL LL git archive HEAD
+Bash LL LL LL LL git log -1 --format=%H
+PowerShell LL LL LL git log -1 --format=%H
+Bash LL LL LL LL git show-branch --remotes
+PowerShell LL LL LL git show-branch --remotes
+Bash LL LL LL LL git log --remotes
+PowerShell LL LL LL git log --remotes
+Bash LL LL LL LL git rev-parse --git-dir
+PowerShell LL LL LL git rev-parse --git-dir
+Bash LL LL LL LL git rev-parse --show-toplevel
+PowerShell LL LL LL git rev-parse --show-toplevel

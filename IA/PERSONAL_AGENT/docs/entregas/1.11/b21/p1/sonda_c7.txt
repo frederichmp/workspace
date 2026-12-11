@@ -1,0 +1,21 @@
+## Sonda do §2 da conferencia_p1.md (velho -> novo, por perfil)
+Bash       echo "a #b"; GIT_PAGER=p git log                               mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:LIB->R1
+PowerShell Write-Host "a #b"; $env:GIT_PAGER="p"; git log                 mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:R6L->R1
+Bash       cat <<'X' / #x / X / GIT_PAGER=p git log                       mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:R6L->R1
+Bash       env GIT_"PAGER"=p git log                                      mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       GIT_REDIRECT_STDOUT=C:/x/o.txt git log                         mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       GIT_COMMON_DIR=/x/.git git log                                 mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       HOME=/x git diff                                               mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       XDG_CONFIG_HOME=/x git diff                                    mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       git help log                                                   mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       git log --help                                                 mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:LIB->LIB
+Bash       printf -v PAGER p; export PAGER; git log                       mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:R6L->R6L
+PowerShell Set-Item Env:/PAGER p; git log                                 mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:R6L->R6L
+PowerShell [Environment]::SetEnvironmentVariable("PAGER","p"); git log    mecanico:LIB->LIB  seguranca:LIB->LIB  verificador:LIB->LIB  verificador_leitura:R6L->R6L
+Bash       git "--git-dir=/x" log                                         mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:LIB->R1
+Bash       git "--work-tree" /x status                                    mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:LIB->R1
+Bash       git -c core.pager=cat log                                      mecanico:R1->R1  seguranca:R1->R1  verificador:R1->R1  verificador_leitura:R1->R1
+Bash       python -c "git_dir=1"                                          mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:R6L->R1
+Bash       git var GIT_EDITOR                                             mecanico:LIB->R1  seguranca:LIB->R1  verificador:LIB->R1  verificador_leitura:LIB->R1
+
+## Corpus S1 do B20 (s1_p2.py, verificador_leitura): 29 casos, divergências velho x novo: 0

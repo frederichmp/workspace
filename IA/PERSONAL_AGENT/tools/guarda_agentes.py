@@ -55,8 +55,9 @@ GIT_LEITURA = frozenset((
     "diff-files", "diff-index", "show-branch", "verify-commit", "verify-tag",
 ))
 CHAVES_C_SEGURAS = frozenset(("core.quotepath", "i18n.logoutputencoding", "color.ui"))
-# O git aceita abreviação de opção longa: o prefixo (6+ caracteres) de uma destas também conta.
-OPCOES_PERIGOSAS = ("--no-index", "--no-exclude-standard", "--open-files-in-pager", "--output")
+# O git aceita abreviação de opção longa: o prefixo (6+ caracteres) de uma destas também conta. --remote e --exec
+# (git archive) abrem ssh ou programa (plano 1.11-b21, DEC2; a abreviação mais curta deu "Unexpected option").
+OPCOES_PERIGOSAS = ("--no-index", "--no-exclude-standard", "--open-files-in-pager", "--output", "--remote", "--exec")
 SYMBOLIC_REF_LEITURA = frozenset(("-q", "--quiet", "--short", "--no-recurse", "--recurse"))
 REFLOG_GRAVA = frozenset(("expire", "delete", "drop", "write"))
 CONFIG_GRAVA = frozenset(("--add", "--unset", "--unset-all", "--replace-all", "--rename-section", "--remove-section",
@@ -65,6 +66,17 @@ CONFIG_GRAVA = frozenset(("--add", "--unset", "--unset-all", "--replace-all", "-
 # ignorado (o .env). Medido em 2026-11-19 (conferencia_r1_r3_v2.md, sonda p13).
 RE_CONFIG_POR_AMBIENTE = re.compile(
     r"fallbacktonoindex|\bGIT_CONFIG_(?:PARAMETERS|COUNT|KEY_\d+|VALUE_\d+|GLOBAL|SYSTEM|NOSYSTEM)\b", re.IGNORECASE)
+# Variável que faz o git executar programa (diff externo, pager, ssh, proxy, askpass, editor, exec-path), gravar
+# arquivo (GIT_TRACE*; GIT_REDIRECT_*, só do Windows, DEC4 do C051) ou ler fora do repositório sem o .gitignore de cima (GIT_DIR, GIT_WORK_TREE). Plano 1.11-b21,
+# medição em docs/entregas/1.11/b21/p1/medicao_efeito.md. O git do Windows honra o nome em minúsculas (medido), daí
+# o IGNORECASE. Os nomes GIT_* e SSH_ASKPASS contam em qualquer posição, como na regra irmã acima; PAGER, EDITOR e
+# VISUAL, palavras comuns, só na forma de quem define a variável (NOME=, $env:NOME, Env:NOME).
+RE_AMBIENTE_PROGRAMA_GIT = re.compile(
+    r"\b(?:GIT_(?:EXTERNAL_DIFF|PAGER|SSH|SSH_COMMAND|PROXY_COMMAND|ASKPASS|EDITOR|SEQUENCE_EDITOR|EXEC_PATH"
+    r"|TEMPLATE_DIR|DIR|WORK_TREE|TRACE\w*|REDIRECT_\w+)|SSH_ASKPASS)\b"
+    r"|\benv:\\?(?:PAGER|EDITOR|VISUAL)\b|\b(?:PAGER|EDITOR|VISUAL)\s*\+?=", re.IGNORECASE)
+# Opções globais que apontam o repositório ou o work tree para outro lugar (mesmo efeito de GIT_DIR e GIT_WORK_TREE).
+OPCOES_GLOBAIS_REDIRECIONAM = ("--git-dir", "--work-tree")
 # Opções globais do git com valor no token seguinte.
 OPCOES_COM_VALOR = frozenset(("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix",
                               "--attr-source"))
@@ -221,6 +233,8 @@ def git_nao_liberado(comando):
                     return f"git -c {chave or '?'} (configuração fora da lista)"
             elif t.startswith(("-c", "--config-env", "--exec-path=")):
                 return f"git {t.split('=', 1)[0]} (opção global fora da lista)"
+            elif t.split("=", 1)[0] in OPCOES_GLOBAIS_REDIRECIONAM:
+                return f"git {t.split('=', 1)[0]} (aponta o repositório ou o work tree para outro lugar)"
             i += 2 if t in OPCOES_COM_VALOR else 1
         if i >= len(tokens):
             antes = re.split(r"[;&|\n]", comando[:m.start()])[-1]
@@ -1876,6 +1890,12 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
         if RE_CONFIG_POR_AMBIENTE.search(limpo):
             return bloqueio("R1", "configuração do git injetada pelo ambiente (GIT_CONFIG_*, fallbackToNoIndex)",
                             "Subagente só usa git de leitura, sem configuração injetada.")
+        m = RE_AMBIENTE_PROGRAMA_GIT.search(limpo)
+        if m:
+            return bloqueio("R1", f"variável de ambiente que faz o git executar programa, gravar ou ler fora do "
+                            f"repositório ({m.group(0).strip()[:30]})",
+                            "Subagente só usa git de leitura, sem variável que mude o programa, o destino ou o "
+                            "repositório do git.")
         achado = git_nao_liberado(limpo)
         if achado:
             return bloqueio("R1", achado, "Subagente só usa git de leitura (lista de liberação); quem grava e "
