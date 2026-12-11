@@ -1,0 +1,20 @@
+# controle m0: sem mutação
+# local: cópia git archive HEAD + ['tests/test_fiacao_b20.py', '.claude/agents/verificador_leitura.md', '.claude/agents/verificador.md', 'docs/PROCESSO.md']
+# Coletados (selecionados, deselecionados): projeto (24, 0), cópia (24, 0).
+
+........................                                                 [100%]
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+24 passed, 13 warnings in 1.22s
+

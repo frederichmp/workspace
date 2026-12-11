@@ -100,27 +100,41 @@ def test_p5_disparo_devolve_o_status_sem_esperar_nem_ler():
         assert trecho in disparo, trecho
 
 
-def test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao():
-    s = _sequencia()
-    leitura = s[s.index("2. **Leitura:**"):s.index("3. Nada além do pedido.")]
-    for trecho in ["só lê as saídas do rótulo do pedido", "nunca roda o script",
+def _leitura_do_verificador_leitura():
+    """Plano 1.11-b20, P2 (DEC2 OPC_A): o papel de leitura saiu do `verificador.md` e foi, com o mesmo texto, para o
+    `verificador_leitura.md`, cuja Sequência tem a leitura como item 1."""
+    t = _ler(".claude", "agents", "verificador_leitura.md")
+    ini = t.index("## Sequência\n")
+    s = t[ini:t.index("\n## ", ini + 3)]
+    return t, s[s.index("1. **Leitura:**"):s.index("2. Nada além do pedido.")]
+
+
+TRECHOS_LEITURA = ["só lê as saídas do rótulo do pedido", "nunca roda o script",
                    "mtime posterior à hora do disparo citada no pedido",
                    "HEAD da 3ª linha do `<rotulo>.md` igual ao `git rev-parse HEAD`; senão, NÃO VERIFICADO",
                    "linha de resumo do `<rotulo>_pytest.txt`",
                    "a razão entre ela e o `TIMEOUT_PYTEST` do `tools/verificacao_padrao.py`",
-                   "Acima de 75%, com alerta (L114)", "seção \"Verificação\" de `docs/plans/<tarefa>.md`"]:
+                   "Acima de 75%, com alerta (L114)", "seção \"Verificação\" de `docs/plans/<tarefa>.md`"]
+
+
+def test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao():
+    # 1.11-b20, P2 (DEC2 OPC_A): os mesmos trechos, agora no verificador_leitura.md, e ausentes do verificador.md.
+    _, leitura = _leitura_do_verificador_leitura()
+    for trecho in TRECHOS_LEITURA:
         assert trecho in leitura, trecho
+        assert trecho not in _verificador(), trecho
     assert isinstance(vp.TIMEOUT_PYTEST, int) and vp.TIMEOUT_PYTEST > 0
 
 
 def test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script():
-    """Emenda E3 (R2 da C7 do P5; C014, DEC1 e E3.1): no papel de leitura, as checagens do plano só leem."""
-    s = _sequencia()
-    leitura = s[s.index("2. **Leitura:**"):s.index("3. Nada além do pedido.")]
+    """Emenda E3 (R2 da C7 do P5; C014, DEC1 e E3.1): no papel de leitura, as checagens do plano só leem.
+    1.11-b20, P2 (DEC2 OPC_A): o papel de leitura é do verificador_leitura.md; o verificador.md não o tem mais."""
+    texto, leitura = _leitura_do_verificador_leitura()
     checagens = leitura[leitura.index("- Faz as checagens próprias do plano"):]
     assert ("Essas checagens são só de leitura (Read, Grep e git da lista de leitura): nunca pytest, nunca o "
             "script.") in checagens
-    assert _verificador().count("nunca pytest, nunca o script") == 1
+    assert texto.count("nunca pytest, nunca o script") == 1
+    assert "nunca pytest, nunca o script" not in _verificador()
 
 
 def test_p5_sairam_o_primeiro_plano_obrigatorio_e_os_5_min():

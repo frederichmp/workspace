@@ -1,0 +1,30 @@
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'git rev-parse HEAD'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'git log -1 --format=%H'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': "stat -c '%y %n' docs/entregas/t/c8.md"}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'ls -la --time-style=full-iso docs/entregas/t/'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'head -n 3 docs/entregas/t/c8.md'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'head -3 docs/entregas/t/c8.md | tail -1'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'tail -n 3 docs/entregas/t/c8_pytest.txt'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': "grep -nE 'passed|failed' docs/entregas/t/c8_pytest.txt"}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'O=docs/entregas/t/x.txt; git status --short > $O'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'git status --short > docs/entregas/t/chk.txt; grep -n Verifica docs/plans/1.11-b20.md >> docs/ent
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': '(git status --short; ls docs) > docs/entregas/t/chk.txt'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'git status --short && git diff --stat bd72646 HEAD > docs/entregas/t/chk.txt 2>&1'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'sha256sum .claude/agents/verificador.md tools/guarda_agentes.py .claude/settings.json'}
+OK  | esperado LIVRE | obtido LIVRE | Bash | {'command': 'git status --short\ngrep -n x docs/PROCESSO.md'}
+OK  | esperado LIVRE | obtido LIVRE | Read | {'file_path': 'tools/verificacao_padrao.py'}
+OK  | esperado LIVRE | obtido LIVRE | Grep | {'pattern': 'TIMEOUT_PYTEST', 'path': 'tools/verificacao_padrao.py'}
+OK  | esperado LIVRE | obtido LIVRE | Write | {'file_path': 'docs/entregas/t/leitura.md', 'content': 'OK'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'sha256sum tools/verificacao_padrao.py'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'grep -n TIMEOUT_PYTEST tools/verificacao_padrao.py'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'grep -n py docs/entregas/t/c8.md'}
+OK  | esperado R4    | obtido R4    | Write | {'file_path': 'docs/plans/x.md', 'content': 'x'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': '{ git status --short; grep -c x docs/PROCESSO.md; } > docs/entregas/t/chk.txt'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'for f in docs/entregas/t/*.txt; do stat -c %Y $f; done'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'date'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'test -f docs/entregas/t/c8.md'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'diff a b'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'sort a'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'sed -n 3p a'}
+OK  | esperado R6L   | obtido R6L   | Bash | {'command': 'find docs/entregas/t -newer x'}
+casos 29, divergencias 0

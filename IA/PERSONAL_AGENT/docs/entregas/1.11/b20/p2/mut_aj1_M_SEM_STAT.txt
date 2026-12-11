@@ -1,0 +1,53 @@
+# controle M_SEM_STAT: '"dir", "stat", "get-item"' -> '"dir", "get-item"'
+# 1 substituição; alvo tools/guarda_agentes.py com 1978 CRLF e 0 LF só
+
+...........F............                                                 [100%]
+
+================================== FAILURES ===================================
+
+_ test_formas_do_corpo_passam_no_guarda[stat -c '%y %n' docs/entregas/t/c8.md docs/entregas/t/c8_pytest.txt docs/entregas/t/c8_greps.txt] _
+
+
+
+comando = "stat -c '%y %n' docs/entregas/t/c8.md docs/entregas/t/c8_pytest.txt docs/entregas/t/c8_greps.txt"
+
+
+
+    @pytest.mark.parametrize("comando", FORMAS_DO_CORPO)
+
+    def test_formas_do_corpo_passam_no_guarda(comando):
+
+>       assert _decide_leitura(comando) == (False, ""), comando
+
+E       AssertionError: stat -c '%y %n' docs/entregas/t/c8.md docs/entregas/t/c8_pytest.txt docs/entregas/t/c8_greps.txt
+
+E       assert (True, 'BLOQU...este motivo.') == (False, '')
+
+E         
+
+E         At index 0 diff: True != False
+
+E         Use -v to get more diff
+
+
+
+tests\test_fiacao_b20.py:180: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_fiacao_b20.py::test_formas_do_corpo_passam_no_guarda[stat -c '%y %n' docs/entregas/t/c8.md docs/entregas/t/c8_pytest.txt docs/entregas/t/c8_greps.txt]
+
+1 failed, 23 passed, 13 warnings in 0.73s
+

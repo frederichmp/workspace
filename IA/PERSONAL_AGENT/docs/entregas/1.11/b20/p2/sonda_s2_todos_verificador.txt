@@ -1,0 +1,23 @@
+Sonda S2 (L43), todos os verificador com 'leitura' no pedido, sem filtro de papel: só o resumo (a lista por comando ficou fora por trazer caminhos do perfil; a do C8 está em sonda_s2_c8_leitura.txt).
+agentes verificador com pedido de leitura: 24; comandos de shell: 132
+  LIVRE: 11
+  R1 (já barrado no verificador): 4
+  R2 (já barrado no verificador): 18
+  R3 (já barrado no verificador): 1
+  R4 (já barrado no verificador): 1
+  R6 (já barrado no verificador): 4
+  R6L: 76
+  R6L (já barrado no verificador): 17
+bloqueios novos (livres no verificador, barrados no verificador_leitura): 76
+motivos dos bloqueios novos:
+   32 comando fora da lista de leitura (cd)
+   16 interpretador Python citado no comando
+   10 o verificador_leitura não usa PowerShell; use o 
+    5 o verificador_leitura não roda pytest (papel de 
+    4 comando fora da lista de leitura (sed)
+    3 o nome do tools/verificacao_padrao.py citado no 
+    2 comando fora da lista de leitura (mkdir)
+    1 comando fora da lista de leitura (date)
+    1 comando fora da lista de leitura (for)
+    1 substituição de comando ou de processo ($(...), 
+    1 comando fora da lista de leitura (cp)

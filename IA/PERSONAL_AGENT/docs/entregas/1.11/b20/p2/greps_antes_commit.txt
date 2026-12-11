@@ -1,0 +1,12 @@
+# greps do §5 item 3, HEAD bd72646 + working tree do P2
+## 3.1
+## 3.2
+## 3.3
+## 3.4
+app.py:212:        load_dotenv(stream=io.StringIO(texto), override=False)
+src/main.py:80:        load_dotenv(stream=io.StringIO(texto), override=False)
+## 3.5
+## 3.6
+docs/entregas/revisao-subagentes-v2/medir_subagentes.py:58:    print(f"{len(linhas)} chamadas desde {a.desde or 'o início'} (UTC); {total / 1e6:.1f} M tokens de entrada")
+## 3.7
+## 3.8

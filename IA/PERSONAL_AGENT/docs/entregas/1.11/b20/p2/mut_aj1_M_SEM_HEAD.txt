@@ -1,0 +1,83 @@
+# controle M_SEM_HEAD: '"gc", "head", "tail"' -> '"gc", "tail"'
+# 1 substituição; alvo tools/guarda_agentes.py com 1978 CRLF e 0 LF só
+
+.........F..F...........                                                 [100%]
+
+================================== FAILURES ===================================
+
+_ test_formas_do_corpo_passam_no_guarda[git rev-parse HEAD && head -n 3 docs/entregas/t/c8.md] _
+
+
+
+comando = 'git rev-parse HEAD && head -n 3 docs/entregas/t/c8.md'
+
+
+
+    @pytest.mark.parametrize("comando", FORMAS_DO_CORPO)
+
+    def test_formas_do_corpo_passam_no_guarda(comando):
+
+>       assert _decide_leitura(comando) == (False, ""), comando
+
+E       AssertionError: git rev-parse HEAD && head -n 3 docs/entregas/t/c8.md
+
+E       assert (True, 'BLOQU...este motivo.') == (False, '')
+
+E         
+
+E         At index 0 diff: True != False
+
+E         Use -v to get more diff
+
+
+
+tests\test_fiacao_b20.py:180: AssertionError
+
+_ test_formas_do_corpo_passam_no_guarda[head -n 5 docs/entregas/t/c8.md; tail -n 5 docs/entregas/t/c8_pytest.txt] _
+
+
+
+comando = 'head -n 5 docs/entregas/t/c8.md; tail -n 5 docs/entregas/t/c8_pytest.txt'
+
+
+
+    @pytest.mark.parametrize("comando", FORMAS_DO_CORPO)
+
+    def test_formas_do_corpo_passam_no_guarda(comando):
+
+>       assert _decide_leitura(comando) == (False, ""), comando
+
+E       AssertionError: head -n 5 docs/entregas/t/c8.md; tail -n 5 docs/entregas/t/c8_pytest.txt
+
+E       assert (True, 'BLOQU...este motivo.') == (False, '')
+
+E         
+
+E         At index 0 diff: True != False
+
+E         Use -v to get more diff
+
+
+
+tests\test_fiacao_b20.py:180: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_fiacao_b20.py::test_formas_do_corpo_passam_no_guarda[git rev-parse HEAD && head -n 3 docs/entregas/t/c8.md]
+
+FAILED tests/test_fiacao_b20.py::test_formas_do_corpo_passam_no_guarda[head -n 5 docs/entregas/t/c8.md; tail -n 5 docs/entregas/t/c8_pytest.txt]
+
+2 failed, 22 passed, 13 warnings in 0.67s
+

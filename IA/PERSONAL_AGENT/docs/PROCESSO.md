@@ -53,6 +53,7 @@ Mudou o mapa? Atualize também a lista do `.claude/agents/mecanico.md`, o que s�
 | `mecanico` | sonnet, high; medium em passo só de documentação | passo já decidido: testes sem conexão, refatoração, documentação | decidir; produção do §2 sem autorização literal; passo pequeno | só os arquivos do pedido; não commita |
 | `seguranca` | opus, xhigh em decisão nova; high em conferência de diff | decidir ou conferir algo do §2; revisar diff dessas áreas | implementar; leitura geral | `docs/entregas/<tarefa>/decisao*.md` e `conferencia*.md` |
 | `verificador` | haiku, padrão | antes de commit ou aceite, com `tools/verificacao_padrao.py` | corrigir qualquer coisa | `docs/entregas/<tarefa>/`, não rastreado |
+| `verificador_leitura` | haiku, padrão | leitura do C8 (§5): só lê as saídas do disparo e reporta | disparo; rodar programa; corrigir qualquer coisa | `docs/entregas/<tarefa>/`, não rastreado |
 
 Effort diferente do padrão vai no parâmetro `effort` da chamada, por esta instrução.
 
@@ -70,7 +71,7 @@ Saída: <docs/entregas/<tarefa>/<arquivo> | só o retorno>.
 O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado por seção, e regra que já está no corpo do agente não se repete.
 
 - **Passo pequeno** (até 3 edições em 1 ou 2 arquivos, sem rodar a suíte): a sessão principal faz direto, porque uma chamada de agente custa de 34 a 35 mil tokens só no 1º turno. O §2 continua só com Opus.
-- **Tamanho da chamada:** uma por passo do plano e uma por controle ou mutação. O agente tem teto de chamadas de ferramenta (cerca de 30 no `mecanico`, 40 no `seguranca` e 15 no `verificador`) e, ao chegar nele, devolve o parcial; o que falta vira chamada nova.
+- **Tamanho da chamada:** uma por passo do plano e uma por controle ou mutação. O agente tem teto de chamadas de ferramenta (cerca de 30 no `mecanico`, 40 no `seguranca` e 15 no `verificador` e no `verificador_leitura`) e, ao chegar nele, devolve o parcial; o que falta vira chamada nova.
 - **Retorno** (incorporado do antigo `docs/PROTOCOLO.md`): a 1ª linha traz o status, e o detalhe fica em `docs/entregas/<tarefa>/`, nunca no retorno.
 
   | Agente | Status da 1ª linha | Teto |
@@ -78,13 +79,14 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
   | `mecanico` | `OK`, `PARE`, `ERRO`, `PARCIAL` | 1.200 caracteres |
   | `seguranca` | `CONFORME`, `NÃO CONFORME`, `PENDENTE`, `PARCIAL` | 1.500 caracteres |
   | `verificador` | `OK`, `FALHA`, `PARE`, `NÃO VERIFICADO` | 1.500 caracteres |
-- **Travas no frontmatter:** o `maxTurns` (45 no `mecanico`, 60 no `seguranca`, 30 no `verificador`) corta a chamada e devolve a saída parcial; o que faltou vira chamada nova. O hook `tools/guarda_agentes.py` bloqueia, em todo agente:
+  | `verificador_leitura` | `OK`, `FALHA`, `PARE`, `NÃO VERIFICADO` | 1.500 caracteres |
+- **Travas no frontmatter:** o `maxTurns` (45 no `mecanico`, 60 no `seguranca`, 30 no `verificador` e no `verificador_leitura`) corta a chamada e devolve a saída parcial; o que faltou vira chamada nova. O hook `tools/guarda_agentes.py` bloqueia, em todo agente:
   - git fora da lista de liberação, que só tem leitura (R1). A lista vale também para as opções (abreviação, `-O`, `-c` fora de `core.quotepath`, `i18n.logOutputEncoding` e `color.ui`) e barra configuração injetada pelo ambiente (`GIT_CONFIG_*`);
   - conteúdo do `.env` (R2);
   - `ORACLE_SANDBOX=1` em comando e, nas formas do grep 3.5, em qualquer arquivo que não seja documentação (`.md` e `.txt`) (R3);
-  - gravação fora da pasta do perfil (R4), no `verificador` e no `seguranca`:
-    - **onde gravam:** o `verificador` grava em `docs/entregas/`; o `seguranca`, só `decisao*.md` e `conferencia*.md` ali.
-    - **pasta temporária:** os dois também gravam na pasta temporária (scratchpad), mas só pelo shell. A pasta temporária deixa de valer se contém a raiz do projeto.
+  - gravação fora da pasta do perfil (R4), no `verificador`, no `verificador_leitura` e no `seguranca`:
+    - **onde gravam:** o `verificador` e o `verificador_leitura` gravam em `docs/entregas/`; o `seguranca`, só `decisao*.md` e `conferencia*.md` ali.
+    - **pasta temporária:** os três também gravam na pasta temporária (scratchpad), mas só pelo shell. A pasta temporária deixa de valer se contém a raiz do projeto.
     - **o que o guarda olha:** Write, Edit e, no Bash e no PowerShell (`guarda-r4-r5`), os destinos das formas comuns: redirecionamento; `tee`, `cp`, `mv`, `rm`, `mkdir`, `touch`, `sed -i`, `ln`, `tar -x`, `robocopy`, `xcopy`; e os cmdlets de conteúdo, item, cópia, remoção e arquivo, com aliases.
     - **variável e `cd`:** a variável vale só se foi atribuída com valor literal no começo do comando. O `cd` só conta com alvo literal.
     - **bloqueio por falha fechada:** destino que o guarda não resolve bloqueia. Comando não analisável também bloqueia: shell aninhado sem texto literal, `eval`, `iex`, `cmd /c`, `xargs` com gravação, splat, .NET que grava e aspas abertas.
@@ -94,6 +96,7 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
     - no interpretador do hook: `sitecustomize.py`, `usercustomize.py`, `*.pth` em `site-packages`, executáveis `python`/`py` e as pastas `sys.prefix`.
 
     O guarda reconhece a fiação pelo nome, pelo caminho, pelo `realpath` e pelo ancestral em operação recursiva. Quando o destino não se resolve, o R5 também vale se o texto do comando citar a fiação. A leitura da fiação passa.
+  - programa no shell do `verificador_leitura` (R6L, plano `1.11-b20`): só os comandos de texto do `SO_TEXTO`, chamados pelo nome e não por caminho; o texto do comando não pode citar interpretador Python, `pytest` nem o `tools/verificacao_padrao.py`; não passam substituição de comando ou de processo, atribuição a `PATH` nem PowerShell; comando não analisável bloqueia. Residuais: `docs/plans/1.11-b20.md` §9.
 
   Bloqueio volta como PARE. É guarda contra acidente, não sandbox (critério de 2026-11-23, `docs/plans/guarda-r4-r5.md` §5).
 
@@ -168,12 +171,12 @@ python -I tools/verificacao_padrao.py --tarefa <t> --base <commit> --esperado <P
 - **`--previsto`:** padrão fnmatch relativo ao projeto (`*` cruza `/`). A pasta da tarefa já entra como prevista.
 - **`--registry-pendente`:** aceita mudança em `registry/` ou `db/` só se ela estiver commitada e todo commit trouxer "PENDENTE APROVAÇÃO".
 
-**C8 em duas delegações do `verificador`** (plano `1.11-c8-timeout`, P2; cumpre o B9). O C8 é feito em duas chamadas do `verificador`:
+**C8 em duas delegações** (plano `1.11-c8-timeout`, P2; cumpre o B9; agente da leitura no plano `1.11-b20`). O C8 é feito em duas chamadas: o disparo pelo `verificador` e a leitura pelo `verificador_leitura`, cujo guarda não roda interpretador (R6L):
 
 1. **Rótulo livre:** antes de disparar, a sessão principal confere que não existe saída com o rótulo do C8 em `docs/entregas/<tarefa>/`. Se existir, move essas saídas para o bruto, sem apagar, ou usa outro rótulo. O script também recusa rodar quando já há saída (`verificacao_padrao.py:379-382`).
-2. **Disparo:** a primeira chamada roda o `tools/verificacao_padrao.py` e devolve o status que tiver. NÃO VERIFICADO por causa do segundo plano é o esperado. A sessão anota a hora do disparo.
+2. **Disparo:** a primeira chamada, do `verificador`, roda o `tools/verificacao_padrao.py` e devolve o status que tiver. NÃO VERIFICADO por causa do segundo plano é o esperado. A sessão anota a hora do disparo.
 3. **Espera:** a sessão espera o `<rotulo>.md` existir. É o último arquivo que o script grava, depois dos `.txt` (`verificacao_padrao.py:429-447`). A espera olha só existência e mtime, sem ler o conteúdo. Teto de 20 min; se estourar, é PARE e volta ao responsável.
-4. **Leitura:** a segunda chamada só lê as saídas e reporta, sem rodar de novo. Ela só aceita saídas com mtime posterior ao disparo e com o HEAD da 3ª linha do `.md` igual ao HEAD atual; senão, devolve NÃO VERIFICADO.
+4. **Leitura:** a segunda chamada, do `verificador_leitura`, só lê as saídas e reporta, sem rodar de novo. Ela só aceita saídas com mtime posterior ao disparo e com o HEAD da 3ª linha do `.md` igual ao HEAD atual; senão, devolve NÃO VERIFICADO.
 5. **Duração:** a segunda chamada também reporta a duração do pytest, tirada da linha de resumo do `<rotulo>_pytest.txt`, e a razão entre ela e o `TIMEOUT_PYTEST`. Acima de 75%, o relatório leva um alerta (L114).
 6. **Quem fecha:** a sessão principal não fecha o C8 com a própria leitura.
 

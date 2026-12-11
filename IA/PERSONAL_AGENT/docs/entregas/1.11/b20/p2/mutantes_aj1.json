@@ -1,0 +1,32 @@
+[
+ {
+  "nome": "M_SEM_HEAD",
+  "de": "\"gc\", \"head\", \"tail\"",
+  "para": "\"gc\", \"tail\""
+ },
+ {
+  "nome": "M_SEM_STAT",
+  "de": "\"dir\", \"stat\", \"get-item\"",
+  "para": "\"dir\", \"get-item\""
+ },
+ {
+  "nome": "M_SEM_LS",
+  "de": "\"git\", \"ls\", \"dir\"",
+  "para": "\"git\", \"dir\""
+ },
+ {
+  "nome": "M_COM_DATE",
+  "de": "\"sha256sum\", \"md5sum\"))",
+  "para": "\"sha256sum\", \"md5sum\", \"date\"))"
+ },
+ {
+  "nome": "M_COM_SED",
+  "de": "\"sha256sum\", \"md5sum\"))",
+  "para": "\"sha256sum\", \"md5sum\", \"sed\"))"
+ },
+ {
+  "nome": "M_COM_CD",
+  "de": "\"sha256sum\", \"md5sum\"))",
+  "para": "\"sha256sum\", \"md5sum\", \"cd\"))"
+ }
+]

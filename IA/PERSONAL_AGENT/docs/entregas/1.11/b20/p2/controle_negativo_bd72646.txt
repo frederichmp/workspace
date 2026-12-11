@@ -1,0 +1,337 @@
+FFFFFFFFFF...FF.....                                                     [100%]
+================================== FAILURES ===================================
+________________ test_frontmatter_do_verificador_leitura_fixo _________________
+
+    def test_frontmatter_do_verificador_leitura_fixo():
+>       assert _agente("verificador_leitura").startswith(FRONTMATTER_LEITURA)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+_____________ test_frontmatter_valida_como_yaml_e_sem_powershell ______________
+
+    def test_frontmatter_valida_como_yaml_e_sem_powershell():
+>       fm = _frontmatter(_agente("verificador_leitura"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+______________ test_hook_igual_ao_do_verificador_salvo_o_perfil _______________
+
+    def test_hook_igual_ao_do_verificador_salvo_o_perfil():
+>       novo = _frontmatter(_agente("verificador_leitura"))["hooks"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+_________________ test_perfil_de_cada_agente_existe_no_guarda _________________
+
+    def test_perfil_de_cada_agente_existe_no_guarda():
+        vistos = set()
+        for md in sorted((_RAIZ / ".claude" / "agents").glob("*.md")):
+            fm = _frontmatter(_ler(".claude", "agents", md.name))
+            perfis = re.findall(r"--perfil (\S+)", fm["hooks"]["PreToolUse"][0]["hooks"][0]["command"])
+            assert perfis == [fm["name"]], (md.name, perfis)
+            assert fm["name"] in gs.PERFIS, md.name
+            vistos.add(fm["name"])
+>       assert vistos == set(gs.PERFIS)
+E       AssertionError: assert {'mecanico', ...'verificador'} == {'mecanico', ...ador_leitura'}
+E         
+E         Extra items in the right set:
+E         'verificador_leitura'
+E         Use -v to get more diff
+
+tests\test_fiacao_b20.py:102: AssertionError
+___________ test_leitura_le_o_script_pela_ferramenta_e_nao_dispara ____________
+
+    def test_leitura_le_o_script_pela_ferramenta_e_nao_dispara():
+>       t = _agente("verificador_leitura")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+__________________ test_leitura_cita_o_r6l_e_a_frase_do_grep __________________
+
+    def test_leitura_cita_o_r6l_e_a_frase_do_grep():
+>       t = _agente("verificador_leitura")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+_________________ test_leitura_pare_sem_rodar_nada_e_retorno __________________
+
+    def test_leitura_pare_sem_rodar_nada_e_retorno():
+>       t = _agente("verificador_leitura")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b20.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b20.py:51: in _agente
+    return _ler(".claude", "agents", f"{nome}.md")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b20.py:47: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+_______________ test_verificador_so_dispara_e_leitura_vira_pare _______________
+
+    def test_verificador_so_dispara_e_leitura_vira_pare():
+        seq = _secao(_agente("verificador"), "## Sequência\n")
+>       assert PARE_DO_VERIFICADOR in seq
+E       assert '2. **Leitura:** não é deste agente. É do `verificador_leitura` (plano `1.11-b20`), cujo guarda não roda interpretador. Pedido de leitura é PARE: informe "leitura é do `verificador_leitura`", sem ler as saídas.' in '## Sequência\nO C8 é feito em duas delegações (`docs/PROCESSO.md` §5), e o pedido diz qual papel é este: **disparo** ...m dotenv`): só pela ferramenta Grep, com `path` explícito; nunca pelo shell. Bloqueio é PARE: informe, não contorne.\n'
+
+tests\test_fiacao_b20.py:142: AssertionError
+______________________ test_processo_3_com_o_agente_novo ______________________
+
+    def test_processo_3_com_o_agente_novo():
+        p = _ler("docs", "PROCESSO.md")
+        s3 = _secao(p, "## 3. Delegação\n")
+>       assert ("| `verificador_leitura` | haiku, padrão | leitura do C8 (§5): só lê as saídas do disparo e reporta | "
+                "disparo; rodar programa; corrigir qualquer coisa | `docs/entregas/<tarefa>/`, não rastreado |") in s3
+E       AssertionError: assert '| `verificador_leitura` | haiku, padrão | leitura do C8 (§5): só lê as saídas do disparo e reporta | disparo; rodar programa; corrigir qualquer coisa | `docs/entregas/<tarefa>/`, não rastreado |' in '## 3. Delegação\n\n| Agente | Modelo e effort | Usar para | Não usar para | Grava em |\n|---|---|---|---|---|\n| `mec...L37).\n\n  Para o `maxTurns`, use um agente temporário com limite baixo, como em `docs/entregas/aceite-subagentes/`.\n'
+
+tests\test_fiacao_b20.py:153: AssertionError
+___________________ test_processo_5_c8_com_as_duas_chamadas ___________________
+
+    def test_processo_5_c8_com_as_duas_chamadas():
+        s5 = _secao(_ler("docs", "PROCESSO.md"), "## 5. Verificação padrão\n")
+>       assert ("O C8 é feito em duas chamadas: o disparo pelo `verificador` e a leitura pelo `verificador_leitura`, cujo "
+                "guarda não roda interpretador (R6L):") in s5
+E       AssertionError: assert 'O C8 é feito em duas chamadas: o disparo pelo `verificador` e a leitura pelo `verificador_leitura`, cujo guarda não roda interpretador (R6L):' in '## 5. Verificação padrão\n\nOrdem: perfil, estado do git, pytest, greps. FALHA no passo 0 ou no 2: parar e informar, ... `<commit>:IA/PERSONAL_AGENT` gerou arquivo vazio no Git Bash (2026-11-18); use o caminho como pathspec, como acima.\n'
+
+tests\test_fiacao_b20.py:165: AssertionError
+____ test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao _____
+
+    def test_p5_leitura_so_le_confere_mtime_e_head_e_reporta_duracao_e_razao():
+        # 1.11-b20, P2 (DEC2 OPC_A): os mesmos trechos, agora no verificador_leitura.md, e ausentes do verificador.md.
+>       _, leitura = _leitura_do_verificador_leitura()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b7.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b7.py:106: in _leitura_do_verificador_leitura
+    t = _ler(".claude", "agents", "verificador_leitura.md")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b7.py:63: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+______ test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script _______
+
+    def test_e3_checagens_da_leitura_so_de_leitura_sem_pytest_nem_script():
+        """Emenda E3 (R2 da C7 do P5; C014, DEC1 e E3.1): no papel de leitura, as checagens do plano só leem.
+        1.11-b20, P2 (DEC2 OPC_A): o papel de leitura é do verificador_leitura.md; o verificador.md não o tem mais."""
+>       texto, leitura = _leitura_do_verificador_leitura()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fiacao_b7.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fiacao_b7.py:106: in _leitura_do_verificador_leitura
+    t = _ler(".claude", "agents", "verificador_leitura.md")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fiacao_b7.py:63: in _ler
+    return (_RAIZ.joinpath(*partes)).read_bytes().decode("utf-8").replace("\r\n", "\n")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:976: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<redigido L57>
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<redigido L57>
+
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:970: FileNotFoundError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 failed, 8 passed, 13 warnings in 1.51s
