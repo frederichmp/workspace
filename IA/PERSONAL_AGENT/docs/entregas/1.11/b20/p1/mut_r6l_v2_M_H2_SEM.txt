@@ -1,0 +1,301 @@
+# controle M_H2_SEM: '        if any(RE_ATRIBUI_PATH.match(p) for p in prefixos + resto[:1]):' -> '        if False:'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+...................................................................FFFFF [ 30%]
+
+F....................................................................... [ 60%]
+
+........................................................................ [ 91%]
+
+.....................                                                    [100%]
+
+================================== FAILURES ===================================
+
+______ test_h2_atribuicao_a_path_barrada[PATH=docs/entregas/t:$PATH ls] _______
+
+
+
+comando = 'PATH=docs/entregas/t:$PATH ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'PATH=docs/entregas/t:$PATH ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: PATH=docs/entregas/t:$PATH ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______ test_h2_atribuicao_a_path_barrada[env PATH=docs/entregas/t ls] ________
+
+
+
+comando = 'env PATH=docs/entregas/t ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env PATH=docs/entregas/t ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env PATH=docs/entregas/t ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________________ test_h2_atribuicao_a_path_barrada[PATH=x; ls] ________________
+
+
+
+comando = 'PATH=x; ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'PATH=x; ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: PATH=x; ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________________ test_h2_atribuicao_a_path_barrada[Path=x ls] _________________
+
+
+
+comando = 'Path=x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'Path=x ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: Path=x ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______________ test_h2_atribuicao_a_path_barrada[PATH+=:x ls] ________________
+
+
+
+comando = 'PATH+=:x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+E       AssertionError: assert 'atribuição a PATH' in 'BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (path+=:x). ...sh e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.'
+
+E        +  where 'BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (path+=:x). ...sh e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.' = _barra('PATH+=:x ls')
+
+
+
+tests\test_guarda_leitura.py:155: AssertionError
+
+______________ test_h2_atribuicao_a_path_barrada[X=1 PATH=x ls] _______________
+
+
+
+comando = 'X=1 PATH=x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'X=1 PATH=x ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: X=1 PATH=x ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH=docs/entregas/t:$PATH ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[env PATH=docs/entregas/t ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH=x; ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[Path=x ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH+=:x ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[X=1 PATH=x ls]
+
+6 failed, 231 passed, 15 warnings in 1.13s
+

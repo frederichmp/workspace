@@ -1,0 +1,93 @@
+# controle M_PERFIL_FORA: 'PERFIS = ("mecanico", "seguranca", "verificador", "verificador_leitura")' -> 'PERFIS = ("mecanico", "seguranca", "verificador")'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+F....................................................................... [ 30%]
+
+........................................................................ [ 60%]
+
+........................................................................ [ 91%]
+
+....................F                                                    [100%]
+
+================================== FAILURES ===================================
+
+_____________ test_perfil_novo_existe_e_grava_como_o_verificador ______________
+
+
+
+    def test_perfil_novo_existe_e_grava_como_o_verificador():
+
+>       assert L in gs.PERFIS
+
+E       AssertionError: assert 'verificador_leitura' in ('mecanico', 'seguranca', 'verificador')
+
+E        +  where ('mecanico', 'seguranca', 'verificador') = gs.PERFIS
+
+
+
+tests\test_guarda_leitura.py:43: AssertionError
+
+_________ test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado _________
+
+
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000019C402F8AD0>
+
+
+
+    def test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado(capsys):
+
+>       assert _main({"tool_name": "Bash", "tool_input": {"command": "git rev-parse HEAD"}, "cwd": CWD}) == 0
+
+E       AssertionError: assert 2 == 0
+
+E        +  where 2 = _main({'tool_name': 'Bash', 'tool_input': {'command': 'git rev-parse HEAD'}, 'cwd': '<redigido L57>
+
+
+
+tests\test_guarda_leitura.py:216: AssertionError
+
+---------------------------- Captured stderr call -----------------------------
+
+usage: python.exe -m pytest [-h] --perfil {mecanico,seguranca,verificador}
+
+python.exe -m pytest: error: argument --perfil: invalid choice: 'verificador_leitura', maybe you meant 'verificador'? (choose from 'mecanico', 'seguranca', 'verificador')
+
+guarda: --perfil inválido; bloqueado por segurança
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_perfil_novo_existe_e_grava_como_o_verificador
+
+FAILED tests/test_guarda_leitura.py::test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado
+
+2 failed, 235 passed, 15 warnings in 1.11s
+

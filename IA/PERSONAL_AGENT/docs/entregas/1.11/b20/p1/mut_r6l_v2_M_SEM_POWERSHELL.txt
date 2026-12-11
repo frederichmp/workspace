@@ -1,0 +1,83 @@
+# controle M_SEM_POWERSHELL: '    if ferramenta != "Bash":\n        return f"o verificador_leitura' -> '    if False:\n        return f"o verificador_leitura'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+........................................................................ [ 30%]
+
+...F.................................................................... [ 60%]
+
+........................................................................ [ 91%]
+
+.....................                                                    [100%]
+
+================================== FAILURES ===================================
+
+____________ test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura ____________
+
+
+
+    def test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura():
+
+>       motivo = _barra("Get-ChildItem docs/entregas/t", "PowerShell")
+
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:169: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'Get-ChildItem docs/entregas/t', ferramenta = 'PowerShell'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: Get-ChildItem docs/entregas/t
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura
+
+1 failed, 236 passed, 15 warnings in 1.09s
+

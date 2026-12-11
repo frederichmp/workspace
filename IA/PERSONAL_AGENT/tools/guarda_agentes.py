@@ -16,14 +16,19 @@ pytest só com arquivos tests/*.py explícitos e flags da allowlist. Pytest anin
 do stdin é bloqueado nos três, assim como a atribuição de PYTEST_* no comando (C021, AJ1 a). Residuais do R6
 (C021, DEC1 b e DEC3): o pytest chamado de dentro de um script Python (N1); a palavra pytest escondida por
 aspas, barra invertida, crase ou variável (F1, evasão deliberada), e o nome verificacao_padrao escondido do
-mesmo jeito (C022, DEC1); PYTEST_* herdado do ambiente da sessão. No shell,
+mesmo jeito (C022, DEC1); PYTEST_* herdado do ambiente da sessão. R6L (plano 1.11-b20, DEC1 OPC_A): o perfil
+verificador_leitura, papel de leitura do C8, não roda interpretador: no Bash só comandos do SO_TEXTO (o git pela
+lista do R1), sem citar interpretador Python, pytest nem verificacao_padrao (também com aspas ou barra invertida
+no meio), sem substituição de comando, sem comando chamado por caminho, sem atribuição a PATH e sem
+PowerShell; o R4 dele é o do verificador. Residual do R6L (C041 DEC1, critério da L126): comando liberado que
+executa programa por opção ou variável própria (rg --pre, env -S colado, LESSOPEN, $[...], sudo). No shell,
 gravação por interpretador (python -c, script), programa que grava por opção própria fora da lista e, no
 mecanico, destino não resolvido sem citar a fiação são residuais aceitos (N1, N6). É guarda contra acidente, não sandbox: subprocesso, glob sem
 recursão no PowerShell, nome 8.3, link simbólico, archive -o, HOME com .gitconfig próprio, GIT_CONFIG
 antigo e subcomando futuro do reflog ainda contornam (residuais aceitos pelo responsável em 2026-11-19).
 Código de segurança (PROCESSO §2).
 
-Uso: python -I "$CLAUDE_PROJECT_DIR/tools/guarda_agentes.py" --perfil <mecanico|seguranca|verificador> || exit 2
+Uso: python -I "$CLAUDE_PROJECT_DIR/tools/guarda_agentes.py" --perfil <mecanico|seguranca|verificador|verificador_leitura> || exit 2
 """
 import argparse
 import fnmatch
@@ -36,7 +41,9 @@ import tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PERFIS = ("mecanico", "seguranca", "verificador")
+PERFIS = ("mecanico", "seguranca", "verificador", "verificador_leitura")
+# Perfis que só gravam em docs/entregas/ (R4); o verificador_leitura grava como o verificador (plano 1.11-b20).
+PERFIS_R4 = ("verificador", "seguranca", "verificador_leitura")
 FERRAMENTAS = ("Bash", "PowerShell", "Read", "Grep", "Glob", "Write", "Edit")
 
 # R1 por lista de liberação (decisão do responsável, 2026-11-19): só git de leitura passa; o resto, inclusive
@@ -1733,6 +1740,8 @@ def r6_pytest(perfil, limpo, cwd, raiz):
     """Motivo do bloqueio R6 ou None. `limpo` é o comando sem comentários."""
     if RE_PYTEST_POR_AMBIENTE.search(limpo):
         return "configuração do pytest injetada pelo ambiente (PYTEST_*)"
+    if perfil == "verificador_leitura":
+        return None  # plano 1.11-b20, C041 DEC1 (A1): o R6L barra o pytest deste perfil, com rótulo e texto próprios
     tem_pytest = bool(RE_MENCIONA_PYTEST.search(limpo))
     if not tem_pytest and not (perfil == "seguranca" and NOME_VERIFICACAO in limpo.lower()):
         return None
@@ -1771,6 +1780,56 @@ def r6_pytest(perfil, limpo, cwd, raiz):
         motivo = _args_pytest_fechados(dado, cwd, raiz)
         if motivo:
             return motivo
+    return None
+
+
+# ---------- R6L, papel de leitura do C8 sem interpretador (plano 1.11-b20, P1; DEC1 OPC_A; C038 AJ1) ----------
+
+# (b) Interpretador Python ou pytest citado como palavra (`python`, `python3.15`, `py`, `pyw`, `python.exe`,
+# `/c/.../python.exe`), em qualquer ponto do comando. Não casa `x.py`, `c8_pytest.txt` nem `pythoncore-3.15`.
+RE_TEXTO_INTERPRETADOR = re.compile(r"(?<![\w.-])(?:python|pythonw|py|pyw)(?:\d[\d.]*)?w?(?:\.exe)?(?![\w-])",
+                                    re.IGNORECASE)
+# (c) Substituição de comando e de processo: o texto de dentro não é analisado como comando, então barra.
+RE_SUBSTITUICAO = re.compile(r"\$\(|`|[<>]\(")
+# H2 (C041 DEC1): atribuição a PATH como prefixo, solta ou dentro do env.
+RE_ATRIBUI_PATH = re.compile(r"^PATH\+?=", re.IGNORECASE)
+
+
+def r6l_leitura(ferramenta, limpo):
+    """Motivo do bloqueio R6L ou None (só no perfil verificador_leitura). `limpo` é o comando sem comentários.
+    (a) lista de liberação: todo comando simples, depois dos prefixos (atribuição, env, time, timeout <n>), está no
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+    Python nem verificacao_padrao, também com aspas e barra invertida tiradas; (c) falha fechada: PowerShell,
+    substituição de comando ou de processo e comando não analisável."""
+    if ferramenta != "Bash":
+        return f"o verificador_leitura não usa {ferramenta}; use o Bash ou as ferramentas Read e Grep"
+    sem_aspas = re.sub(r"[\"'`\\]", "", limpo)
+    for texto in (limpo, sem_aspas):
+        if RE_PALAVRA_PYTEST.search(texto):
+            return "o verificador_leitura não roda pytest (papel de leitura; o resultado vem do arquivo do C8)"
+        if RE_TEXTO_INTERPRETADOR.search(texto):
+            return "interpretador Python citado no comando"
+        if NOME_VERIFICACAO in texto.lower():
+            return "o nome do tools/verificacao_padrao.py citado no comando (leia-o pela ferramenta Grep ou Read)"
+    if RE_SUBSTITUICAO.search(limpo):
+        return "substituição de comando ou de processo ($(...), crase, <(...))"
+    cmds = _comandos_simples(limpo)
+    if cmds is None:
+        return "comando não analisável"
+    for palavras in cmds:
+        resto = _sem_prefixos(palavras)[0]
+        prefixos = palavras[:len(palavras) - len(resto)]
+        if any(RE_ATRIBUI_PATH.match(p) for p in prefixos + resto[:1]):  # H2 (C041 DEC1); PATH+= fica no resto
+            return "atribuição a PATH no comando (prefixo, solta ou no env)"
+        if resto and ("/" in resto[0] or "\\" in resto[0]):  # H1 (C041 DEC1)
+            return f"comando chamado por caminho ({resto[0][:60]}); use o nome do comando"
+        if not resto:
+            if any(not re.match(r"^[A-Za-z_]\w*=", p) for p in palavras):
+                return "prefixo sem comando (env, time ou timeout sozinho)"
+            continue
+        nome = _nome_comando(resto[0])
+        if nome not in SO_TEXTO:
+            return f"comando fora da lista de leitura ({(nome or resto[0])[:40]})"
     return None
 
 
@@ -1839,11 +1898,16 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
         achado = r5_no_shell(comando, destinos, falha, cwd, raiz)
         if achado:
             return bloqueio("R5", achado, MSG_R5)
-        if perfil in ("verificador", "seguranca"):
+        if perfil in PERFIS_R4:
             achado = r4_no_shell(perfil, destinos, falha, cwd, raiz, tempfile.gettempdir() if temp is None else temp)
             if achado:
                 return bloqueio("R4", achado, f"O {perfil} só grava em docs/entregas/<tarefa>/ ou na pasta temporária "
                                 "(scratchpad), com destino que o guarda resolva.")
+        if perfil == "verificador_leitura":
+            achado = r6l_leitura(ferramenta, limpo)
+            if achado:
+                return bloqueio("R6L", achado, "O papel de leitura do C8 só lê (docs/PROCESSO.md §5): comandos de "
+                                "leitura no Bash e as ferramentas Read e Grep; nunca interpretador, pytest nem o script.")
         return False, ""
 
     if ferramenta not in FERRAMENTAS:
@@ -1855,7 +1919,7 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
             for caminho in caminhos + _textos(entrada):
                 if e_fiacao(caminho, cwd, raiz):
                     return bloqueio("R5", f"{ferramenta} em {caminho[:80]}", MSG_R5)
-            if perfil in ("verificador", "seguranca"):
+            if perfil in PERFIS_R4:
                 return bloqueio("R4", f"ferramenta de escrita {ferramenta}", f"O {perfil} só grava com Write.")
         return False, ""
 
@@ -1873,7 +1937,7 @@ def decidir(perfil, ferramenta, entrada, cwd, raiz=None, temp=None, ambiente=Non
                             "documentação (.md, .txt) pode citar.")
         if e_fiacao(caminho, cwd, raiz):
             return bloqueio("R5", f"{ferramenta} em {caminho}", MSG_R5)
-        if perfil in ("verificador", "seguranca"):
+        if perfil in PERFIS_R4:
             if not dentro_de(caminho, raiz / "docs" / "entregas", cwd):
                 return bloqueio("R4", f"{ferramenta} em {caminho}", f"O {perfil} só grava em docs/entregas/<tarefa>/.")
             if perfil == "seguranca" and not NOME_DECISAO.match(Path(caminho).name):

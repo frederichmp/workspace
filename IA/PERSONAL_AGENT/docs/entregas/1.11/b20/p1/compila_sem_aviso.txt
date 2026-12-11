@@ -1,0 +1,2 @@
+compila sem aviso: tools/guarda_agentes.py
+compila sem aviso: tests/test_guarda_leitura.py

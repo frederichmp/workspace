@@ -1,0 +1,3 @@
+casos 951 decisoes 5706 diferencas 0
+verificador_leitura 'env -Cdocs/entregas/t ls' (False, '')
+verificador_leitura 'GIT_EXTERNAL_DIFF=docs/entregas/t/a.sh git diff' (False, '')

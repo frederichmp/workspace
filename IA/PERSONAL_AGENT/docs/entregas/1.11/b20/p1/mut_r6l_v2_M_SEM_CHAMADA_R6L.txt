@@ -1,0 +1,2387 @@
+# controle M_SEM_CHAMADA_R6L: '        if perfil == "verificador_leitura":\n            achado = r6l_leitura(ferramenta, limpo)' -> '        if perfil == "nenhum":\n            achado = r6l_leitura(ferramenta, limpo)'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+...................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..FFFFFFFFFFFFFF [ 30%]
+
+F..FF................................................................... [ 60%]
+
+........................................................................ [ 91%]
+
+....................F                                                    [100%]
+
+================================== FAILURES ===================================
+
+_ test_bloqueado_no_verificador_leitura[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8] _
+
+
+
+comando = 'python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8'
+
+ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__ test_bloqueado_no_verificador_leitura[py -3 tools/verificacao_padrao.py] ___
+
+
+
+comando = 'py -3 tools/verificacao_padrao.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'py -3 tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: py -3 tools/verificacao_padrao.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_ test_bloqueado_no_verificador_leitura[/c/<redigido L57> -V] _
+
+
+
+comando = '/c/<redigido L57> -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = '/c/<redigido L57> -V'
+
+ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: /c/<redigido L57> -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______ test_bloqueado_no_verificador_leitura[<redigido L57> -V] _______
+
+
+
+comando = '<redigido L57> -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = '<redigido L57> -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: <redigido L57> -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________ test_bloqueado_no_verificador_leitura[python -m pytest -q] __________
+
+
+
+comando = 'python -m pytest -q'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python -m pytest -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: python -m pytest -q
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________ test_bloqueado_no_verificador_leitura[pytest tests/test_x.py] ________
+
+
+
+comando = 'pytest tests/test_x.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'pytest tests/test_x.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: pytest tests/test_x.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___________ test_bloqueado_no_verificador_leitura[env python -c 1] ____________
+
+
+
+comando = 'env python -c 1'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env python -c 1', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env python -c 1
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________ test_bloqueado_no_verificador_leitura[timeout 5 python -V] __________
+
+
+
+comando = 'timeout 5 python -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'timeout 5 python -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: timeout 5 python -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[python3.15 -V] _____________
+
+
+
+comando = 'python3.15 -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python3.15 -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: python3.15 -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[pythonw -V] ______________
+
+
+
+comando = 'pythonw -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'pythonw -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: pythonw -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________ test_bloqueado_no_verificador_leitura[bash -c "python -V"] __________
+
+
+
+comando = 'bash -c "python -V"'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'bash -c "python -V"', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: bash -c "python -V"
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[bash -c ls] ______________
+
+
+
+comando = 'bash -c ls'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'bash -c ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: bash -c ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______________ test_bloqueado_no_verificador_leitura[sh -c ls] _______________
+
+
+
+comando = 'sh -c ls'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'sh -c ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: sh -c ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________ test_bloqueado_no_verificador_leitura[echo "$(python -V)"] __________
+
+
+
+comando = 'echo "$(python -V)"'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo "$(python -V)"', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo "$(python -V)"
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____________ test_bloqueado_no_verificador_leitura[echo "$(ls)"] _____________
+
+
+
+comando = 'echo "$(ls)"'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo "$(ls)"', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo "$(ls)"
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[echo `ls`] _______________
+
+
+
+comando = 'echo `ls`'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo `ls`', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo `ls`
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___________ test_bloqueado_no_verificador_leitura[cat <(python -V)] ___________
+
+
+
+comando = 'cat <(python -V)'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cat <(python -V)', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cat <(python -V)
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[cat <(ls)] _______________
+
+
+
+comando = 'cat <(ls)'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cat <(ls)', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cat <(ls)
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[node -e 1] _______________
+
+
+
+comando = 'node -e 1'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'node -e 1', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: node -e 1
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______ test_bloqueado_no_verificador_leitura[powershell -c "python -V"] _______
+
+
+
+comando = 'powershell -c "python -V"'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'powershell -c "python -V"', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: powershell -c "python -V"
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___________ test_bloqueado_no_verificador_leitura[cat x | python -] ___________
+
+
+
+comando = 'cat x | python -'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cat x | python -', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cat x | python -
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____ test_bloqueado_no_verificador_leitura[python tools/verificacao_*.py] _____
+
+
+
+comando = 'python tools/verificacao_*.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python tools/verificacao_*.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: python tools/verificacao_*.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____________ test_bloqueado_no_verificador_leitura[p"y"thon -V] ______________
+
+
+
+comando = 'p"y"thon -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'p"y"thon -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: p"y"thon -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____________ test_bloqueado_no_verificador_leitura[p'y'thon -V] ______________
+
+
+
+comando = "p'y'thon -V"
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = "p'y'thon -V", ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: p'y'thon -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____________ test_bloqueado_no_verificador_leitura[p\\ython -V] ______________
+
+
+
+comando = 'p\\ython -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'p\\ython -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: p\ython -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___ test_bloqueado_no_verificador_leitura[cat tools/verificacao_padrao.py] ____
+
+
+
+comando = 'cat tools/verificacao_padrao.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cat tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cat tools/verificacao_padrao.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_ test_bloqueado_no_verificador_leitura[grep -n TIMEOUT tools/verificacao_padrao.py] _
+
+
+
+comando = 'grep -n TIMEOUT tools/verificacao_padrao.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'grep -n TIMEOUT tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: grep -n TIMEOUT tools/verificacao_padrao.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______ test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt] _______
+
+
+
+comando = 'grep -n python docs/x.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'grep -n python docs/x.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: grep -n python docs/x.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______ test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt] _______
+
+
+
+comando = 'grep -n pytest docs/x.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'grep -n pytest docs/x.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: grep -n pytest docs/x.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[echo py -3 -V] _____________
+
+
+
+comando = 'echo py -3 -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo py -3 -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo py -3 -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[echo p"y"thon] _____________
+
+
+
+comando = 'echo p"y"thon'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo p"y"thon', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo p"y"thon
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______________ test_bloqueado_no_verificador_leitura[cd docs] ________________
+
+
+
+comando = 'cd docs'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cd docs', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cd docs
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________________ test_bloqueado_no_verificador_leitura[env] __________________
+
+
+
+comando = 'env'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[find . -name x] ____________
+
+
+
+comando = 'find . -name x'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'find . -name x', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: find . -name x
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_bloqueado_no_verificador_leitura[sort x.txt] ______________
+
+
+
+comando = 'sort x.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'sort x.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: sort x.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________ test_bloqueado_no_verificador_leitura[xargs cat < lista.txt] _________
+
+
+
+comando = 'xargs cat < lista.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'xargs cat < lista.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: xargs cat < lista.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[ls; node -e 1] _____________
+
+
+
+comando = 'ls; node -e 1'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'ls; node -e 1', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: ls; node -e 1
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[python -m pytest -q] ____
+
+
+
+comando = 'python -m pytest -q'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python -m pytest -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: python -m pytest -q
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[pytest tests/test_x.py] __
+
+
+
+comando = 'pytest tests/test_x.py'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'pytest tests/test_x.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: pytest tests/test_x.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[py.test -q] ________
+
+
+
+comando = 'py.test -q'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'py.test -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: py.test -q
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______ test_h1_comando_chamado_por_caminho_barrado[docs/entregas/t/ls] _______
+
+
+
+comando = 'docs/entregas/t/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'docs/entregas/t/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: docs/entregas/t/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_h1_comando_chamado_por_caminho_barrado[./ls -la] ____________
+
+
+
+comando = './ls -la'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = './ls -la', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: ./ls -la
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__________ test_h1_comando_chamado_por_caminho_barrado[/usr/bin/ls] ___________
+
+
+
+comando = '/usr/bin/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = '/usr/bin/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: /usr/bin/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___________ test_h1_comando_chamado_por_caminho_barrado[tools\\ls] ____________
+
+
+
+comando = 'tools\\ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'tools\\ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: tools\ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__ test_h1_comando_chamado_por_caminho_barrado[ls && docs/entregas/t/cat x] ___
+
+
+
+comando = 'ls && docs/entregas/t/cat x'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'ls && docs/entregas/t/cat x', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: ls && docs/entregas/t/cat x
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____ test_h1_comando_chamado_por_caminho_barrado[env docs/entregas/t/ls] _____
+
+
+
+comando = 'env docs/entregas/t/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env docs/entregas/t/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env docs/entregas/t/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______ test_h2_atribuicao_a_path_barrada[PATH=docs/entregas/t:$PATH ls] _______
+
+
+
+comando = 'PATH=docs/entregas/t:$PATH ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'PATH=docs/entregas/t:$PATH ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: PATH=docs/entregas/t:$PATH ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______ test_h2_atribuicao_a_path_barrada[env PATH=docs/entregas/t ls] ________
+
+
+
+comando = 'env PATH=docs/entregas/t ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env PATH=docs/entregas/t ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env PATH=docs/entregas/t ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________________ test_h2_atribuicao_a_path_barrada[PATH=x; ls] ________________
+
+
+
+comando = 'PATH=x; ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'PATH=x; ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: PATH=x; ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+________________ test_h2_atribuicao_a_path_barrada[Path=x ls] _________________
+
+
+
+comando = 'Path=x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'Path=x ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: Path=x ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_______________ test_h2_atribuicao_a_path_barrada[PATH+=:x ls] ________________
+
+
+
+comando = 'PATH+=:x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'PATH+=:x ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: PATH+=:x ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+______________ test_h2_atribuicao_a_path_barrada[X=1 PATH=x ls] _______________
+
+
+
+comando = 'X=1 PATH=x ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["PATH=docs/entregas/t:$PATH ls", "env PATH=docs/entregas/t ls", "PATH=x; ls",
+
+                                         "Path=x ls", "PATH+=:x ls", "X=1 PATH=x ls"])
+
+    def test_h2_atribuicao_a_path_barrada(comando):  # C041 DEC1
+
+>       assert "atribuição a PATH" in _barra(comando)
+
+                                      ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:155: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'X=1 PATH=x ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: X=1 PATH=x ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura ____________
+
+
+
+    def test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura():
+
+>       motivo = _barra("Get-ChildItem docs/entregas/t", "PowerShell")
+
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:169: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'Get-ChildItem docs/entregas/t', ferramenta = 'PowerShell'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: Get-ChildItem docs/entregas/t
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__________________ test_motivo_do_script_aponta_grep_ou_read __________________
+
+
+
+    def test_motivo_do_script_aponta_grep_ou_read():
+
+>       motivo = _barra("cat tools/verificacao_padrao.py")
+
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:174: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'cat tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: cat tools/verificacao_padrao.py
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_________ test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado _________
+
+
+
+capsys = <_pytest.capture.CaptureFixture object at 0x000001EBFED141A0>
+
+
+
+    def test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado(capsys):
+
+        assert _main({"tool_name": "Bash", "tool_input": {"command": "git rev-parse HEAD"}, "cwd": CWD}) == 0
+
+>       assert _main({"tool_name": "Bash", "tool_input": {"command": SCRIPT}, "cwd": CWD}) == 2
+
+E       AssertionError: assert 0 == 2
+
+E        +  where 0 = _main({'tool_name': 'Bash', 'tool_input': {'command': 'python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esp...rotulo c8'}, 'cwd': '<redigido L57>
+
+
+
+tests\test_guarda_leitura.py:217: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[py -3 tools/verificacao_padrao.py]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[/c/<redigido L57> -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[<redigido L57> -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python -m pytest -q]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[pytest tests/test_x.py]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[env python -c 1]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[timeout 5 python -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python3.15 -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[pythonw -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[bash -c "python -V"]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[bash -c ls]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[sh -c ls]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo "$(python -V)"]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo "$(ls)"]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo `ls`]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat <(python -V)]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat <(ls)]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[node -e 1]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[powershell -c "python -V"]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat x | python -]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python tools/verificacao_*.py]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p"y"thon -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p'y'thon -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p\\ython -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat tools/verificacao_padrao.py]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n TIMEOUT tools/verificacao_padrao.py]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo py -3 -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo p"y"thon]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cd docs]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[env]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[find . -name x]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[sort x.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[xargs cat < lista.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[ls; node -e 1]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[python -m pytest -q]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[pytest tests/test_x.py]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[py.test -q]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[docs/entregas/t/ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[./ls -la]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[/usr/bin/ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[tools\\ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[ls && docs/entregas/t/cat x]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[env docs/entregas/t/ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH=docs/entregas/t:$PATH ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[env PATH=docs/entregas/t ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH=x; ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[Path=x ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[PATH+=:x ls]
+
+FAILED tests/test_guarda_leitura.py::test_h2_atribuicao_a_path_barrada[X=1 PATH=x ls]
+
+FAILED tests/test_guarda_leitura.py::test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura
+
+FAILED tests/test_guarda_leitura.py::test_motivo_do_script_aponta_grep_ou_read
+
+FAILED tests/test_guarda_leitura.py::test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado
+
+55 failed, 182 passed, 15 warnings in 1.55s
+

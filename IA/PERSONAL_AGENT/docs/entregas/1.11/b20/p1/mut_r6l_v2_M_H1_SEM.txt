@@ -1,0 +1,321 @@
+# controle M_H1_SEM: '        if resto and ("/" in resto[0] or "\\\\" in resto[0]):' -> '        if False:'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+.............................................................FFFFFF..... [ 30%]
+
+........................................................................ [ 60%]
+
+........................................................................ [ 91%]
+
+.....................                                                    [100%]
+
+================================== FAILURES ===================================
+
+_______ test_h1_comando_chamado_por_caminho_barrado[docs/entregas/t/ls] _______
+
+
+
+comando = 'docs/entregas/t/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'docs/entregas/t/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: docs/entregas/t/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+____________ test_h1_comando_chamado_por_caminho_barrado[./ls -la] ____________
+
+
+
+comando = './ls -la'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = './ls -la', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: ./ls -la
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__________ test_h1_comando_chamado_por_caminho_barrado[/usr/bin/ls] ___________
+
+
+
+comando = '/usr/bin/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = '/usr/bin/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: /usr/bin/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+___________ test_h1_comando_chamado_por_caminho_barrado[tools\\ls] ____________
+
+
+
+comando = 'tools\\ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'tools\\ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: tools\ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+__ test_h1_comando_chamado_por_caminho_barrado[ls && docs/entregas/t/cat x] ___
+
+
+
+comando = 'ls && docs/entregas/t/cat x'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'ls && docs/entregas/t/cat x', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: ls && docs/entregas/t/cat x
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+_____ test_h1_comando_chamado_por_caminho_barrado[env docs/entregas/t/ls] _____
+
+
+
+comando = 'env docs/entregas/t/ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+                                         "ls && docs/entregas/t/cat x", "env docs/entregas/t/ls"])
+
+    def test_h1_comando_chamado_por_caminho_barrado(comando):  # C041 DEC1
+
+>       assert "comando chamado por caminho" in _barra(comando)
+
+                                                ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:149: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'env docs/entregas/t/ls', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: env docs/entregas/t/ls
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:36: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[docs/entregas/t/ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[./ls -la]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[/usr/bin/ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[tools\\ls]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[ls && docs/entregas/t/cat x]
+
+FAILED tests/test_guarda_leitura.py::test_h1_comando_chamado_por_caminho_barrado[env docs/entregas/t/ls]
+
+6 failed, 231 passed, 15 warnings in 1.13s
+

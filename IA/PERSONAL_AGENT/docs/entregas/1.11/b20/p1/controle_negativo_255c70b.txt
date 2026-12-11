@@ -1,0 +1,1065 @@
+# controle negativo do P1 (B20): tests/test_guarda_leitura.py do working tree contra tools/guarda_agentes.py de 255c70b (git archive)
+F..................FFFF..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF....FF...... [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+...F                                                                     [100%]
+================================== FAILURES ===================================
+_____________ test_perfil_novo_existe_e_grava_como_o_verificador ______________
+
+    def test_perfil_novo_existe_e_grava_como_o_verificador():
+>       assert L in gs.PERFIS
+E       AssertionError: assert 'verificador_leitura' in ('mecanico', 'seguranca', 'verificador')
+E        +  where ('mecanico', 'seguranca', 'verificador') = gs.PERFIS
+
+tests\test_guarda_leitura.py:42: AssertionError
+_ test_bloqueado_no_verificador_leitura[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8] _
+
+comando = 'python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8'
+ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+__ test_bloqueado_no_verificador_leitura[py -3 tools/verificacao_padrao.py] ___
+
+comando = 'py -3 tools/verificacao_padrao.py'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'py -3 tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: py -3 tools/verificacao_padrao.py
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_ test_bloqueado_no_verificador_leitura[/c/<redigido L57> -V] _
+
+comando = '/c/<redigido L57> -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = '/c/<redigido L57> -V'
+ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: /c/<redigido L57> -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_______ test_bloqueado_no_verificador_leitura[<redigido L57> -V] _______
+
+comando = '<redigido L57> -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = '<redigido L57> -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: <redigido L57> -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+___________ test_bloqueado_no_verificador_leitura[env python -c 1] ____________
+
+comando = 'env python -c 1'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'env python -c 1', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: env python -c 1
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_________ test_bloqueado_no_verificador_leitura[timeout 5 python -V] __________
+
+comando = 'timeout 5 python -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'timeout 5 python -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: timeout 5 python -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____________ test_bloqueado_no_verificador_leitura[python3.15 -V] _____________
+
+comando = 'python3.15 -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'python3.15 -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: python3.15 -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[pythonw -V] ______________
+
+comando = 'pythonw -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'pythonw -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: pythonw -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_________ test_bloqueado_no_verificador_leitura[bash -c "python -V"] __________
+
+comando = 'bash -c "python -V"'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'bash -c "python -V"', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: bash -c "python -V"
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[bash -c ls] ______________
+
+comando = 'bash -c ls'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'bash -c ls', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: bash -c ls
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_______________ test_bloqueado_no_verificador_leitura[sh -c ls] _______________
+
+comando = 'sh -c ls'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'sh -c ls', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: sh -c ls
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_________ test_bloqueado_no_verificador_leitura[echo "$(python -V)"] __________
+
+comando = 'echo "$(python -V)"'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'echo "$(python -V)"', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: echo "$(python -V)"
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_____________ test_bloqueado_no_verificador_leitura[echo "$(ls)"] _____________
+
+comando = 'echo "$(ls)"'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'echo "$(ls)"', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: echo "$(ls)"
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[echo `ls`] _______________
+
+comando = 'echo `ls`'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'echo `ls`', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: echo `ls`
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+___________ test_bloqueado_no_verificador_leitura[cat <(python -V)] ___________
+
+comando = 'cat <(python -V)'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cat <(python -V)', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cat <(python -V)
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[cat <(ls)] _______________
+
+comando = 'cat <(ls)'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cat <(ls)', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cat <(ls)
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[node -e 1] _______________
+
+comando = 'node -e 1'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'node -e 1', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: node -e 1
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______ test_bloqueado_no_verificador_leitura[powershell -c "python -V"] _______
+
+comando = 'powershell -c "python -V"'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'powershell -c "python -V"', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: powershell -c "python -V"
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+___________ test_bloqueado_no_verificador_leitura[cat x | python -] ___________
+
+comando = 'cat x | python -'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cat x | python -', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cat x | python -
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____ test_bloqueado_no_verificador_leitura[python tools/verificacao_*.py] _____
+
+comando = 'python tools/verificacao_*.py'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'python tools/verificacao_*.py', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: python tools/verificacao_*.py
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_____________ test_bloqueado_no_verificador_leitura[p"y"thon -V] ______________
+
+comando = 'p"y"thon -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'p"y"thon -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: p"y"thon -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_____________ test_bloqueado_no_verificador_leitura[p'y'thon -V] ______________
+
+comando = "p'y'thon -V"
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = "p'y'thon -V", ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: p'y'thon -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_____________ test_bloqueado_no_verificador_leitura[p\\ython -V] ______________
+
+comando = 'p\\ython -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'p\\ython -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: p\ython -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+___ test_bloqueado_no_verificador_leitura[cat tools/verificacao_padrao.py] ____
+
+comando = 'cat tools/verificacao_padrao.py'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cat tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cat tools/verificacao_padrao.py
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_ test_bloqueado_no_verificador_leitura[grep -n TIMEOUT tools/verificacao_padrao.py] _
+
+comando = 'grep -n TIMEOUT tools/verificacao_padrao.py'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'grep -n TIMEOUT tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: grep -n TIMEOUT tools/verificacao_padrao.py
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______ test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt] _______
+
+comando = 'grep -n python docs/x.txt'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'grep -n python docs/x.txt', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: grep -n python docs/x.txt
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______ test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt] _______
+
+comando = 'grep -n pytest docs/x.txt'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'grep -n pytest docs/x.txt', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: grep -n pytest docs/x.txt
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____________ test_bloqueado_no_verificador_leitura[echo py -3 -V] _____________
+
+comando = 'echo py -3 -V'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'echo py -3 -V', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: echo py -3 -V
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____________ test_bloqueado_no_verificador_leitura[echo p"y"thon] _____________
+
+comando = 'echo p"y"thon'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'echo p"y"thon', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: echo p"y"thon
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_______________ test_bloqueado_no_verificador_leitura[cd docs] ________________
+
+comando = 'cd docs'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cd docs', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cd docs
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_________________ test_bloqueado_no_verificador_leitura[env] __________________
+
+comando = 'env'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'env', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: env
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____________ test_bloqueado_no_verificador_leitura[find . -name x] ____________
+
+comando = 'find . -name x'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'find . -name x', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: find . -name x
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+______________ test_bloqueado_no_verificador_leitura[sort x.txt] ______________
+
+comando = 'sort x.txt'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'sort x.txt', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: sort x.txt
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+________ test_bloqueado_no_verificador_leitura[xargs cat < lista.txt] _________
+
+comando = 'xargs cat < lista.txt'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'xargs cat < lista.txt', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: xargs cat < lista.txt
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+____________ test_bloqueado_no_verificador_leitura[ls; node -e 1] _____________
+
+comando = 'ls; node -e 1'
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+    def test_bloqueado_no_verificador_leitura(comando):
+>       _barra(comando)
+
+tests\test_guarda_leitura.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'ls; node -e 1', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: ls; node -e 1
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_____________ test_forma_opaca_ja_barrada_antes_pelo_r4[eval ls] ______________
+
+comando = 'eval ls'
+
+    @pytest.mark.parametrize("comando", ["eval ls", "ls && cmd /c dir"])
+    def test_forma_opaca_ja_barrada_antes_pelo_r4(comando):
+        # O analisador de gravação (R4) falha fechado em eval e cmd /c antes do R6L; o comando segue bloqueado.
+        bloqueia, motivo = _decide(L, comando)
+>       assert bloqueia and f"(R4, perfil {L})" in motivo and "não analisável" in motivo, motivo
+E       AssertionError: 
+E       assert (False)
+
+tests\test_guarda_leitura.py:135: AssertionError
+_________ test_forma_opaca_ja_barrada_antes_pelo_r4[ls && cmd /c dir] _________
+
+comando = 'ls && cmd /c dir'
+
+    @pytest.mark.parametrize("comando", ["eval ls", "ls && cmd /c dir"])
+    def test_forma_opaca_ja_barrada_antes_pelo_r4(comando):
+        # O analisador de gravação (R4) falha fechado em eval e cmd /c antes do R6L; o comando segue bloqueado.
+        bloqueia, motivo = _decide(L, comando)
+>       assert bloqueia and f"(R4, perfil {L})" in motivo and "não analisável" in motivo, motivo
+E       AssertionError: 
+E       assert (False)
+
+tests\test_guarda_leitura.py:135: AssertionError
+____________ test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura ____________
+
+    def test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura():
+>       motivo = _barra("Get-ChildItem docs/entregas/t", "PowerShell")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_guarda_leitura.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'Get-ChildItem docs/entregas/t', ferramenta = 'PowerShell'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: Get-ChildItem docs/entregas/t
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+__________________ test_motivo_do_script_aponta_grep_ou_read __________________
+
+    def test_motivo_do_script_aponta_grep_ou_read():
+>       motivo = _barra("cat tools/verificacao_padrao.py")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_guarda_leitura.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+comando = 'cat tools/verificacao_padrao.py', ferramenta = 'Bash'
+
+    def _barra(comando, ferramenta="Bash"):
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+>       assert bloqueia, f"deveria barrar: {comando}"
+E       AssertionError: deveria barrar: cat tools/verificacao_padrao.py
+E       assert False
+
+tests\test_guarda_leitura.py:35: AssertionError
+_ test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Write-entrada4-R4] _
+
+perfil = 'verificador_leitura', ferramenta = 'Write'
+entrada = {'file_path': 'src/x.py', 'content': 'x'}, regra = 'R4'
+
+    @pytest.mark.parametrize("perfil, ferramenta, entrada, regra", [
+        (L, "Bash", {"command": "git commit -m x"}, "R1"),
+        (L, "Bash", {"command": "cat .env"}, "R2"),
+        (L, "Read", {"file_path": ".env"}, "R2"),
+        (L, "Bash", {"command": "ORACLE_SANDBOX=1 ls"}, "R3"),
+        (L, "Write", {"file_path": "src/x.py", "content": "x"}, "R4"),
+        (L, "Bash", {"command": "echo x > src/x.py"}, "R4"),
+        (L, "Write", {"file_path": ".claude/agents/x.md", "content": "x"}, "R5"),
+        (L, "Bash", {"command": "cp a .claude/agents/x.md"}, "R5"),
+    ])
+    def test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo(perfil, ferramenta, entrada, regra):
+        bloqueia, motivo = gs.decidir(perfil, ferramenta, entrada, CWD)
+>       assert bloqueia and f"({regra}, perfil {perfil})" in motivo, motivo
+E       AssertionError: 
+E       assert (False)
+
+tests\test_guarda_leitura.py:160: AssertionError
+_ test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada5-R4] _
+
+perfil = 'verificador_leitura', ferramenta = 'Bash'
+entrada = {'command': 'echo x > src/x.py'}, regra = 'R4'
+
+    @pytest.mark.parametrize("perfil, ferramenta, entrada, regra", [
+        (L, "Bash", {"command": "git commit -m x"}, "R1"),
+        (L, "Bash", {"command": "cat .env"}, "R2"),
+        (L, "Read", {"file_path": ".env"}, "R2"),
+        (L, "Bash", {"command": "ORACLE_SANDBOX=1 ls"}, "R3"),
+        (L, "Write", {"file_path": "src/x.py", "content": "x"}, "R4"),
+        (L, "Bash", {"command": "echo x > src/x.py"}, "R4"),
+        (L, "Write", {"file_path": ".claude/agents/x.md", "content": "x"}, "R5"),
+        (L, "Bash", {"command": "cp a .claude/agents/x.md"}, "R5"),
+    ])
+    def test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo(perfil, ferramenta, entrada, regra):
+        bloqueia, motivo = gs.decidir(perfil, ferramenta, entrada, CWD)
+>       assert bloqueia and f"({regra}, perfil {perfil})" in motivo, motivo
+E       AssertionError: 
+E       assert (False)
+
+tests\test_guarda_leitura.py:160: AssertionError
+_________ test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado _________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000016A6CD18D70>
+
+    def test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado(capsys):
+>       assert _main({"tool_name": "Bash", "tool_input": {"command": "git rev-parse HEAD"}, "cwd": CWD}) == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = _main({'tool_name': 'Bash', 'tool_input': {'command': 'git rev-parse HEAD'}, 'cwd': '<redigido L57>
+
+tests\test_guarda_leitura.py:186: AssertionError
+---------------------------- Captured stderr call -----------------------------
+usage: python.exe -m pytest [-h] --perfil {mecanico,seguranca,verificador}
+python.exe -m pytest: error: argument --perfil: invalid choice: 'verificador_leitura', maybe you meant 'verificador'? (choose from 'mecanico', 'seguranca', 'verificador')
+guarda: --perfil inválido; bloqueado por segurança
+============================== warnings summary ===============================
+..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/test_guarda_leitura.py::test_aj1_comandos_dos_casos_livres_estao_no_so_texto
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[git rev-parse HEAD]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[git log -1 --format=%H]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[stat -c %Y docs/entregas/t/c8.md]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[ls -la docs/entregas/t/]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[tail -n 3 docs/entregas/t/c8_pytest.txt]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[grep -n passed docs/entregas/t/c8_pytest.txt]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[wc -l docs/entregas/t/c8_pytest.txt]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[sha256sum docs/entregas/t/c8.md]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[head -n 3 docs/entregas/t/c8.md && git rev-parse HEAD]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[tail -n 1 docs/entregas/t/c8_pytest.txt | wc -c]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[echo ok > docs/entregas/t/leitura.txt]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[LC_ALL=C grep -c FALHA docs/entregas/t/c8.md]
+PASSED tests/test_guarda_leitura.py::test_livre_no_verificador_leitura[timeout 5 stat docs/entregas/t/c8.md]
+PASSED tests/test_guarda_leitura.py::test_ferramentas_de_leitura_e_write_em_entregas_livres[Read-entrada0]
+PASSED tests/test_guarda_leitura.py::test_ferramentas_de_leitura_e_write_em_entregas_livres[Grep-entrada1]
+PASSED tests/test_guarda_leitura.py::test_ferramentas_de_leitura_e_write_em_entregas_livres[Glob-entrada2]
+PASSED tests/test_guarda_leitura.py::test_ferramentas_de_leitura_e_write_em_entregas_livres[Write-entrada3]
+PASSED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python -m pytest -q]
+PASSED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[pytest tests/test_x.py]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada0-R1]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada1-R2]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Read-entrada2-R2]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada3-R3]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Write-entrada6-R5]
+PASSED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada7-R5]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[py -3 tools/verificacao_padrao.py-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[py -3 tools/verificacao_padrao.py-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[py -3 tools/verificacao_padrao.py-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[/c/<redigido L57> -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[/c/<redigido L57> -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[/c/<redigido L57> -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[<redigido L57> -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[<redigido L57> -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[<redigido L57> -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -m pytest -q-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -m pytest -q-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python -m pytest -q-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pytest tests/test_x.py-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pytest tests/test_x.py-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pytest tests/test_x.py-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env python -c 1-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env python -c 1-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env python -c 1-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 python -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 python -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 python -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python3.15 -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python3.15 -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python3.15 -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pythonw -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pythonw -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[pythonw -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c "python -V"-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c "python -V"-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c "python -V"-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c ls-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c ls-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[bash -c ls-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sh -c ls-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sh -c ls-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sh -c ls-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(python -V)"-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(python -V)"-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(python -V)"-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(ls)"-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(ls)"-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo "$(ls)"-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo `ls`-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo `ls`-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo `ls`-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(python -V)-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(python -V)-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(python -V)-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(ls)-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(ls)-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat <(ls)-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[node -e 1-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[node -e 1-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[node -e 1-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[powershell -c "python -V"-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[powershell -c "python -V"-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[powershell -c "python -V"-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat x | python --mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat x | python --seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat x | python --verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python tools/verificacao_*.py-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python tools/verificacao_*.py-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[python tools/verificacao_*.py-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p"y"thon -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p"y"thon -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p"y"thon -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p'y'thon -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p'y'thon -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p'y'thon -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p\\ython -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p\\ython -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[p\\ython -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat tools/verificacao_padrao.py-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat tools/verificacao_padrao.py-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cat tools/verificacao_padrao.py-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n TIMEOUT tools/verificacao_padrao.py-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n TIMEOUT tools/verificacao_padrao.py-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n TIMEOUT tools/verificacao_padrao.py-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n python docs/x.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n python docs/x.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n python docs/x.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n pytest docs/x.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n pytest docs/x.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n pytest docs/x.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo py -3 -V-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo py -3 -V-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo py -3 -V-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo p"y"thon-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo p"y"thon-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo p"y"thon-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cd docs-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cd docs-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[cd docs-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[env-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[find . -name x-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[find . -name x-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[find . -name x-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sort x.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sort x.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sort x.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[xargs cat < lista.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[xargs cat < lista.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[xargs cat < lista.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls; node -e 1-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls; node -e 1-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls; node -e 1-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git rev-parse HEAD-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git rev-parse HEAD-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git rev-parse HEAD-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git log -1 --format=%H-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git log -1 --format=%H-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[git log -1 --format=%H-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[stat -c %Y docs/entregas/t/c8.md-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[stat -c %Y docs/entregas/t/c8.md-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[stat -c %Y docs/entregas/t/c8.md-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls -la docs/entregas/t/-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls -la docs/entregas/t/-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[ls -la docs/entregas/t/-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 3 docs/entregas/t/c8_pytest.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 3 docs/entregas/t/c8_pytest.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 3 docs/entregas/t/c8_pytest.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n passed docs/entregas/t/c8_pytest.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n passed docs/entregas/t/c8_pytest.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[grep -n passed docs/entregas/t/c8_pytest.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[wc -l docs/entregas/t/c8_pytest.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[wc -l docs/entregas/t/c8_pytest.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[wc -l docs/entregas/t/c8_pytest.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sha256sum docs/entregas/t/c8.md-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sha256sum docs/entregas/t/c8.md-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[sha256sum docs/entregas/t/c8.md-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[head -n 3 docs/entregas/t/c8.md && git rev-parse HEAD-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[head -n 3 docs/entregas/t/c8.md && git rev-parse HEAD-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[head -n 3 docs/entregas/t/c8.md && git rev-parse HEAD-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 1 docs/entregas/t/c8_pytest.txt | wc -c-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 1 docs/entregas/t/c8_pytest.txt | wc -c-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[tail -n 1 docs/entregas/t/c8_pytest.txt | wc -c-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo ok > docs/entregas/t/leitura.txt-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo ok > docs/entregas/t/leitura.txt-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[echo ok > docs/entregas/t/leitura.txt-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[LC_ALL=C grep -c FALHA docs/entregas/t/c8.md-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[LC_ALL=C grep -c FALHA docs/entregas/t/c8.md-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[LC_ALL=C grep -c FALHA docs/entregas/t/c8.md-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 stat docs/entregas/t/c8.md-mecanico]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 stat docs/entregas/t/c8.md-seguranca]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_r6l_nunca_aparece_nos_perfis_antigos[timeout 5 stat docs/entregas/t/c8.md-verificador]
+PASSED tests/test_guarda_leitura.py::test_sem_regressao_vereditos_conhecidos_dos_perfis_antigos
+FAILED tests/test_guarda_leitura.py::test_perfil_novo_existe_e_grava_como_o_verificador
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python -I tools/verificacao_padrao.py --tarefa t --base 0e3fd62 --esperado 1/0 --rotulo c8]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[py -3 tools/verificacao_padrao.py]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[/c/<redigido L57> -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[<redigido L57> -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[env python -c 1]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[timeout 5 python -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python3.15 -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[pythonw -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[bash -c "python -V"]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[bash -c ls]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[sh -c ls]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo "$(python -V)"]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo "$(ls)"]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo `ls`]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat <(python -V)]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat <(ls)]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[node -e 1]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[powershell -c "python -V"]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat x | python -]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python tools/verificacao_*.py]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p"y"thon -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p'y'thon -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[p\\ython -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cat tools/verificacao_padrao.py]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n TIMEOUT tools/verificacao_padrao.py]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo py -3 -V]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo p"y"thon]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[cd docs]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[env]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[find . -name x]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[sort x.txt]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[xargs cat < lista.txt]
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[ls; node -e 1]
+FAILED tests/test_guarda_leitura.py::test_forma_opaca_ja_barrada_antes_pelo_r4[eval ls]
+FAILED tests/test_guarda_leitura.py::test_forma_opaca_ja_barrada_antes_pelo_r4[ls && cmd /c dir]
+FAILED tests/test_guarda_leitura.py::test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura
+FAILED tests/test_guarda_leitura.py::test_motivo_do_script_aponta_grep_ou_read
+FAILED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Write-entrada4-R4]
+FAILED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada5-R4]
+FAILED tests/test_guarda_leitura.py::test_main_aceita_o_perfil_e_sai_0_no_livre_e_2_no_bloqueado
+43 failed, 177 passed, 13 warnings in 0.45s

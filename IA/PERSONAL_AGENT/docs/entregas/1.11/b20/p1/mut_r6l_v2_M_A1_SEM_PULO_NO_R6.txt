@@ -1,0 +1,271 @@
+# controle M_A1_SEM_PULO_NO_R6: '    if perfil == "verificador_leitura":\n        return None  # plano 1.11-b20' -> '    if False:\n        return None  # plano 1.11-b20'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+.......................FF.................................FFF........... [ 30%]
+
+........................................................................ [ 60%]
+
+........................................................................ [ 91%]
+
+.....................                                                    [100%]
+
+================================== FAILURES ===================================
+
+_________ test_bloqueado_no_verificador_leitura[python -m pytest -q] __________
+
+
+
+comando = 'python -m pytest -q'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python -m pytest -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+        assert bloqueia, f"deveria barrar: {comando}"
+
+>       assert f"(R6L, perfil {L})" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.
+
+E       assert '(R6L, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest ...ubagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.'
+
+
+
+tests\test_guarda_leitura.py:37: AssertionError
+
+________ test_bloqueado_no_verificador_leitura[pytest tests/test_x.py] ________
+
+
+
+comando = 'pytest tests/test_x.py'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:129: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'pytest tests/test_x.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+        assert bloqueia, f"deveria barrar: {comando}"
+
+>       assert f"(R6L, perfil {L})" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): alvo que não é arquivo tests/*.py existente (tests/test_x.py). Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.
+
+E       assert '(R6L, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): alvo que não é arquivo tests/*.py existente (t...ubagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.'
+
+
+
+tests\test_guarda_leitura.py:37: AssertionError
+
+___ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[python -m pytest -q] ____
+
+
+
+comando = 'python -m pytest -q'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'python -m pytest -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+        assert bloqueia, f"deveria barrar: {comando}"
+
+>       assert f"(R6L, perfil {L})" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.
+
+E       assert '(R6L, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest ...ubagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.'
+
+
+
+tests\test_guarda_leitura.py:37: AssertionError
+
+__ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[pytest tests/test_x.py] __
+
+
+
+comando = 'pytest tests/test_x.py'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'pytest tests/test_x.py', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+        assert bloqueia, f"deveria barrar: {comando}"
+
+>       assert f"(R6L, perfil {L})" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): alvo que não é arquivo tests/*.py existente (tests/test_x.py). Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.
+
+E       assert '(R6L, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): alvo que não é arquivo tests/*.py existente (t...ubagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.'
+
+
+
+tests\test_guarda_leitura.py:37: AssertionError
+
+________ test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[py.test -q] ________
+
+
+
+comando = 'py.test -q'
+
+
+
+    @pytest.mark.parametrize("comando", ["python -m pytest -q", "pytest tests/test_x.py", "py.test -q"])
+
+    def test_a1_pytest_barrado_pelo_r6l_com_texto_proprio(comando):  # C041 DEC1, A1 da C7 do P1
+
+>       motivo = _barra(comando)
+
+                 ^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:141: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'py.test -q', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+        assert bloqueia, f"deveria barrar: {comando}"
+
+>       assert f"(R6L, perfil {L})" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest por perfil (docs/PROCESSO.md §3): suíte completa só pela sessão principal; subagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.
+
+E       assert '(R6L, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6, perfil verificador_leitura): pytest sem arquivo de teste explícito. Pytest ...ubagente roda só arquivos tests/*.py explícitos com as flags da allowlist. Não contorne: devolva PARE com este motivo.'
+
+
+
+tests\test_guarda_leitura.py:37: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[python -m pytest -q]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[pytest tests/test_x.py]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[python -m pytest -q]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[pytest tests/test_x.py]
+
+FAILED tests/test_guarda_leitura.py::test_a1_pytest_barrado_pelo_r6l_com_texto_proprio[py.test -q]
+
+5 failed, 232 passed, 15 warnings in 1.11s
+

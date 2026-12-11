@@ -1,0 +1,97 @@
+[
+ {
+  "nome": "M_SEM_CHAMADA_R6L",
+  "de": "        if perfil == \"verificador_leitura\":\n            achado = r6l_leitura(ferramenta, limpo)",
+  "para": "        if perfil == \"nenhum\":\n            achado = r6l_leitura(ferramenta, limpo)"
+ },
+ {
+  "nome": "M_SEM_PARTE_A",
+  "de": "        if nome not in SO_TEXTO:",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_SEM_PYTEST_TEXTO",
+  "de": "        if RE_PALAVRA_PYTEST.search(texto):\n            return \"o verificador_leitura não roda pytest",
+  "para": "        if False:\n            return \"o verificador_leitura não roda pytest"
+ },
+ {
+  "nome": "M_SEM_INTERPRETADOR_TEXTO",
+  "de": "        if RE_TEXTO_INTERPRETADOR.search(texto):",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_SEM_PY_NO_TEXTO",
+  "de": "(?:python|pythonw|py|pyw)(?:\\d[\\d.]*)?w?(?:\\.exe)?",
+  "para": "(?:python|pythonw|pyw)(?:\\d[\\d.]*)?w?(?:\\.exe)?"
+ },
+ {
+  "nome": "M_SEM_NOME_SCRIPT",
+  "de": "        if NOME_VERIFICACAO in texto.lower():\n            return \"o nome do tools",
+  "para": "        if False:\n            return \"o nome do tools"
+ },
+ {
+  "nome": "M_SEM_ASPAS_TIRADAS",
+  "de": "    for texto in (limpo, sem_aspas):",
+  "para": "    for texto in (limpo,):"
+ },
+ {
+  "nome": "M_SEM_SUBSTITUICAO",
+  "de": "    if RE_SUBSTITUICAO.search(limpo):",
+  "para": "    if False:"
+ },
+ {
+  "nome": "M_SEM_POWERSHELL",
+  "de": "    if ferramenta != \"Bash\":\n        return f\"o verificador_leitura",
+  "para": "    if False:\n        return f\"o verificador_leitura"
+ },
+ {
+  "nome": "M_PREFIXO_SOZINHO",
+  "de": "            if any(not re.match(r\"^[A-Za-z_]\\w*=\", p) for p in palavras):",
+  "para": "            if False:"
+ },
+ {
+  "nome": "M_R4_COMO_MECANICO",
+  "de": "PERFIS_R4 = (\"verificador\", \"seguranca\", \"verificador_leitura\")",
+  "para": "PERFIS_R4 = (\"verificador\", \"seguranca\")"
+ },
+ {
+  "nome": "M_PERFIL_FORA",
+  "de": "PERFIS = (\"mecanico\", \"seguranca\", \"verificador\", \"verificador_leitura\")",
+  "para": "PERFIS = (\"mecanico\", \"seguranca\", \"verificador\")"
+ },
+ {
+  "nome": "M_A1_SEM_PULO_NO_R6",
+  "de": "    if perfil == \"verificador_leitura\":\n        return None  # plano 1.11-b20",
+  "para": "    if False:\n        return None  # plano 1.11-b20"
+ },
+ {
+  "nome": "M_H1_SEM",
+  "de": "        if resto and (\"/\" in resto[0] or \"\\\\\" in resto[0]):",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_H1_SEM_BARRA_INVERTIDA",
+  "de": "(\"/\" in resto[0] or \"\\\\\" in resto[0])",
+  "para": "(\"/\" in resto[0])"
+ },
+ {
+  "nome": "M_H2_SEM",
+  "de": "        if any(RE_ATRIBUI_PATH.match(p) for p in prefixos + resto[:1]):",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_H2_SO_PREFIXOS",
+  "de": "for p in prefixos + resto[:1]):",
+  "para": "for p in prefixos):"
+ },
+ {
+  "nome": "M_H2_SEM_MAIS_IGUAL",
+  "de": "RE_ATRIBUI_PATH = re.compile(r\"^PATH\\+?=\", re.IGNORECASE)",
+  "para": "RE_ATRIBUI_PATH = re.compile(r\"^PATH=\", re.IGNORECASE)"
+ },
+ {
+  "nome": "M_H2_SEM_IGNORECASE",
+  "de": "RE_ATRIBUI_PATH = re.compile(r\"^PATH\\+?=\", re.IGNORECASE)",
+  "para": "RE_ATRIBUI_PATH = re.compile(r\"^PATH\\+?=\")"
+ }
+]

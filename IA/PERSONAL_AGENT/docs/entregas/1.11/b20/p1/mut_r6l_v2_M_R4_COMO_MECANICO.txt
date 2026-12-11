@@ -1,0 +1,215 @@
+# controle M_R4_COMO_MECANICO: 'PERFIS_R4 = ("verificador", "seguranca", "verificador_leitura")' -> 'PERFIS_R4 = ("verificador", "seguranca")'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1978 LF só
+
+F.......................................................FF.............. [ 30%]
+
+.........FF............................................................. [ 60%]
+
+........................................................................ [ 91%]
+
+.....................                                                    [100%]
+
+================================== FAILURES ===================================
+
+_____________ test_perfil_novo_existe_e_grava_como_o_verificador ______________
+
+
+
+    def test_perfil_novo_existe_e_grava_como_o_verificador():
+
+        assert L in gs.PERFIS
+
+        assert set(gs.PERFIS) == {"mecanico", "seguranca", "verificador", L}
+
+>       assert L in gs.PERFIS_R4 and "verificador" in gs.PERFIS_R4 and "seguranca" in gs.PERFIS_R4
+
+E       AssertionError: assert ('verificador_leitura' in ('verificador', 'seguranca'))
+
+E        +  where ('verificador', 'seguranca') = gs.PERFIS_R4
+
+
+
+tests\test_guarda_leitura.py:45: AssertionError
+
+_____________ test_forma_opaca_ja_barrada_antes_pelo_r4[eval ls] ______________
+
+
+
+comando = 'eval ls'
+
+
+
+    @pytest.mark.parametrize("comando", ["eval ls", "ls && cmd /c dir"])
+
+    def test_forma_opaca_ja_barrada_antes_pelo_r4(comando):
+
+        # O analisador de gravação (R4) falha fechado em eval e cmd /c antes do R6L; o comando segue bloqueado.
+
+        bloqueia, motivo = _decide(L, comando)
+
+>       assert bloqueia and f"(R4, perfil {L})" in motivo and "não analisável" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (eval). O papel de leitura do C8 só lê (docs/PROCESSO.md §5): comandos de leitura no Bash e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.
+
+E       assert (True and '(R4, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (eval). O pa...sh e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.')
+
+
+
+tests\test_guarda_leitura.py:136: AssertionError
+
+_________ test_forma_opaca_ja_barrada_antes_pelo_r4[ls && cmd /c dir] _________
+
+
+
+comando = 'ls && cmd /c dir'
+
+
+
+    @pytest.mark.parametrize("comando", ["eval ls", "ls && cmd /c dir"])
+
+    def test_forma_opaca_ja_barrada_antes_pelo_r4(comando):
+
+        # O analisador de gravação (R4) falha fechado em eval e cmd /c antes do R6L; o comando segue bloqueado.
+
+        bloqueia, motivo = _decide(L, comando)
+
+>       assert bloqueia and f"(R4, perfil {L})" in motivo and "não analisável" in motivo, motivo
+
+E       AssertionError: BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (cmd). O papel de leitura do C8 só lê (docs/PROCESSO.md §5): comandos de leitura no Bash e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.
+
+E       assert (True and '(R4, perfil verificador_leitura)' in 'BLOQUEADO pelo guarda dos subagentes (R6L, perfil verificador_leitura): comando fora da lista de leitura (cmd). O pap...sh e as ferramentas Read e Grep; nunca interpretador, pytest nem o script. Não contorne: devolva PARE com este motivo.')
+
+
+
+tests\test_guarda_leitura.py:136: AssertionError
+
+_ test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Write-entrada4-R4] _
+
+
+
+perfil = 'verificador_leitura', ferramenta = 'Write'
+
+entrada = {'file_path': 'src/x.py', 'content': 'x'}, regra = 'R4'
+
+
+
+    @pytest.mark.parametrize("perfil, ferramenta, entrada, regra", [
+
+        (L, "Bash", {"command": "git commit -m x"}, "R1"),
+
+        (L, "Bash", {"command": "cat .env"}, "R2"),
+
+        (L, "Read", {"file_path": ".env"}, "R2"),
+
+        (L, "Bash", {"command": "ORACLE_SANDBOX=1 ls"}, "R3"),
+
+        (L, "Write", {"file_path": "src/x.py", "content": "x"}, "R4"),
+
+        (L, "Bash", {"command": "echo x > src/x.py"}, "R4"),
+
+        (L, "Write", {"file_path": ".claude/agents/x.md", "content": "x"}, "R5"),
+
+        (L, "Bash", {"command": "cp a .claude/agents/x.md"}, "R5"),
+
+    ])
+
+    def test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo(perfil, ferramenta, entrada, regra):
+
+        bloqueia, motivo = gs.decidir(perfil, ferramenta, entrada, CWD)
+
+>       assert bloqueia and f"({regra}, perfil {perfil})" in motivo, motivo
+
+E       AssertionError: 
+
+E       assert (False)
+
+
+
+tests\test_guarda_leitura.py:190: AssertionError
+
+_ test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada5-R4] _
+
+
+
+perfil = 'verificador_leitura', ferramenta = 'Bash'
+
+entrada = {'command': 'echo x > src/x.py'}, regra = 'R4'
+
+
+
+    @pytest.mark.parametrize("perfil, ferramenta, entrada, regra", [
+
+        (L, "Bash", {"command": "git commit -m x"}, "R1"),
+
+        (L, "Bash", {"command": "cat .env"}, "R2"),
+
+        (L, "Read", {"file_path": ".env"}, "R2"),
+
+        (L, "Bash", {"command": "ORACLE_SANDBOX=1 ls"}, "R3"),
+
+        (L, "Write", {"file_path": "src/x.py", "content": "x"}, "R4"),
+
+        (L, "Bash", {"command": "echo x > src/x.py"}, "R4"),
+
+        (L, "Write", {"file_path": ".claude/agents/x.md", "content": "x"}, "R5"),
+
+        (L, "Bash", {"command": "cp a .claude/agents/x.md"}, "R5"),
+
+    ])
+
+    def test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo(perfil, ferramenta, entrada, regra):
+
+        bloqueia, motivo = gs.decidir(perfil, ferramenta, entrada, CWD)
+
+>       assert bloqueia and f"({regra}, perfil {perfil})" in motivo, motivo
+
+E       AssertionError: 
+
+E       assert (False)
+
+
+
+tests\test_guarda_leitura.py:190: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+tests\test_guarda_leitura.py:146
+
+  <redigido L57> SyntaxWarning: "\l" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\l"? A raw string is also an option.
+
+    @pytest.mark.parametrize("comando", ["docs/entregas/t/ls", "./ls -la", "/usr/bin/ls", "tools\ls",
+
+
+
+<redigido L57>\AppData\Local\Temp\controle_mutacao_f_vvw5mx\copia\IA\PERSONAL_AGENT\tools\guarda_agentes.py:1801
+
+  <redigido L57> SyntaxWarning: "\`" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\`"? A raw string is also an option.
+
+    SO_TEXTO, chamado pelo nome (H1: sem `/` nem `\`) e sem atribuição a PATH (H2); (b) texto sem pytest, interpretador
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_perfil_novo_existe_e_grava_como_o_verificador
+
+FAILED tests/test_guarda_leitura.py::test_forma_opaca_ja_barrada_antes_pelo_r4[eval ls]
+
+FAILED tests/test_guarda_leitura.py::test_forma_opaca_ja_barrada_antes_pelo_r4[ls && cmd /c dir]
+
+FAILED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Write-entrada4-R4]
+
+FAILED tests/test_guarda_leitura.py::test_regras_antigas_valem_no_perfil_novo_com_o_rotulo_antigo[verificador_leitura-Bash-entrada5-R4]
+
+5 failed, 232 passed, 15 warnings in 1.08s
+

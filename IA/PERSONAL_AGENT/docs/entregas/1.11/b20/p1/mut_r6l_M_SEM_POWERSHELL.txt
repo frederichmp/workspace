@@ -1,0 +1,67 @@
+# controle M_SEM_POWERSHELL: '    if ferramenta != "Bash":\n        return f"o verificador_leitura' -> '    if False:\n        return f"o verificador_leitura'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1964 LF só
+
+..........................................................F............. [ 32%]
+
+........................................................................ [ 65%]
+
+........................................................................ [ 98%]
+
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+
+____________ test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura ____________
+
+
+
+    def test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura():
+
+>       motivo = _barra("Get-ChildItem docs/entregas/t", "PowerShell")
+
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+
+tests\test_guarda_leitura.py:139: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'Get-ChildItem docs/entregas/t', ferramenta = 'PowerShell'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: Get-ChildItem docs/entregas/t
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:35: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_powershell_bloqueado_mesmo_com_cmdlet_de_leitura
+
+1 failed, 219 passed, 13 warnings in 1.06s
+

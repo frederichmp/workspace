@@ -1,0 +1,197 @@
+# controle M_SEM_PARTE_B: '        if RE_TEXTO_INTERPRETADOR.search(texto) or RE_PALAVRA_PYTEST.search(texto):' -> '        if False:'
+# 1 substituição; alvo tools/guarda_agentes.py com 0 CRLF e 1964 LF só
+
+..............................................FFFF...................... [ 32%]
+
+........................................................................ [ 65%]
+
+........................................................................ [ 98%]
+
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+
+______ test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt] _______
+
+
+
+comando = 'grep -n python docs/x.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:128: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'grep -n python docs/x.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: grep -n python docs/x.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:35: AssertionError
+
+______ test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt] _______
+
+
+
+comando = 'grep -n pytest docs/x.txt'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:128: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'grep -n pytest docs/x.txt', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: grep -n pytest docs/x.txt
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:35: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[echo py -3 -V] _____________
+
+
+
+comando = 'echo py -3 -V'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:128: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo py -3 -V', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo py -3 -V
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:35: AssertionError
+
+____________ test_bloqueado_no_verificador_leitura[echo p"y"thon] _____________
+
+
+
+comando = 'echo p"y"thon'
+
+
+
+    @pytest.mark.parametrize("comando", BLOQUEADOS)
+
+    def test_bloqueado_no_verificador_leitura(comando):
+
+>       _barra(comando)
+
+
+
+tests\test_guarda_leitura.py:128: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+comando = 'echo p"y"thon', ferramenta = 'Bash'
+
+
+
+    def _barra(comando, ferramenta="Bash"):
+
+        bloqueia, motivo = _decide(L, comando, ferramenta)
+
+>       assert bloqueia, f"deveria barrar: {comando}"
+
+E       AssertionError: deveria barrar: echo p"y"thon
+
+E       assert False
+
+
+
+tests\test_guarda_leitura.py:35: AssertionError
+
+============================== warnings summary ===============================
+
+<redigido L57>/pythoncore-3.15-64\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 13 warnings
+
+  <redigido L57> DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+
+    if asyncio.iscoroutinefunction(func):
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n python docs/x.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[grep -n pytest docs/x.txt]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo py -3 -V]
+
+FAILED tests/test_guarda_leitura.py::test_bloqueado_no_verificador_leitura[echo p"y"thon]
+
+4 failed, 216 passed, 13 warnings in 1.06s
+

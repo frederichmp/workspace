@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "M_SEM_CHAMADA_R6L",
+  "de": "        if perfil == \"verificador_leitura\":\n            achado = r6l_leitura(ferramenta, limpo)",
+  "para": "        if perfil == \"nenhum\":\n            achado = r6l_leitura(ferramenta, limpo)"
+ },
+ {
+  "nome": "M_SEM_PARTE_A",
+  "de": "        if nome not in SO_TEXTO:\n            return f\"comando fora da lista de leitura",
+  "para": "        if False:\n            return f\"comando fora da lista de leitura"
+ },
+ {
+  "nome": "M_SEM_PARTE_B",
+  "de": "        if RE_TEXTO_INTERPRETADOR.search(texto) or RE_PALAVRA_PYTEST.search(texto):",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_SEM_PY_NO_TEXTO",
+  "de": "(?:python|pythonw|py|pyw)(?:\\d[\\d.]*)?w?(?:\\.exe)?",
+  "para": "(?:python|pythonw|pyw)(?:\\d[\\d.]*)?w?(?:\\.exe)?"
+ },
+ {
+  "nome": "M_SEM_PYTEST_NO_TEXTO",
+  "de": "RE_TEXTO_INTERPRETADOR.search(texto) or RE_PALAVRA_PYTEST.search(texto)",
+  "para": "RE_TEXTO_INTERPRETADOR.search(texto)"
+ },
+ {
+  "nome": "M_SEM_NOME_SCRIPT",
+  "de": "        if NOME_VERIFICACAO in texto.lower():\n            return \"o nome do tools",
+  "para": "        if False:\n            return \"o nome do tools"
+ },
+ {
+  "nome": "M_SEM_ASPAS_TIRADAS",
+  "de": "    for texto in (limpo, sem_aspas):",
+  "para": "    for texto in (limpo,):"
+ },
+ {
+  "nome": "M_SEM_SUBSTITUICAO",
+  "de": "    if RE_SUBSTITUICAO.search(limpo):",
+  "para": "    if False:"
+ },
+ {
+  "nome": "M_SEM_POWERSHELL",
+  "de": "    if ferramenta != \"Bash\":\n        return f\"o verificador_leitura",
+  "para": "    if False:\n        return f\"o verificador_leitura"
+ },
+ {
+  "nome": "M_PREFIXO_SOZINHO",
+  "de": "            if any(not re.match(r\"^[A-Za-z_]\\w*=\", p) for p in palavras):",
+  "para": "            if False:"
+ },
+ {
+  "nome": "M_R4_COMO_MECANICO",
+  "de": "PERFIS_R4 = (\"verificador\", \"seguranca\", \"verificador_leitura\")",
+  "para": "PERFIS_R4 = (\"verificador\", \"seguranca\")"
+ },
+ {
+  "nome": "M_PERFIL_FORA",
+  "de": "PERFIS = (\"mecanico\", \"seguranca\", \"verificador\", \"verificador_leitura\")",
+  "para": "PERFIS = (\"mecanico\", \"seguranca\", \"verificador\")"
+ }
+]

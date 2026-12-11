@@ -1,0 +1,4 @@
+Suite do P1 (B20), pela regra do PROCESSO §3: disparo 09:02:42; pytest_p1.rc = 0 as 09:09:42; resumo: 2739 passed, 32 skipped em 416,65 s.
+Baseline 2419 passed, 32 skipped. Diferenca +320 = 220 (tests/test_guarda_leitura.py, novo) + 100 (tests/test_guarda_agentes.py: 11 testes
+parametrizados por gs.PERFIS passam a rodar tambem para o perfil verificador_leitura; coletados 828 no guarda do 255c70b, 928 agora).
+tests/test_guarda_papeis.py: 244 nos dois. Skipped igual ao baseline.
