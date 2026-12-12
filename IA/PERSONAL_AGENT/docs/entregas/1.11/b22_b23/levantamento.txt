@@ -1,0 +1,5 @@
+Levantamento de leitura pura para o plano 1.11-b22-b23 (2026-12-11, sessao principal claude-opus-5-5). Nada executado alem de git config --get e gs.decidir.
+Config real (git config --show-scope --get-all): help.format, help.browser e web.browser sem valor em nenhum escopo (rc=1).
+Transcricoes dos subagentes (4 perfis): 1442 chamadas de shell; git help: 0; --help em git: 0; git grep -o: 0.
+archive -o/--output nas chamadas reais: verificador 4 (Bash 3, PowerShell 1), mecanico 5, seguranca 5 = 14, todas com destino temporario por variavel (mktemp -d, $ISO, $base), na forma do PROCESSO §5 item 4. Sem -o: mecanico 16, seguranca 4.
+Guarda em 2a4cfb3 (mecanico, Bash): LIB git help log | git log --help | git help -a | git help -g | git log -h | git archive -o x.tar HEAD | git archive -ox.tar HEAD | git archive -vo x.tar HEAD | git grep -o padrao | git grep -on padrao ; BLOQ git archive --outp=x HEAD
