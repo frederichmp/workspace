@@ -1,0 +1,10 @@
+[(False, ''), (False, ''), (False, ''), (False, '')] | git blame --contents .en? -- README.md
+[(False, ''), (False, ''), (False, ''), (False, '')] | git blame -S .en? README.md
+[(False, ''), (False, ''), (False, ''), (False, '')] | git blame --ignore-revs-file .en? README.md
+[(False, ''), (False, ''), (False, ''), (False, '')] | git blame --con .en? README.md
+chamadas por tipo de agente: {'seguranca': 765, 'mecanico': 386, 'sonda_b18': 4, 'verificador': 300, 'Explore': 6, 'sonda-onfailure': 1, 'sonda-exit2': 1, 'sonda-maxturns': 2, 'verificador_leitura': 14} total 1479
+git blame por tipo: {'seguranca': 4} total 4
+   blame --con "$S/sonda_c7.txt" -- CLAUDE.md 2>
+   blame --contents .en? -- CLAUDE.md','git blame --contents=.en? CLAUDE.md','git b
+   blame --contents"
+   blame -h 2>

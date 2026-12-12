@@ -49,11 +49,14 @@ FERRAMENTAS = ("Bash", "PowerShell", "Read", "Grep", "Glob", "Write", "Edit")
 # R1 por lista de liberação (decisão do responsável, 2026-11-19): só git de leitura passa; o resto, inclusive
 # alias e subcomando desconhecido, é bloqueado. Os de uso real nas transcrições estão todos aqui.
 GIT_LEITURA = frozenset((
-    "status", "diff", "log", "show", "grep", "ls-files", "ls-tree", "rev-parse", "rev-list", "archive", "blame",
+    "status", "diff", "log", "show", "grep", "ls-files", "ls-tree", "rev-parse", "rev-list", "archive",
     "cat-file", "describe", "shortlog", "show-ref", "for-each-ref", "merge-base", "name-rev", "check-ignore",
     "check-attr", "count-objects", "version", "var", "whatchanged", "range-diff", "cherry", "diff-tree",
     "diff-files", "diff-index", "show-branch", "verify-commit", "verify-tag",
 ))
+# git blame saiu da lista (plano 1.11-b24, DEC3 OPC_B do C062): --contents <arq> (aceita --con), -S <arq> e
+# --ignore-revs-file <arq> imprimem arquivo do disco, e com glob (.en?) o R2 não vê o nome (medido na C7). Sem uso real
+# antes da C7; alternativa: git log -L e git show.
 # git help, --help e o -h global seguido de comando (vira git help, medido) abrem a ajuda no formato padrão; no Git
 # for Windows é html, aberto no navegador por ShellExecute (plano 1.11-b22-b23, DEC2 OPC_A). Só as listas ficam livres. A abreviação de --help não foi medida (abriria o
 # navegador real): conta o prefixo de 3+ caracteres (--h, --he, --hel), por falha fechada.
@@ -61,7 +64,11 @@ HELP_LISTAS = frozenset(("-a", "--all", "-g", "--guides"))
 CHAVES_C_SEGURAS = frozenset(("core.quotepath", "i18n.logoutputencoding", "color.ui"))
 # O git aceita abreviação de opção longa: o prefixo (6+ caracteres) de uma destas também conta. --remote e --exec
 # (git archive) abrem ssh ou programa (plano 1.11-b21, DEC2; a abreviação mais curta deu "Unexpected option").
-OPCOES_PERIGOSAS = ("--no-index", "--no-exclude-standard", "--open-files-in-pager", "--output", "--remote", "--exec")
+# --add-file (git archive) põe no tar arquivo não rastreado, ignorado ou de fora do repositório; com o glob separado
+# (--add-file .en?) o Bash expande o nome e o .env entra sem ser citado (plano 1.11-b24, DEC1; medido: --add-f e
+# --add-fil aceitos, --add e --add- ambíguos). O --add-virtual-file não lê arquivo e fica livre (DEC2).
+OPCOES_PERIGOSAS = ("--no-index", "--no-exclude-standard", "--open-files-in-pager", "--output", "--remote", "--exec",
+                    "--add-file")
 SYMBOLIC_REF_LEITURA = frozenset(("-q", "--quiet", "--short", "--no-recurse", "--recurse"))
 REFLOG_GRAVA = frozenset(("expire", "delete", "drop", "write"))
 CONFIG_GRAVA = frozenset(("--add", "--unset", "--unset-all", "--replace-all", "--rename-section", "--remove-section",

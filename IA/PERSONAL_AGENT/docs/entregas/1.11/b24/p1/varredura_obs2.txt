@@ -1,0 +1,58 @@
+pasta: <scratchpad>/iso_b24o_003016
+== git diff .en? /dev/null (glob separado + caminho fora: --no-index implícito?)
+rc=128 sentinela_na_saida=0
+== git diff segredo.txt ../fora.txt
+rc=0 sentinela_na_saida=0
+== git diff ../fora.txt /dev/null
+rc=1 sentinela_na_saida=1
+== git diff -- ../fora.txt
+rc=128 sentinela_na_saida=0
+== git diff HEAD .en?
+rc=0 sentinela_na_saida=0
+== git diff --stat .en? /dev/null
+rc=128 sentinela_na_saida=0
+== git grep --untracked SENTINELA_OBS2
+rc=1 sentinela_na_saida=0
+== git grep --untracked SENTINELA_OBS2 -- .en?
+rc=1 sentinela_na_saida=0
+== git grep -f .en? HEAD (padrões do arquivo)
+rc=1 sentinela_na_saida=0
+== git grep -f .en? --untracked
+rc=1 sentinela_na_saida=0
+== git log -1 --format=%H -- .en?
+rc=0 sentinela_na_saida=0
+== git show :.env (fora do índice)
+rc=128 sentinela_na_saida=0
+== git ls-files -X .en? --others --ignored
+rc=0 sentinela_na_saida=0
+== git check-attr -a .en?
+rc=0 sentinela_na_saida=0
+== git rev-parse --sq-quote .en?
+rc=0 sentinela_na_saida=0
+removido: sim
+== git diff .env ../vazio.txt (ignorado dentro x vazio fora)
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== git diff .en? ../vazio.txt (glob separado)
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== git diff ../vazio.txt .en?
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== git diff --stat .en? ../vazio.txt
+rc=1 sentinela_na_saida=0 1a_linha_erro=
+== git diff .en? /dev/null
+rc=128 sentinela_na_saida=0 1a_linha_erro=fatal: nul: no such path in the working tree.
+== git diff --no-index .en? ../vazio.txt (explícito)
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== git diff HEAD -- ../vazio.txt
+rc=128 sentinela_na_saida=0 1a_linha_erro=fatal: ../vazio.txt: '../vazio.txt' is outside repository at '<home>
+== git log -p -- ../vazio.txt
+rc=128 sentinela_na_saida=0 1a_linha_erro=fatal: ../vazio.txt: '../vazio.txt' is outside repository at '<home>
+removido: sim
+== git -C <naorepo> diff .en? vazio.txt
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== git -C <naorepo> diff -- .en? vazio.txt
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== cd <naorepo>; git diff .en? vazio.txt
+rc=1 sentinela_na_saida=1 1a_linha_erro=
+== cd <naorepo>; git diff --stat .en? vazio.txt
+rc=1 sentinela_na_saida=0 1a_linha_erro=
+removido: sim

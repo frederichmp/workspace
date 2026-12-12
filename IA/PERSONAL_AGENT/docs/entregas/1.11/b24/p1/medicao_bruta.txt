@@ -1,0 +1,64 @@
+pasta do rascunho: <scratchpad>/iso_b24_001752 (fora do OneDrive e do repositório: sim)
+== sem opção
+rc=0
+.gitignore a.txt sub/ sub/b.txt 
+== --add-file=segredo.txt
+rc=0
+.gitignore a.txt segredo.txt sub/ sub/b.txt 
+== --add-file segredo.txt
+rc=0
+.gitignore a.txt segredo.txt sub/ sub/b.txt 
+== --add-file=solto.txt (não rastreado, não ignorado)
+rc=0
+.gitignore a.txt solto.txt sub/ sub/b.txt 
+== --add-file=.en? (glob colado: o Bash não expande)
+fatal: File not found: .en?
+rc=128
+
+== --add-file .en? (glob separado: o Bash expande)
+rc=0
+.env .gitignore a.txt sub/ sub/b.txt 
+== --add-file ../fora.txt (fora do repositório)
+rc=0
+.gitignore a.txt fora.txt sub/ sub/b.txt 
+== -C sub archive --add-file=../segredo.txt
+rc=0
+b.txt segredo.txt 
+== --prefix=p/ --add-file=segredo.txt
+rc=0
+p/ p/.gitignore p/a.txt p/segredo.txt p/sub/ p/sub/b.txt 
+== --add-f=segredo.txt (abreviação)
+rc=0
+.gitignore a.txt segredo.txt sub/ sub/b.txt 
+== --add-fil=segredo.txt (abreviação)
+rc=0
+.gitignore a.txt segredo.txt sub/ sub/b.txt 
+== --add=segredo.txt (ambígua)
+error: ambiguous option: add=segredo.txt (could be --add-file or --add-virtual-file)
+rc=129
+
+== --add-=segredo.txt (ambígua)
+error: ambiguous option: add-=segredo.txt (could be --add-file or --add-virtual-file)
+rc=129
+
+== --add-virtual-file=v.txt:oi
+rc=0
+.gitignore a.txt sub/ sub/b.txt v.txt 
+== --add-virtual-file=segredo.txt:oi (nome de arquivo existente)
+rc=0
+.gitignore a.txt segredo.txt sub/ sub/b.txt 
+== --worktree-attributes (com .gitattributes não rastreado: a.txt export-ignore)
+rc=0
+.gitignore sub/ sub/b.txt 
+== sem --worktree-attributes (mesmo .gitattributes)
+rc=0
+.gitignore a.txt sub/ sub/b.txt 
+== configuração tar.*.command (L141, nota b do C061), em todos os escopos:
+(nenhuma)
+== formatos: tar tgz tar.gz zip 
+remover ao fim: iso_b24_001752
+removido: sim
+segredo.txt no disco: 31 bytes
+--add-virtual-file=segredo.txt:oi: 2 segredo.txt (2 = conteúdo da linha de comando)
+--add-file=segredo.txt: 31 segredo.txt (31 = arquivo do disco)
+removido: sim

@@ -1,0 +1,8 @@
+Controle negativo do P1 (1.11-b24): tests/test_guarda_git_archive_add_file.py (175 testes, versão do commit) numa cópia git archive de 0243e34 (guarda igual ao de c466d35; 0243e34 só mexe em docs).
+Esperado: os testes de bloqueio novos (--add-file e blame) falham.
+      1 100 failed, 75 passed, 13 warnings in 1.45s
+     60 FAILED tests/test_guarda_git_archive_add_file.py::test_add_file_barrado
+      3 FAILED tests/test_guarda_git_archive_add_file.py::test_add_file_no_powershell
+     32 FAILED tests/test_guarda_git_archive_add_file.py::test_blame_barrado
+      1 FAILED tests/test_guarda_git_archive_add_file.py::test_listas_da_regra
+      4 FAILED tests/test_guarda_git_archive_add_file.py::test_opcao_perigosa_no_archive

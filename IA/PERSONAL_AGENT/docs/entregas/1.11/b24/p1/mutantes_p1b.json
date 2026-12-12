@@ -1,0 +1,20 @@
+[
+ {"nome": "M_SEM_ADD_FILE",
+  "de": "\"--exec\",\n                    \"--add-file\")",
+  "para": "\"--exec\")"},
+ {"nome": "M_ADD_VIRTUAL_NO_LUGAR",
+  "de": "\"--exec\",\n                    \"--add-file\")",
+  "para": "\"--exec\",\n                    \"--add-virtual-file\")"},
+ {"nome": "M_ADD_FILE_LIVRE_NO_ARCHIVE",
+  "de": "not (sub == \"archive\" and p == \"--output\")",
+  "para": "not (sub == \"archive\" and p in (\"--output\", \"--add-file\"))"},
+ {"nome": "M_PREFIXO_7",
+  "de": "if len(nome) >= 6 and any(p.startswith(nome) for p in perigosas):",
+  "para": "if len(nome) >= 7 and any(p.startswith(nome) for p in perigosas):"},
+ {"nome": "M_SO_NOME_EXATO",
+  "de": "if len(nome) >= 6 and any(p.startswith(nome) for p in perigosas):",
+  "para": "if len(nome) >= 6 and any(p == nome for p in perigosas):"},
+ {"nome": "M_BLAME_DE_VOLTA",
+  "de": "\"rev-parse\", \"rev-list\", \"archive\",\n",
+  "para": "\"rev-parse\", \"rev-list\", \"archive\", \"blame\",\n"}
+]
