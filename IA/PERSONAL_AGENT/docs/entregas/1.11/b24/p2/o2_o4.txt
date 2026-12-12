@@ -1,0 +1,30 @@
+# o2 e o4 da C7b (1.11-b24, P2): só decidir(), guarda de c466d35 x HEAD 0fd39ca, nada executado. Script: b24_o2_o4.py (scratchpad).
+o2: LIB->BLOQ por perfil e ferramenta: {('mecanico', 'Bash'): 25, ('mecanico', 'PowerShell'): 25, ('seguranca', 'Bash'): 25, ('seguranca', 'PowerShell'): 25, ('verificador', 'Bash'): 25, ('verificador', 'PowerShell'): 25, ('verificador_leitura', 'Bash'): 25} total 175
+o2: textos distintos por perfil: {'mecanico': 25, 'seguranca': 25, 'verificador': 25, 'verificador_leitura': 25}
+o2: no mecanico e não em seguranca: []
+o2: no mecanico e não em verificador: []
+o2: no mecanico e não em verificador_leitura: []
+o4: mecanico Bash 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: mecanico PowerShell 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca Bash 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca PowerShell 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador Bash 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador PowerShell 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura Bash 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura PowerShell 'git annotate README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: mecanico Bash 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: mecanico PowerShell 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca Bash 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca PowerShell 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador Bash 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador PowerShell 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura Bash 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura PowerShell 'git annotate --contents .en? README.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: mecanico Bash 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: mecanico PowerShell 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca Bash 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: seguranca PowerShell 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador Bash 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador PowerShell 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura Bash 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
+o4: verificador_leitura PowerShell 'git -C docs annotate PROCESSO.md': BLOQ git annotate (fora da lista de liberação). Subagente só usa git de lei
