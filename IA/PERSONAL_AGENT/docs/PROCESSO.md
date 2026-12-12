@@ -81,13 +81,13 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
   | `verificador` | `OK`, `FALHA`, `PARE`, `NÃO VERIFICADO` | 1.500 caracteres |
   | `verificador_leitura` | `OK`, `FALHA`, `PARE`, `NÃO VERIFICADO` | 1.500 caracteres |
 - **Travas no frontmatter:** o `maxTurns` (45 no `mecanico`, 60 no `seguranca`, 30 no `verificador` e no `verificador_leitura`) corta a chamada e devolve a saída parcial; o que faltou vira chamada nova. O hook `tools/guarda_agentes.py` bloqueia, em todo agente:
-  - git fora da lista de liberação, que só tem leitura (R1). A lista vale também para as opções (abreviação, `-O`, `-c` fora de `core.quotepath`, `i18n.logOutputEncoding` e `color.ui`) e barra configuração injetada pelo ambiente (`GIT_CONFIG_*`);
+  - git fora da lista de liberação, que só tem leitura (R1). A lista vale também para as opções (abreviação, `-O`, `-c` fora de `core.quotepath`, `i18n.logOutputEncoding` e `color.ui`) e barra configuração injetada pelo ambiente (`GIT_CONFIG_*`). A ajuda que abre página (`git help <comando>`, `--help` e o prefixo dele a partir de `--h`, e o `-h` global seguido de comando, que vira `git help`) também é barrada, porque no Git for Windows abre o navegador; ficam livres o `-h` depois do subcomando, `git -h` sozinho e as listas `git help -a`/`-g` (plano `1.11-b22-b23`, B23);
   - conteúdo do `.env` (R2);
   - `ORACLE_SANDBOX=1` em comando e, nas formas do grep 3.5, em qualquer arquivo que não seja documentação (`.md` e `.txt`) (R3);
   - gravação fora da pasta do perfil (R4), no `verificador`, no `verificador_leitura` e no `seguranca`:
     - **onde gravam:** o `verificador` e o `verificador_leitura` gravam em `docs/entregas/`; o `seguranca`, só `decisao*.md` e `conferencia*.md` ali.
     - **pasta temporária:** os três também gravam na pasta temporária (scratchpad), mas só pelo shell. A pasta temporária deixa de valer se contém a raiz do projeto.
-    - **o que o guarda olha:** Write, Edit e, no Bash e no PowerShell (`guarda-r4-r5`), os destinos das formas comuns: redirecionamento; `tee`, `cp`, `mv`, `rm`, `mkdir`, `touch`, `sed -i`, `ln`, `tar -x`, `robocopy`, `xcopy`; e os cmdlets de conteúdo, item, cópia, remoção e arquivo, com aliases.
+    - **o que o guarda olha:** Write, Edit e, no Bash e no PowerShell (`guarda-r4-r5`), os destinos das formas comuns: redirecionamento; `tee`, `cp`, `mv`, `rm`, `mkdir`, `touch`, `sed -i`, `ln`, `tar -x`, `robocopy`, `xcopy`, o `-o`/`--output` do `git archive` (com o `-C` literal; plano `1.11-b22-b23`, B22); e os cmdlets de conteúdo, item, cópia, remoção e arquivo, com aliases.
     - **variável e `cd`:** a variável vale só se foi atribuída com valor literal no começo do comando. O `cd` só conta com alvo literal.
     - **bloqueio por falha fechada:** destino que o guarda não resolve bloqueia. Comando não analisável também bloqueia: shell aninhado sem texto literal, `eval`, `iex`, `cmd /c`, `xargs` com gravação, splat, .NET que grava e aspas abertas.
   - gravação na fiação do guarda (R5), em todo perfil, por qualquer ferramenta:
@@ -110,6 +110,7 @@ O pedido tem no máximo 1.000 caracteres: o que não couber vai no plano, citado
 
   **Formas que o guarda barra por falso positivo, com a alternativa:**
   - `$TEMP` no Bash: caminho literal;
+  - `git archive -o "$T/..."`: caminho temporário por extenso, como no §5 item 4;
   - `[IO.File]::Write*`: `Set-Content` ou `Out-File`;
   - destino com a variável do laço: gravar fora do laço;
   - no Git Bash, `robocopy /E`: `robocopy //E`, porque o Git Bash converte `/E` em `E:/`;
@@ -408,6 +409,9 @@ Curadas pela sessão principal ao fechar cada tarefa; entram no commit e não s�
 - **L139. Confirmação de push pedida sem conferir o remoto (2026-12-11; 1.11-b20, P4).** A sessão pediu "push dos 6 commits", mas outra sessão já tinha empurrado 4 deles às 14:10 (com literal do responsável, nessa sessão); só 2 estavam por enviar, e os repasses D043 a D044 traziam a contagem antiga. → Antes de pedir a confirmação, `git fetch` e `git log origin/main..HEAD`, e a contagem do pedido vem desse comando. → Contagem do pedido diferente da do `git push`.
 - **L140. Pedido da leitura do C8 sem os critérios do plano (2026-12-11; 1.11-b21, P2).** A 1ª leitura deu FALHA porque o pedido não trazia o `--previsto` do disparo nem a linha esperada do 3.6 (L48); a 2ª parou num R6L ao ler o plano pelo Bash (o texto citava pytest) e depois num "2780 + N" sem o N. → O pedido da leitura traz o `--previsto` usado, a linha esperada de cada grep que não dá vazio e o N exato, e manda ler plano e PROCESSO pelas ferramentas Read e Grep. → Leitura que devolve FALHA ou PARE só por critério ausente do pedido.
 - **L141. Variável da mesma classe achada só na C7 (2026-12-11; 1.11-b21, P1).** A sonda do plano listou as variáveis do BKL1 e as vizinhas óbvias; o `seguranca` achou `GIT_REDIRECT_*` (grava, só do Windows) pela documentação do `git(1)`, e o P1 precisou de uma DEC nova e de uma C7 estreita antes do commit. → Em regra por lista de nomes, a sonda do plano varre a lista de variáveis da documentação da ferramenta, não só as do achado de origem. → C7 com nome novo da mesma classe.
+- **L142. Opção global equivalente achada só na C7 (2026-12-11; 1.11-b22-b23, P1).** A sonda do B23 cobriu `help`, `--help` e as abreviações, mas não o `-h` global, que o `git` troca por `help` (`git -h log` = `git help log`); o `seguranca` o achou pela documentação do `git(1)`, e o P1 precisou de correção e de C7b. → Em regra sobre opção ou subcomando, a sonda inclui as opções globais do `git(1)` que equivalem a ele (`-h`/`--help`, `-v`/`--version`), e a medição usa a forma que não abre nada (`git -h -a`).
+- **L143. Teste com a pasta temporária invalidou o controle de mutação (2026-12-11; 1.11-b22-b23, P1).** Os casos de destino temporário literal passavam no projeto e falhavam no m0 da cópia, porque a cópia fica dentro da pasta temporária e o R4 então não a aceita (B58). → Teste novo que depende da pasta temporária já nasce com o padrão do B58 (`temp=` explícito, com pasta fora da raiz na cópia), e o caso do valor padrão fica num teste próprio com `skipif` na cópia.
+- **L144. Suíte disparada antes da C7 foi interrompida duas vezes (2026-12-11; 1.11-b22-b23, P1).** Para ganhar tempo, a suíte rodou junto com os mutantes e com a C7; o mutante vivo e o achado da C7 mudaram teste e código, e a L136 obrigou a parar. O `TaskStop` encerrou o shell, mas os processos do `python`/`pytest` ficaram vivos. → A suíte do passo roda só depois dos mutantes e da C7 conformes. Ao interromper, conferir na lista de processos os `pytest` com hora de início do disparo e encerrá-los.
 
 ## 8. Abertura de chat (para o responsável)
 

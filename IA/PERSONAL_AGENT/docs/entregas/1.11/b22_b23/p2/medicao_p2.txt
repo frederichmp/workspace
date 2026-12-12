@@ -1,0 +1,32 @@
+== espera 1 2026-12-11 22:24:35
+OneDrive: processo ativo; CPU em 3 s: 93,8%, 62,5%, 84,4%
+== espera 2 2026-12-11 22:25:04
+OneDrive: processo ativo; CPU em 3 s: 95,3%, 25,0%, 40,6%
+== espera 3 2026-12-11 22:25:33
+OneDrive: processo ativo; CPU em 3 s: 50,0%, 0,0%, 0,0%
+== espera 4 2026-12-11 22:26:01
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera 5 2026-12-11 22:26:30
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+== espera 6 2026-12-11 22:26:58
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+fotos calmas seguidas: 3
+== inicio 2026-12-11 22:27:02
+CPU total (Win32_Processor.LoadPercentage): 17%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                             20,3%
+  msedgewebview2                   20,3%
+  Taskmgr                          15,1%
+  MoTTY                            11,5%
+  rustdesk                          6,8%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
+disparo 2026-12-11 22:27:10
+== fim 2026-12-11 22:35:01
+CPU total (Win32_Processor.LoadPercentage): 23%
+Top 5 por CPU (diferenca em 3 s; % de um nucleo; 8 nucleos):
+  pwsh                             21,4%
+  msedgewebview2                   12,5%
+  Taskmgr                          12,0%
+  MoTTY                             9,4%
+  rustdesk                          5,2%
+OneDrive: processo ativo; CPU em 3 s: 0,0%, 0,0%, 0,0%
