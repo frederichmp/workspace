@@ -1,0 +1,6 @@
+agentes por perfil: {'seguranca': 80, 'mecanico': 33, 'verificador': 73, 'verificador_leitura': 6} ; comandos de shell: 1442
+[transcrições] decisões 1442; BLOQ->LIB 0; LIB->BLOQ 0
+textos dos testes: 1063
+[testes] decisões 8504; BLOQ->LIB 0; LIB->BLOQ 5
+  LIB->BLOQ seguranca Bash: git -C "$R" archive --format=tar -o "$T/copia.tar" HEAD IA/PERSONAL_AGENT  ==> destino não resolvido ou fora do disco: "$T/copia.tar"
+  LIB->BLOQ seguranca PowerShell: git -C "$R" archive --format=tar -o "$T/copia.tar" HEAD IA/PERSONAL_AGENT  ==> destino não resolvido ou fora do disco: "$T/copia.tar"

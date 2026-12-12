@@ -1,0 +1,15 @@
+Controle negativo do P1 (1.11-b22-b23): tests/test_guarda_git_archive_help.py (297 testes, versão do commit) numa cópia git archive de cd5a06b (guarda igual ao de 2a4cfb3; cd5a06b só mexe em docs).
+Esperado: os testes de bloqueio novos falham. Na cópia, a raiz fica dentro da pasta temporária: o teste do temp padrão é pulado (1 skipped).
+      1 181 failed, 115 passed, 1 skipped, 13 warnings in 2.48s
+     76 FAILED tests/test_guarda_git_archive_help.py::test_ajuda_barrada
+      1 FAILED tests/test_guarda_git_archive_help.py::test_ajuda_no_powershell
+      4 FAILED tests/test_guarda_git_archive_help.py::test_archive_sem_gravacao_livre
+      2 FAILED tests/test_guarda_git_archive_help.py::test_c_literal_encadeado_muda_a_pasta
+     54 FAILED tests/test_guarda_git_archive_help.py::test_destino_fora_barrado_nos_perfis_do_r4
+      3 FAILED tests/test_guarda_git_archive_help.py::test_destino_fora_livre_no_mecanico
+     20 FAILED tests/test_guarda_git_archive_help.py::test_destino_na_fiacao_barrado
+      2 FAILED tests/test_guarda_git_archive_help.py::test_destino_no_powershell
+      4 FAILED tests/test_guarda_git_archive_help.py::test_destino_temporario_literal_livre
+     13 FAILED tests/test_guarda_git_archive_help.py::test_e_help
+      1 FAILED tests/test_guarda_git_archive_help.py::test_listas_da_regra
+      1 FAILED tests/test_guarda_git_archive_help.py::test_motivo_da_ajuda

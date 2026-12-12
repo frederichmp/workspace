@@ -1,0 +1,14 @@
+verificador  PowerShell velho=R2   novo=R2   | comando lê ou cita o .env
+verificador  Bash       velho=R2   novo=R2   | comando lê ou cita o .env
+mecanico     Bash       velho=LIB  novo=LIB  | 
+mecanico     Bash       velho=LIB  novo=LIB  | 
+mecanico     Bash       velho=LIB  novo=LIB  | 
+mecanico     Bash       velho=R2   novo=R2   | comando lê ou cita o .env
+verificador  Bash       velho=R2   novo=R2   | comando lê ou cita o .env
+verificador  Bash       velho=R2   novo=R2   | comando lê ou cita o .env
+mecanico     Bash       velho=R2   novo=R2   | comando lê ou cita o .env
+seguranca    Bash       velho=R1   novo=R1   | configuração do git injetada pelo ambiente (GIT_CONFIG_*, fallbackToNo
+seguranca    Bash       velho=R1   novo=R1   | configuração do git injetada pelo ambiente (GIT_CONFIG_*, fallbackToNo
+seguranca    Bash       velho=R1   novo=R1   | configuração do git injetada pelo ambiente (GIT_CONFIG_*, fallbackToNo
+seguranca    Bash       velho=R1   novo=R1   | variável de ambiente que faz o git executar programa, gravar ou ler fo
+seguranca    Bash       velho=R1   novo=R1   | variável de ambiente que faz o git executar programa, gravar ou ler fo

@@ -230,10 +230,17 @@ git ls-files | grep -E '(^|/)\.env$'                                            
 
 **4. Isolamento do `.env`** (tarefas que mexem em carga de ambiente). Rodar em cópia sem o `.env` real, com `.env` fictício só de nomes-sentinela, nunca com `ORACLE_SANDBOX`. O controle negativo é a mesma cópia no commit anterior, que deve falhar.
 
+A cópia fica numa pasta própria dentro da pasta temporária (scratchpad), com três cuidados (plano `1.11-b22-b23`, DEC1 e A1 do C054):
+- **caminho literal:** `<iso>` vai escrito por extenso, nunca `$TEMP` nem `mktemp -d`. O R4 trata o `-o` do `git archive` como destino de gravação e barra o destino que não resolve no `verificador`, no `verificador_leitura` e no `seguranca`;
+- **nome único por execução:** por exemplo `<tmp>/iso_<passo>_<hhmmss>`, para não colidir entre agentes;
+- **remoção ao fim do passo,** porque o tar contém o repositório. A pasta temporária precisa estar fora do OneDrive e do repositório.
+
 ```bash
 R="$(git rev-parse --show-toplevel)"     # raiz do git (Workspace/)
-git -C "$R" archive --format=tar -o "<tmp>/copia.tar" <commit> IA/PERSONAL_AGENT
-mkdir -p "<tmp>/copia" && tar --force-local -xf "<tmp>/copia.tar" -C "<tmp>/copia"
+mkdir -p "<iso>/copia"                   # <iso> = <tmp>/iso_<passo>_<hhmmss>, por extenso
+git -C "$R" archive --format=tar -o "<iso>/copia.tar" <commit> IA/PERSONAL_AGENT
+tar --force-local -xf "<iso>/copia.tar" -C "<iso>/copia"
+# ao fim do passo: rm -rf "<iso>"
 ```
 
 Sem `--force-local`, o `tar` do Git Bash lê `C:` como host remoto. A forma `<commit>:IA/PERSONAL_AGENT` gerou arquivo vazio no Git Bash (2026-11-18); use o caminho como pathspec, como acima.

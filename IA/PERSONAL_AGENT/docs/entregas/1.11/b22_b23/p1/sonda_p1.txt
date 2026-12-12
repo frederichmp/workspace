@@ -1,0 +1,32 @@
+LIB->LIB    LIB->R4     LIB->R4     LIB->R4    | git archive -o x.tar HEAD
+LIB->LIB    LIB->R4     LIB->R4     LIB->R4    | git archive -ox.tar HEAD
+R1->LIB     R1->R4      R1->R4      R1->R4     | git archive --output=x.tar HEAD
+R1->LIB     R1->R4      R1->R4      R1->R4     | git archive --output x.tar HEAD
+LIB->LIB    LIB->R4     LIB->R4     LIB->R4    | git archive HEAD -o x.tar
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git archive -o <T>/b22/x.tar HEAD
+LIB->LIB    LIB->R4     LIB->LIB    LIB->LIB   | git archive -o docs/entregas/t/x.tar HEAD
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git -C <T> archive -o b22/x.tar HEAD
+LIB->LIB    LIB->R4     LIB->R4     R6L->R4    | T="$(mktemp -d)"; git archive -o "$T/x.tar" HEAD
+LIB->LIB    LIB->R4     LIB->R4     LIB->R4    | git archive -o"$T/x.tar" HEAD
+LIB->LIB    LIB->R4     LIB->R4     LIB->R4    | git -C "$R" archive --format=tar -o "$T/c.tar" HEAD IA/PERSONAL_AGENT
+LIB->R5     LIB->R5     LIB->R5     LIB->R5    | git archive -o tools/guarda_agentes.py HEAD
+LIB->R5     LIB->R5     LIB->R5     LIB->R5    | git archive -o .claude/x HEAD
+R1->LIB     R1->LIB     R1->LIB     R1->LIB    | git archive --outp=x HEAD
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git archive -vo x HEAD
+LIB->LIB    R4->R4      R4->R4      R4->R4     | git archive HEAD > x.tar
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git grep -o padrao
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git grep -on padrao
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git archive HEAD
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git help log
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git log --help
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git log --hel
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git --help log
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git --help
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git help -a
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git help -g
+LIB->R1     LIB->R1     LIB->R1     LIB->R1    | git help
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git log -h
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git -h
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git help --all
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git log -- --help
+LIB->LIB    LIB->LIB    LIB->LIB    LIB->LIB   | git diff --histogram

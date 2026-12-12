@@ -1,0 +1,147 @@
+[
+ {
+  "nome": "M_HELP_NA_LEITURA",
+  "de": "\"rev-list\", \"archive\", \"blame\",",
+  "para": "\"rev-list\", \"archive\", \"help\", \"blame\","
+ },
+ {
+  "nome": "M_SEM_HELP_GLOBAL",
+  "de": "            elif _e_help(t):",
+  "para": "            elif False:"
+ },
+ {
+  "nome": "M_SEM_HELP_SUB",
+  "de": "        achado = next((a for a in opcoes if _e_help(a)), None)",
+  "para": "        achado = None"
+ },
+ {
+  "nome": "M_HELP_DEPOIS_DO_DD",
+  "de": "        opcoes = args[:args.index(\"--\")] if \"--\" in args else args",
+  "para": "        opcoes = args"
+ },
+ {
+  "nome": "M_E_HELP_2",
+  "de": "    return len(nome) >= 3 and \"--help\".startswith(nome)",
+  "para": "    return len(nome) >= 2 and \"--help\".startswith(nome)"
+ },
+ {
+  "nome": "M_E_HELP_4",
+  "de": "    return len(nome) >= 3 and \"--help\".startswith(nome)",
+  "para": "    return len(nome) >= 4 and \"--help\".startswith(nome)"
+ },
+ {
+  "nome": "M_E_HELP_SEM_IGUAL",
+  "de": "    nome = token.split(\"=\", 1)[0]\n    return len(nome) >= 3",
+  "para": "    nome = token\n    return len(nome) >= 3"
+ },
+ {
+  "nome": "M_HELP_LISTAS_ANY",
+  "de": "all(a in HELP_LISTAS for a in args)",
+  "para": "any(a in HELP_LISTAS for a in args)"
+ },
+ {
+  "nome": "M_HELP_SEM_ARGS",
+  "de": "if sub == \"help\" and args and all(",
+  "para": "if sub == \"help\" and all("
+ },
+ {
+  "nome": "M_HELP_LISTAS_VAZIA",
+  "de": "HELP_LISTAS = frozenset((\"-a\", \"--all\", \"-g\", \"--guides\"))",
+  "para": "HELP_LISTAS = frozenset()"
+ },
+ {
+  "nome": "M_SEM_H_GLOBAL",
+  "de": "            elif t == \"-h\" and not all(",
+  "para": "            elif False and not all("
+ },
+ {
+  "nome": "M_H_GLOBAL_SEMPRE",
+  "de": " and not all(x in HELP_LISTAS for x in tokens[i + 1:]):",
+  "para": ":"
+ },
+ {
+  "nome": "M_H_GLOBAL_ANY",
+  "de": "not all(x in HELP_LISTAS for x in tokens[i + 1:])",
+  "para": "not any(x in HELP_LISTAS for x in tokens[i + 1:])"
+ },
+ {
+  "nome": "M_OUTPUT_BARRADO_NO_ARCHIVE",
+  "de": "perigosas = tuple(p for p in OPCOES_PERIGOSAS if not (sub == \"archive\" and p == \"--output\"))",
+  "para": "perigosas = OPCOES_PERIGOSAS"
+ },
+ {
+  "nome": "M_OUTPUT_LIVRE_EM_TODOS",
+  "de": "perigosas = tuple(p for p in OPCOES_PERIGOSAS if not (sub == \"archive\" and p == \"--output\"))",
+  "para": "perigosas = tuple(p for p in OPCOES_PERIGOSAS if not (p == \"--output\"))"
+ },
+ {
+  "nome": "M_SEM_SUB_NA_CHAMADA",
+  "de": "            achado = _opcao_perigosa(args, sub)",
+  "para": "            achado = _opcao_perigosa(args)"
+ },
+ {
+  "nome": "M_SEM_DESPACHO_GIT",
+  "de": "        return _git_grava(resto, base, resolver)",
+  "para": "        return False"
+ },
+ {
+  "nome": "M_C_LITERAL_IGNORADO",
+  "de": "                base = {_abs(alvo, b) for b in base}",
+  "para": "                base = base"
+ },
+ {
+  "nome": "M_C_NAO_LITERAL_IGNORADO",
+  "de": "                base = {DESCONHECIDO}\n            else:",
+  "para": "                base = base\n            else:"
+ },
+ {
+  "nome": "M_C_SEM_TIL",
+  "de": "DESCONHECIDO in base or alvo.startswith(\"~\"):",
+  "para": "DESCONHECIDO in base:"
+ },
+ {
+  "nome": "M_GLOBAL_SEM_VALOR",
+  "de": "            k += 2 if v in OPCOES_COM_VALOR else 1\n    if k >= len(resto)",
+  "para": "            k += 1\n    if k >= len(resto)"
+ },
+ {
+  "nome": "M_QUALQUER_SUB",
+  "de": "resto[k][1] != \"archive\":",
+  "para": "resto[k][1] == \"nenhum\":"
+ },
+ {
+  "nome": "M_SEM_DD_NO_ARCHIVE",
+  "de": "        if v == \"--\":\n            break\n        if v in (\"-o\", \"--output\"):",
+  "para": "        if v in (\"-o\", \"--output\"):"
+ },
+ {
+  "nome": "M_SEM_O_SEPARADO",
+  "de": "if v in (\"-o\", \"--output\"):",
+  "para": "if v in (\"--output\",):"
+ },
+ {
+  "nome": "M_SEM_OUTPUT_SEPARADO",
+  "de": "if v in (\"-o\", \"--output\"):",
+  "para": "if v in (\"-o\",):"
+ },
+ {
+  "nome": "M_SEM_BRUTO_OUTPUT",
+  "de": "            if b.startswith(\"--output=\"):",
+  "para": "            if False:"
+ },
+ {
+  "nome": "M_SEM_BRUTO_O",
+  "de": "            elif b.startswith(\"-o\") and not b.startswith(\"--\"):",
+  "para": "            elif False:"
+ },
+ {
+  "nome": "M_SEM_OUTPUT_IGUAL",
+  "de": "        if v.startswith(\"--output=\"):",
+  "para": "        if False:"
+ },
+ {
+  "nome": "M_SEM_O_COLADO",
+  "de": "        elif v.startswith(\"-o\") and len(v) > 2:",
+  "para": "        elif False:"
+ }
+]

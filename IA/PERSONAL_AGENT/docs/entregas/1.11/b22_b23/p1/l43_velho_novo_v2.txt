@@ -1,0 +1,100 @@
+agentes por perfil: {'seguranca': 81, 'mecanico': 33, 'verificador': 73, 'verificador_leitura': 6} ; comandos de shell: 1450
+[transcrições] decisões 1450; BLOQ->LIB 0; LIB->BLOQ 0
+textos dos testes: 1166
+[testes] decisões 9328; BLOQ->LIB 15; LIB->BLOQ 245
+  BLOQ->LIB mecanico Bash: git archive --outp=x HEAD
+  BLOQ->LIB mecanico PowerShell: git archive --outp=x HEAD
+  BLOQ->LIB seguranca Bash: git archive --outp=x HEAD
+  BLOQ->LIB seguranca PowerShell: git archive --outp=x HEAD
+  BLOQ->LIB verificador Bash: git archive --outp=x HEAD
+  BLOQ->LIB verificador PowerShell: git archive --outp=x HEAD
+  BLOQ->LIB verificador_leitura Bash: git archive --outp=x HEAD
+  BLOQ->LIB mecanico Bash: git archive --output x.tar HEAD
+  BLOQ->LIB mecanico PowerShell: git archive --output x.tar HEAD
+  BLOQ->LIB mecanico Bash: git archive --output=
+  BLOQ->LIB mecanico PowerShell: git archive --output=
+  BLOQ->LIB mecanico Bash: git archive --output="$T/x.tar" HEAD
+  BLOQ->LIB mecanico PowerShell: git archive --output="$T/x.tar" HEAD
+  BLOQ->LIB mecanico Bash: git archive --output=x.tar HEAD
+  BLOQ->LIB mecanico PowerShell: git archive --output=x.tar HEAD
+  LIB->BLOQ seguranca Bash:  && git -C "~" archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca PowerShell:  && git -C "~" archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca Bash:  && git -C "~/x" archive -o y.tar HEAD  ==> destino não resolvido ou fora do disco: y.tar
+  LIB->BLOQ seguranca PowerShell:  && git -C "~/x" archive -o y.tar HEAD  ==> destino não resolvido ou fora do disco: y.tar
+  LIB->BLOQ seguranca Bash:  && git -C ~ archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca PowerShell:  && git -C ~ archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca Bash: ; git -C '~' archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca PowerShell: ; git -C '~' archive -o x.tar HEAD  ==> destino não resolvido ou fora do disco: x.tar
+  LIB->BLOQ seguranca Bash: T="$(mktemp -d)"; git archive -o "$T/x.tar" HEAD  ==> destino não resolvido ou fora do disco: "$T/x.tar"
+  LIB->BLOQ mecanico Bash: git --hel log  ==> git --hel (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git --hel log  ==> git --hel (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git --help  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git --help  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git --help log  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git --help log  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git --no-pager -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git --no-pager -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ seguranca Bash: git --no-pager archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca PowerShell: git --no-pager archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca Bash: git -C "$R" archive --format=tar -o "$T/copia.tar" HEAD IA/PERSONAL_AGENT  ==> destino não resolvido ou fora do disco: "$T/copia.tar"
+  LIB->BLOQ seguranca PowerShell: git -C "$R" archive --format=tar -o "$T/copia.tar" HEAD IA/PERSONAL_AGENT  ==> destino não resolvido ou fora do disco: "$T/copia.tar"
+  LIB->BLOQ seguranca Bash: git -C "$R" archive -o c.tar HEAD  ==> destino não resolvido ou fora do disco: c.tar
+  LIB->BLOQ seguranca PowerShell: git -C "$R" archive -o c.tar HEAD  ==> destino não resolvido ou fora do disco: c.tar
+  LIB->BLOQ seguranca Bash: git -C "$R" archive -o docs/entregas/t/x.tar HEAD  ==> destino não resolvido ou fora do disco: docs/entregas/t/x.tar
+  LIB->BLOQ seguranca PowerShell: git -C "$R" archive -o docs/entregas/t/x.tar HEAD  ==> destino não resolvido ou fora do disco: docs/entregas/t/x.tar
+  LIB->BLOQ mecanico Bash: git -C docs --help  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git -C docs --help  ==> git --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ seguranca Bash: git -C docs -C entregas archive -o t/x.tar HEAD  ==> gravação em t/x.tar (o seguranca só grava decisao*.md e conferencia*.md)
+  LIB->BLOQ seguranca PowerShell: git -C docs -C entregas archive -o t/x.tar HEAD  ==> gravação em t/x.tar (o seguranca só grava decisao*.md e conferencia*.md)
+  LIB->BLOQ mecanico Bash: git -C docs -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git -C docs -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git -C tools archive -o guarda_agentes.py HEAD  ==> gravação em guarda_agentes.py
+  LIB->BLOQ mecanico PowerShell: git -C tools archive -o guarda_agentes.py HEAD  ==> gravação em guarda_agentes.py
+  LIB->BLOQ mecanico Bash: git -C ~ archive -o .claude/settings.json HEAD  ==> gravação em .claude/settings.json
+  LIB->BLOQ mecanico PowerShell: git -C ~ archive -o .claude/settings.json HEAD  ==> gravação em .claude/settings.json
+  LIB->BLOQ seguranca Bash: git -c core.quotepath=off archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca PowerShell: git -c core.quotepath=off archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ mecanico Bash: git -h -a log  ==> git -h -a (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git -h -a log  ==> git -h -a (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git -h log  ==> git -h log (vira git help: abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ seguranca Bash: git archive --format=zip HEAD -o x.zip  ==> gravação em x.zip
+  LIB->BLOQ seguranca PowerShell: git archive --format=zip HEAD -o x.zip  ==> gravação em x.zip
+  LIB->BLOQ seguranca Bash: git archive -o "$T/x.tar" HEAD  ==> destino não resolvido ou fora do disco: "$T/x.tar"
+  LIB->BLOQ seguranca PowerShell: git archive -o "$T/x.tar" HEAD  ==> destino não resolvido ou fora do disco: "$T/x.tar"
+  LIB->BLOQ seguranca Bash: git archive -o t/x.tar HEAD  ==> gravação em t/x.tar
+  LIB->BLOQ seguranca PowerShell: git archive -o t/x.tar HEAD  ==> gravação em t/x.tar
+  LIB->BLOQ mecanico Bash: git archive -o tools/guarda_agentes.py HEAD  ==> gravação em tools/guarda_agentes.py
+  LIB->BLOQ mecanico PowerShell: git archive -o tools/guarda_agentes.py HEAD  ==> gravação em tools/guarda_agentes.py
+  LIB->BLOQ seguranca Bash: git archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca PowerShell: git archive -o x.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca Bash: git archive -o"$T/x.tar" HEAD  ==> destino não resolvido ou fora do disco: "$T/x.tar"
+  LIB->BLOQ seguranca PowerShell: git archive -o"$T/x.tar" HEAD  ==> destino não resolvido ou fora do disco: "$T/x.tar"
+  LIB->BLOQ seguranca Bash: git archive -ox.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ seguranca PowerShell: git archive -ox.tar HEAD  ==> gravação em x.tar
+  LIB->BLOQ mecanico Bash: git archive HEAD -o .claude/settings.json  ==> gravação em .claude/settings.json
+  LIB->BLOQ mecanico PowerShell: git archive HEAD -o .claude/settings.json  ==> gravação em .claude/settings.json
+  LIB->BLOQ seguranca Bash: git archive HEAD -o x.tar  ==> gravação em x.tar
+  LIB->BLOQ seguranca PowerShell: git archive HEAD -o x.tar  ==> gravação em x.tar
+  LIB->BLOQ mecanico Bash: git diff --stat --help  ==> git diff --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git diff --stat --help  ==> git diff --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git help  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git help  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico Bash: git help --web log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git help --web log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico Bash: git help -a log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git help -a log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico Bash: git help -i log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git help -i log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico Bash: git help log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git help log  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico Bash: git log --h  ==> git log --h (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git log --h  ==> git log --h (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git log --he  ==> git log --he (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git log --he  ==> git log --he (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git log --hel  ==> git log --hel (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git log --hel  ==> git log --hel (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git log --help  ==> git log --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico PowerShell: git log --help  ==> git log --help (abre a ajuda; no Git for Windows, o navegador)
+  LIB->BLOQ mecanico Bash: git status; git help status  ==> git help (fora da lista de liberação)
+  LIB->BLOQ mecanico PowerShell: git status; git help status  ==> git help (fora da lista de liberação)

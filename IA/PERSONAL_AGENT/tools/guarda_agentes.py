@@ -51,9 +51,13 @@ FERRAMENTAS = ("Bash", "PowerShell", "Read", "Grep", "Glob", "Write", "Edit")
 GIT_LEITURA = frozenset((
     "status", "diff", "log", "show", "grep", "ls-files", "ls-tree", "rev-parse", "rev-list", "archive", "blame",
     "cat-file", "describe", "shortlog", "show-ref", "for-each-ref", "merge-base", "name-rev", "check-ignore",
-    "check-attr", "count-objects", "version", "help", "var", "whatchanged", "range-diff", "cherry", "diff-tree",
+    "check-attr", "count-objects", "version", "var", "whatchanged", "range-diff", "cherry", "diff-tree",
     "diff-files", "diff-index", "show-branch", "verify-commit", "verify-tag",
 ))
+# git help, --help e o -h global seguido de comando (vira git help, medido) abrem a ajuda no formato padrão; no Git
+# for Windows é html, aberto no navegador por ShellExecute (plano 1.11-b22-b23, DEC2 OPC_A). Só as listas ficam livres. A abreviação de --help não foi medida (abriria o
+# navegador real): conta o prefixo de 3+ caracteres (--h, --he, --hel), por falha fechada.
+HELP_LISTAS = frozenset(("-a", "--all", "-g", "--guides"))
 CHAVES_C_SEGURAS = frozenset(("core.quotepath", "i18n.logoutputencoding", "color.ui"))
 # O git aceita abreviação de opção longa: o prefixo (6+ caracteres) de uma destas também conta. --remote e --exec
 # (git archive) abrem ssh ou programa (plano 1.11-b21, DEC2; a abreviação mais curta deu "Unexpected option").
@@ -207,12 +211,20 @@ def _config_grava(args):
     return False
 
 
-def _opcao_perigosa(args):
-    """Opção longa que é prefixo (6+ caracteres) de OPCOES_PERIGOSAS, ou -O em grupo curto (abre programa)."""
+def _e_help(token):
+    """--help ou prefixo dele com 3+ caracteres (antes de um =)."""
+    nome = token.split("=", 1)[0]
+    return len(nome) >= 3 and "--help".startswith(nome)
+
+
+def _opcao_perigosa(args, sub=None):
+    """Opção longa que é prefixo (6+ caracteres) de OPCOES_PERIGOSAS, ou -O em grupo curto (abre programa). No
+    archive, o --output não entra: é destino de gravação do R4/R5, como o -o (plano 1.11-b22-b23, DEC1 OPC_A)."""
+    perigosas = tuple(p for p in OPCOES_PERIGOSAS if not (sub == "archive" and p == "--output"))
     for a in args:
         if a.startswith("--"):
             nome = a.split("=", 1)[0]
-            if len(nome) >= 6 and any(p.startswith(nome) for p in OPCOES_PERIGOSAS):
+            if len(nome) >= 6 and any(p.startswith(nome) for p in perigosas):
                 return a
         elif re.match(r"^-[A-Za-z]*O", a):
             return a
@@ -235,6 +247,11 @@ def git_nao_liberado(comando):
                 return f"git {t.split('=', 1)[0]} (opção global fora da lista)"
             elif t.split("=", 1)[0] in OPCOES_GLOBAIS_REDIRECIONAM:
                 return f"git {t.split('=', 1)[0]} (aponta o repositório ou o work tree para outro lugar)"
+            elif _e_help(t):
+                return f"git {t} (abre a ajuda; no Git for Windows, o navegador)"
+            elif t == "-h" and not all(x in HELP_LISTAS for x in tokens[i + 1:]):
+                # Medido (C7 do P1): o -h no lugar do subcomando vira "git help <resto>"; sozinho só imprime o uso.
+                return f"git -h {' '.join(tokens[i + 1:i + 2])} (vira git help: abre a ajuda; no Git for Windows, o navegador)"
             i += 2 if t in OPCOES_COM_VALOR else 1
         if i >= len(tokens):
             antes = re.split(r"[;&|\n]", comando[:m.start()])[-1]
@@ -244,8 +261,14 @@ def git_nao_liberado(comando):
         sub, args = tokens[i], tokens[i + 1:]
         if not re.fullmatch(r"[a-z][a-z0-9-]*", sub):
             return f"git com subcomando indeterminado ({sub[:30]})"
+        opcoes = args[:args.index("--")] if "--" in args else args
+        achado = next((a for a in opcoes if _e_help(a)), None)
+        if achado:
+            return f"git {sub} {achado} (abre a ajuda; no Git for Windows, o navegador)"
+        if sub == "help" and args and all(a in HELP_LISTAS for a in args):
+            continue
         if sub in GIT_LEITURA:
-            achado = _opcao_perigosa(args)
+            achado = _opcao_perigosa(args, sub)
             if achado:
                 return f"git {sub} {achado} (lê fora do índice, grava arquivo ou abre programa)"
             continue
@@ -1286,6 +1309,8 @@ def _despachar(args, ps, base, resolver, aninhar):
         return any((a[1] or "") in ("-delete", "-fprint", "-fprint0", "-fprintf", "-fls") for a in resto)
     if nome == "fsutil":
         return any((a[1] or "").lower() == "hardlink" for a in resto)
+    if nome == "git":
+        return _git_grava(resto, base, resolver)
     tipo_ps = CMDLETS.get(nome) or (CMDLETS_SO_PS.get(nome) if ps else None)
     if tipo_ps:
         return _cmdlet(tipo_ps, resto, base, resolver)
@@ -1392,6 +1417,54 @@ def _cmdlet(tipo, resto, base, resolver):
             registrar(par, "grava")
         return False
     return True
+
+
+def _git_grava(resto, base, resolver):
+    """git archive -o/--output: destino de gravação do R4/R5, como um > (plano 1.11-b22-b23, DEC1 OPC_A). Medido: grava
+    com -o X, -oX, --output=X e --output X, em qualquer posição antes do --; grupo curto (-vo) e abreviação (--outp)
+    dão "Unexpected option". O -C literal muda a pasta do destino relativo; -C não literal a deixa desconhecida. O
+    subcomando indeterminado e as demais opções são do R1."""
+    k = 0
+    while k < len(resto):
+        v = resto[k][1]
+        if v is None or not v.startswith("-"):
+            break
+        if v == "-C":
+            alvo = resto[k + 1][1] if k + 1 < len(resto) else None
+            if alvo is None or DESCONHECIDO in base or alvo.startswith("~"):
+                base = {DESCONHECIDO}
+            else:
+                base = {_abs(alvo, b) for b in base}
+            k += 2
+        else:
+            k += 2 if v in OPCOES_COM_VALOR else 1
+    if k >= len(resto) or resto[k][1] != "archive":
+        return False
+    args = resto[k + 1:]
+    j = 0
+    while j < len(args):
+        bruto, v = args[j]
+        if v == "--":
+            break
+        if v in ("-o", "--output"):
+            if j + 1 < len(args):
+                resolver(args[j + 1][0], args[j + 1][1], base, "grava")
+            j += 2
+            continue
+        if v is None:  # valor não resolvido: o bruto ainda diz se é o -o colado (-o"$T/x") ou o --output=
+            b = bruto.lstrip("\"'")
+            if b.startswith("--output="):
+                resolver(b.split("=", 1)[1], None, base, "grava")
+            elif b.startswith("-o") and not b.startswith("--"):
+                resolver(b[2:], None, base, "grava")
+            j += 1
+            continue
+        if v.startswith("--output="):
+            resolver(bruto.split("=", 1)[1] if "=" in bruto else bruto, v[len("--output="):], base, "grava")
+        elif v.startswith("-o") and len(v) > 2:
+            resolver(bruto[2:] if bruto.startswith("-o") else bruto, v[2:], base, "grava")
+        j += 1
+    return False
 
 
 def _utilitario(nome, resto, base, resolver, ps=False):

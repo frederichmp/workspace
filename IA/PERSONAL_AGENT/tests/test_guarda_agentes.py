@@ -1,7 +1,9 @@
 """Testes de tools/guarda_agentes.py (hook PreToolUse dos subagentes): só a decisão, sem rodar comando."""
 import importlib.util
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,12 @@ SET0 = "monkeypatch.set" + "env('ORACLE_SANDBOX', '0')"
 # A raiz no estilo do Git Bash (/c/Users/...), quando a raiz tem unidade.
 _UNIDADE = re.match(r"^([A-Za-z]):[\\/](.*)$", CWD)
 RAIZ_GIT_BASH = f"/{_UNIDADE.group(1).lower()}/{_UNIDADE.group(2).replace(chr(92), '/')}" if _UNIDADE else CWD
+# Pasta temporária do caso do PROCESSO §5 item 4 em COMANDOS_LIBERADOS. Na cópia do controle de mutação a raiz fica
+# dentro da pasta temporária, que então não vale (B58, como em T abaixo): usa uma pasta fora da raiz, passada ao guarda.
+_TEMP = tempfile.gettempdir()
+if os.path.realpath(str(_RAIZ)).lower().startswith(os.path.realpath(_TEMP).lower().rstrip("\\/") + os.sep):
+    _TEMP = str(Path(_RAIZ.anchor) / "guarda_temp_teste")
+_TMP = _TEMP.replace("\\", "/")
 
 
 def _decide(perfil, ferramenta, **entrada):
@@ -29,7 +37,9 @@ def _decide(perfil, ferramenta, **entrada):
 
 COMANDOS_LIBERADOS = [
     "git status --short -- .",
-    "git -C \"$R\" archive --format=tar -o \"$T/copia.tar\" HEAD IA/PERSONAL_AGENT",
+    # Forma do PROCESSO §5 item 4 com o caminho temporário por extenso (plano 1.11-b22-b23, DEC1 e DEC7):
+    # a forma antiga, com "$T/copia.tar", foi para os bloqueados R4 em tests/test_guarda_git_archive_help.py.
+    f"git -C \"$R\" archive --format=tar -o \"{_TMP}/iso_c4_101500/copia.tar\" HEAD IA/PERSONAL_AGENT",
     "git --no-pager diff --cached --stat",
     "git -c core.quotepath=off log -1 --format=%h",
     "git branch --show-current",
@@ -79,7 +89,8 @@ COMANDOS_LIBERADOS = [
 
 @pytest.mark.parametrize("comando", COMANDOS_LIBERADOS)
 def test_comandos_liberados(comando):
-    assert _decide("verificador", "Bash", command=comando) == (False, "")
+    # temp=_TEMP: no projeto é o próprio tempfile.gettempdir(), o padrão do decidir (1.11-b22-b23, DEC7).
+    assert gs.decidir("verificador", "Bash", {"command": comando}, CWD, temp=_TEMP) == (False, "")
 
 
 @pytest.mark.parametrize("comando, regra", [
